@@ -10,6 +10,7 @@ const nextConfig = {
     // react-pdf must stay a runtime dependency (not bundled); the report PDF reads its CJK font from assets/fonts.
     serverComponentsExternalPackages: ['@react-pdf/renderer'],
     outputFileTracingIncludes: {
+      '/api/wallet/apple-pass': ['./pass-templates/**/*'],
       '/api/admin/report/monthly-pdf': ['./assets/fonts/**/*'],
       '/api/cron/monthly-report': ['./assets/fonts/**/*'],
     },

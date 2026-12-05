@@ -1,5 +1,12 @@
 "MEMBER_LABEL" = "會員";
 "TIER_LABEL" = "等級";
+"NEXT_LABEL" = "下一場預訂";
+"ROOM_LABEL" = "房間";
+"AFTER_LABEL" = "其後";
+"LAST_LABEL" = "上次預訂";
+"UPCOMING_LABEL" = "嚟緊嘅預訂";
+"CODE_LABEL" = "會員編號";
 "POINTS_LABEL" = "積分";
-"NEXT_BOOKING_LABEL" = "最近訂枱";
-"NO_BOOKING_VALUE" = "暫無預約";
+"ADDRESS_LABEL" = "地址";
+"WEBSITE_LABEL" = "網站";
+"NONE_VALUE" = "暫無預約";

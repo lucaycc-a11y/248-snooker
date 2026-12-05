@@ -1,5 +1,12 @@
 "MEMBER_LABEL" = "会员";
 "TIER_LABEL" = "等级";
+"NEXT_LABEL" = "下一场预订";
+"ROOM_LABEL" = "房间";
+"AFTER_LABEL" = "其后";
+"LAST_LABEL" = "上次预订";
+"UPCOMING_LABEL" = "即将到来的预订";
+"CODE_LABEL" = "会员编号";
 "POINTS_LABEL" = "积分";
-"NEXT_BOOKING_LABEL" = "最近订台";
-"NO_BOOKING_VALUE" = "暂无预约";
+"ADDRESS_LABEL" = "地址";
+"WEBSITE_LABEL" = "网站";
+"NONE_VALUE" = "暂无预约";
