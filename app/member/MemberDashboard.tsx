@@ -1043,7 +1043,10 @@ function OverviewTab({
         })()}
       </div>
 
-      <AppleWalletButton label={t('add_apple_wallet')} />
+      <AppleWalletButton
+        label={t('add_apple_wallet')}
+        testLabels={{ send: t('wallet_test_email'), sent: t('wallet_test_email_sent'), failed: t('wallet_test_email_failed') }}
+      />
     </motion.div>
   );
 }
@@ -1176,7 +1179,18 @@ function QuickActionCard({ icon, label, value, accent, onClick }: {
 // present a plain text button is shown. Plain anchor keeps the session cookie.
 const APPLE_BADGE_SRC = '/wallet/add-to-apple-wallet-zh-hk.svg';
 
-function AppleWalletButton({ label }: { label: string }) {
+function AppleWalletButton({ label, testLabels }: {
+  label: string;
+  testLabels: { send: string; sent: string; failed: string };
+}) {
+  const [admin, setAdmin] = useState(false);
+  const [mail, setMail] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const sendTestEmail = () => {
+    setMail('sending');
+    fetch('/api/wallet/test-email', { method: 'POST' })
+      .then((r) => setMail(r.ok ? 'sent' : 'failed'))
+      .catch(() => setMail('failed'));
+  };
   const [enabled, setEnabled] = useState(false);
   const [badgeMissing, setBadgeMissing] = useState(false);
 
@@ -1185,7 +1199,9 @@ function AppleWalletButton({ label }: { label: string }) {
     fetch('/api/wallet/apple-pass?check=1', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: unknown) => {
-        if (alive) setEnabled(typeof j === 'object' && j !== null && (j as { enabled?: unknown }).enabled === true);
+        if (!alive || typeof j !== 'object' || j === null) return;
+        setEnabled('enabled' in j && j.enabled === true);
+        setAdmin('admin' in j && j.admin === true);
       })
       .catch(() => {});
     return () => { alive = false; };
@@ -1193,7 +1209,7 @@ function AppleWalletButton({ label }: { label: string }) {
 
   if (!enabled) return null;
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginBottom: 16 }}>
       <a href="/api/wallet/apple-pass" data-cms-key="member.add_apple_wallet" style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 44,
         color: INK, fontSize: 13, fontWeight: 600, textDecoration: 'none', fontFamily: FONT_FAMILY,
@@ -1206,6 +1222,16 @@ function AppleWalletButton({ label }: { label: string }) {
             onError={() => setBadgeMissing(true)} />
         )}
       </a>
+      {admin && (
+        <button type="button" onClick={sendTestEmail} disabled={mail === 'sending' || mail === 'sent'}
+          data-cms-key="member.wallet_test_email" aria-live="polite"
+          style={{
+            minHeight: 44, padding: '0 20px', borderRadius: 12, border: `1px solid ${BORDER}`,
+            background: 'transparent', color: INK, fontSize: 13, fontWeight: 600, fontFamily: FONT_FAMILY,
+          }}>
+          {mail === 'sent' ? testLabels.sent : mail === 'failed' ? testLabels.failed : testLabels.send}
+        </button>
+      )}
     </div>
   );
 }
