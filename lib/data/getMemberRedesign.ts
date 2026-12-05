@@ -7,7 +7,9 @@ import { type MemberDashboardData } from './memberRedesignTypes'
 // Returns null if unauthenticated
 // ════════════════════════════════════════════════════════════════════════════
 
-export async function getMemberDashboardData(): Promise<MemberDashboardData | null> {
+export async function getMemberDashboardData(
+  { includeUnread = true }: { includeUnread?: boolean } = {},
+): Promise<MemberDashboardData | null> {
   const supabase = await getLegacyRouteHandlerClient()
 
   // SECURITY: Use getUser() not getSession() for server-side auth decisions
@@ -36,21 +38,23 @@ export async function getMemberDashboardData(): Promise<MemberDashboardData | nu
   // Graceful degradation: if the admin_notifications table doesn't exist yet,
   // default to 0 unread notifications rather than crashing the page
   let unreadCount = 0
-  try {
-    const { count, error: notifError } = await supabase
-      .from('admin_notifications')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .eq('read', false)
+  if (includeUnread) {
+    try {
+      const { count, error: notifError } = await supabase
+        .from('admin_notifications')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('read', false)
 
-    if (notifError) {
-      console.warn('[getMemberRedesign] admin_notifications query failed:', notifError.message)
-    } else {
-      unreadCount = count ?? 0
+      if (notifError) {
+        console.warn('[getMemberRedesign] admin_notifications query failed:', notifError.message)
+      } else {
+        unreadCount = count ?? 0
+      }
+    } catch (err) {
+      // Table doesn't exist or query failed — graceful degradation to 0 unread
+      console.warn('[getMemberRedesign] admin_notifications query threw:', err)
     }
-  } catch (err) {
-    // Table doesn't exist or query failed — graceful degradation to 0 unread
-    console.warn('[getMemberRedesign] admin_notifications query threw:', err)
   }
 
   return {
