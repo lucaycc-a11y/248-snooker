@@ -1,19 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { isAdminUserId } from '@/lib/feature/v802'
+import { isWalletEnabled } from '@/lib/wallet/apple-gate'
 import { getResend } from '@/lib/resend/client'
 import { renderEmailLayout } from '@/lib/resend/layout'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-/** POST — admin only. Emails the Apple Wallet button to the signed-in admin's own address. */
+/** POST — super_admin only. Emails the Apple Wallet button to the signed-in user's own address. */
 export async function POST(req: NextRequest) {
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    if (!(await isAdminUserId(user.id))) return NextResponse.json({ error: 'Not available' }, { status: 403 })
+    if (!(await isWalletEnabled())) return NextResponse.json({ error: 'Not available' }, { status: 403 })
     if (!user.email) return NextResponse.json({ error: 'No email on account' }, { status: 400 })
 
     // The link points at the deployment that sent it, so preview tests stay on preview.

@@ -1,18 +1,11 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
-import { getServiceSupabase } from '@/lib/supabase/service'
-import { isAdminUserId } from '@/lib/feature/v802'
+import { getAdminData } from '@/lib/data/getAdmin'
 
-/** Admins always; everyone once app version 8.0.73 is released from /admin/versions. */
-export async function isWalletEnabled(userId: string): Promise<boolean> {
-  if (await isAdminUserId(userId)) return true
+/** Apple Wallet is limited to the signed-in super_admin; releasing an app version does not open it. */
+export async function isWalletEnabled(): Promise<boolean> {
   try {
-    const { data } = await (getServiceSupabase() as unknown as SupabaseClient)
-      .from('app_versions')
-      .select('released_at')
-      .eq('version', '8.0.73')
-      .maybeSingle()
-    return Boolean(data && new Date(data.released_at as string).getTime() <= Date.now())
-  } catch {
+    return (await getAdminData())?.role === 'super_admin'
+  } catch (err) {
+    console.error('[wallet/apple-gate] admin lookup failed:', err)
     return false
   }
 }

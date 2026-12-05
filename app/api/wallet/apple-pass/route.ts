@@ -5,7 +5,6 @@ import { createClient } from '@/lib/supabase/server'
 import { getWalletMember, TIER_DISPLAY } from '@/lib/wallet/shared'
 import { buildPkpass, certIdentity, loadSigner } from '@/lib/wallet/pkpass'
 import { isWalletEnabled } from '@/lib/wallet/apple-gate'
-import { isAdminUserId } from '@/lib/feature/v802'
 import { roomName } from '@/lib/member-format'
 import { ADDRESS } from '@/lib/site/nap'
 
@@ -59,9 +58,9 @@ export async function GET(req: NextRequest) {
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    const enabled = user ? await isWalletEnabled(user.id) : false
+    const enabled = user ? await isWalletEnabled() : false
     if (req.nextUrl.searchParams.get('check') === '1') {
-      return NextResponse.json({ enabled, admin: user ? await isAdminUserId(user.id) : false })
+      return NextResponse.json({ enabled, admin: enabled })
     }
     if (!user) {
       // Opened from an email link: send the browser to sign in, then back here.
