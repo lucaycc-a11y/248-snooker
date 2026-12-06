@@ -15,5 +15,15 @@
     "memberCtaTitle": "See your holiday stats",
     "roomsTitle": "Two rooms. One Christmas match.",
     "cta": "Book both rooms for Christmas"
+  },
+  "faq": {
+    "title": "Holiday FAQ",
+    "subtitle": "A quick guide to SPACE8 this Christmas"
+  },
+  "book": {
+    "step_select": "Pick a festive slot"
+  },
+  "footer": {
+    "tagline": "Self-service pool in Hong Kong · Open daily, 06:00–24:00 · Merry Christmas"
   }
 }

@@ -90,6 +90,42 @@ html[data-xmas="on"] .xmas-snowcap::before{
   background-repeat:no-repeat;background-position:0 0,0 0,0 0,0 0,0 3px;
   border-radius:6px 6px 2px 2px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));
 }
+/* String lights: red, green and butter bulbs. Two layers swap colours so the strand twinkles. */
+html[data-xmas="on"] .footer-root,
+html[data-xmas="on"] #home-faq,
+html[data-xmas="on"] .faq-list{position:relative}
+html[data-xmas="on"] .footer-root::before,
+html[data-xmas="on"] .faq-list::before{
+  content:"";position:absolute;left:0;right:0;top:-2px;height:34px;pointer-events:none;z-index:2;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='34' viewBox='0 0 120 34'><path d='M0 4 Q30 20 60 4 Q90 20 120 4' fill='none' stroke='%235b7f77' stroke-width='1.5'/><line x1='15' y1='10' x2='15' y2='14' stroke='%23284B44' stroke-width='2'/><circle cx='15' cy='19' r='9' fill='%23E5484D' fill-opacity='.22'/><ellipse cx='15' cy='19' rx='4' ry='5' fill='%23E5484D'/><line x1='45' y1='10' x2='45' y2='14' stroke='%23284B44' stroke-width='2'/><circle cx='45' cy='19' r='9' fill='%23F8F3A2' fill-opacity='.22'/><ellipse cx='45' cy='19' rx='4' ry='5' fill='%23F8F3A2'/><line x1='75' y1='10' x2='75' y2='14' stroke='%23284B44' stroke-width='2'/><circle cx='75' cy='19' r='9' fill='%233FAE6A' fill-opacity='.22'/><ellipse cx='75' cy='19' rx='4' ry='5' fill='%233FAE6A'/><line x1='105' y1='10' x2='105' y2='14' stroke='%23284B44' stroke-width='2'/><circle cx='105' cy='19' r='9' fill='%23F8F3A2' fill-opacity='.22'/><ellipse cx='105' cy='19' rx='4' ry='5' fill='%23F8F3A2'/></svg>") repeat-x 0 0/120px 34px;
+  animation:xmas-twinkle 2.4s ease-in-out infinite alternate;
+}
+html[data-xmas="on"] .faq-list::before{top:-36px}
+html[data-xmas="on"] .footer-root::after{
+  content:"";position:absolute;left:0;right:0;top:-2px;height:34px;pointer-events:none;z-index:2;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='34' viewBox='0 0 120 34'><path d='M0 4 Q30 20 60 4 Q90 20 120 4' fill='none' stroke='%235b7f77' stroke-width='1.5'/><line x1='15' y1='10' x2='15' y2='14' stroke='%23284B44' stroke-width='2'/><circle cx='15' cy='19' r='9' fill='%233FAE6A' fill-opacity='.22'/><ellipse cx='15' cy='19' rx='4' ry='5' fill='%233FAE6A'/><line x1='45' y1='10' x2='45' y2='14' stroke='%23284B44' stroke-width='2'/><circle cx='45' cy='19' r='9' fill='%23F8F3A2' fill-opacity='.22'/><ellipse cx='45' cy='19' rx='4' ry='5' fill='%23F8F3A2'/><line x1='75' y1='10' x2='75' y2='14' stroke='%23284B44' stroke-width='2'/><circle cx='75' cy='19' r='9' fill='%23E5484D' fill-opacity='.22'/><ellipse cx='75' cy='19' rx='4' ry='5' fill='%23E5484D'/><line x1='105' y1='10' x2='105' y2='14' stroke='%23284B44' stroke-width='2'/><circle cx='105' cy='19' r='9' fill='%23F8F3A2' fill-opacity='.22'/><ellipse cx='105' cy='19' rx='4' ry='5' fill='%23F8F3A2'/></svg>") repeat-x 60px 0/120px 34px;
+  animation:xmas-twinkle 2.4s ease-in-out infinite alternate-reverse;
+}
+@keyframes xmas-twinkle{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){
+  html[data-xmas="on"] .footer-root::before,html[data-xmas="on"] .footer-root::after,
+  html[data-xmas="on"] .faq-list::before{animation:none}
+}
+html[data-xmas="on"] .footer-root{background-color:#0d1f1d!important}
+/* FAQ: open question in Christmas red, hover in green */
+html[data-xmas="on"] .faq-item.is-open .faq-q{color:#C8333F!important}
+html[data-xmas="on"] .faq-q:hover{color:#3FAE6A!important}
+html[data-xmas="on"] .faq-item.is-open{border-bottom-color:#3FAE6A!important}
+/* Booking steps: each step is a bulb on a wire (red, butter, green), current one twinkles */
+html[data-xmas="on"] .xmas-steps .ps-dot{width:14px!important;height:14px!important;border:none!important}
+html[data-xmas="on"] .xmas-steps > div:nth-child(3n+1) .ps-dot{background:#E5484D!important;box-shadow:0 0 10px 2px rgba(229,72,77,.55)}
+html[data-xmas="on"] .xmas-steps > div:nth-child(3n+2) .ps-dot{background:#F8F3A2!important;box-shadow:0 0 10px 2px rgba(248,243,162,.6)}
+html[data-xmas="on"] .xmas-steps > div:nth-child(3n) .ps-dot{background:#3FAE6A!important;box-shadow:0 0 10px 2px rgba(63,174,106,.55)}
+html[data-xmas="on"] .xmas-steps .ps-dot--todo{opacity:.38;box-shadow:none!important}
+html[data-xmas="on"] .xmas-steps .ps-line{background-color:#5b7f77!important}
+@media (prefers-reduced-motion:no-preference){
+  html[data-xmas="on"] .xmas-steps .ps-dot:not(.ps-dot--todo){animation:xmas-twinkle 1.8s ease-in-out infinite alternate}
+}
 @media (prefers-color-scheme:dark){
   html[data-xmas="on"] .pricing-section{background:#0d1f1d!important}
   html[data-xmas="on"] .pricing-title,
@@ -163,25 +199,12 @@ export function ChristmasTheme() {
     const canvas = document.createElement('canvas')
     canvas.setAttribute('aria-hidden', 'true')
     canvas.style.cssText =
-      'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1'
-    // Snow sits BEHIND the page UI (cards, nav, buttons). The page background moves
-    // from <body> to <html> so a z-index:-1 canvas is not hidden by the body colour.
-    const html = document.documentElement
-    const bodyBg = getComputedStyle(document.body).backgroundColor
-    const hasBodyBg = bodyBg !== 'rgba(0, 0, 0, 0)' && bodyBg !== 'transparent'
-    if (hasBodyBg) {
-      html.style.setProperty('background-color', bodyBg, 'important')
-      document.body.style.setProperty('background-color', 'transparent', 'important')
-    }
+      'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45'
     document.body.appendChild(canvas)
     const stop = startSnow(canvas, 70)
     return () => {
       stop()
       canvas.remove()
-      if (hasBodyBg) {
-        html.style.removeProperty('background-color')
-        document.body.style.removeProperty('background-color')
-      }
     }
   }, [pairs, onBooking])
 

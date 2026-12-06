@@ -16,7 +16,7 @@ type ProgressStepsProps = {
 
 export function ProgressSteps({ steps, current, onStepClick, currentProgress = 0 }: ProgressStepsProps) {
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+    <div className="xmas-steps" style={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
       {steps.map((label, i) => {
         const isComplete = i < current
         const isCurrent = i === current
@@ -26,6 +26,7 @@ export function ProgressSteps({ steps, current, onStepClick, currentProgress = 0
         const column = (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div
+              className={isComplete || isCurrent ? 'ps-dot' : 'ps-dot ps-dot--todo'}
               style={{
                 width: 12,
                 height: 12,
@@ -86,6 +87,7 @@ export function ProgressSteps({ steps, current, onStepClick, currentProgress = 0
             )}
             {!isLast && (
               <div
+                className="ps-line"
                 style={{
                   flex: 1,
                   height: '2px',

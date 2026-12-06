@@ -15,5 +15,15 @@
     "memberCtaTitle": "查看你的聖誕戰績",
     "roomsTitle": "兩間房，一場聖誕對戰。",
     "cta": "預訂聖誕雙房"
+  },
+  "faq": {
+    "title": "聖誕常見問題",
+    "subtitle": "快速了解 Space 8 的使用方式，與朋友共度聖誕"
+  },
+  "book": {
+    "step_select": "選擇聖誕時段"
+  },
+  "footer": {
+    "tagline": "香港自助桌球會所・06:00–24:00 營業・聖誕快樂"
   }
 }

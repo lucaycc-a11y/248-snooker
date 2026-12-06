@@ -22,8 +22,9 @@ function makeSprite(): HTMLCanvasElement {
   if (c) {
     const g = c.createRadialGradient(32, 32, 0, 32, 32, 32)
     g.addColorStop(0, 'rgba(255,255,255,1)')
-    g.addColorStop(0.35, 'rgba(248,254,226,0.55)') // Apple holiday mint cream
-    g.addColorStop(1, 'rgba(248,254,226,0)')
+    g.addColorStop(0.45, 'rgba(255,255,255,0.85)')
+    g.addColorStop(0.72, 'rgba(167,204,173,0.5)') // sage rim keeps flakes visible on light sections
+    g.addColorStop(1, 'rgba(167,204,173,0)')
     c.fillStyle = g
     c.fillRect(0, 0, 64, 64)
   }
