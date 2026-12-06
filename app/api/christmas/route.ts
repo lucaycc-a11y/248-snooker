@@ -9,9 +9,15 @@ import { getChristmasPairs } from '@/lib/christmas/pairs'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+// Christmas ends on its own: after this moment the API answers enabled:false for everyone,
+// so the site is back to normal with no deploy. Move the date to extend, or delete the
+// christmas folder, messages/xmas-test and the pilot-* classNames / <SnowField /> to remove it.
+const XMAS_ENDS_AT = Date.parse('2027-01-01T00:00:00+08:00')
+
 const OFF = NextResponse.json({ enabled: false }, { headers: { 'Cache-Control': 'no-store' } })
 
 export async function GET(req: Request) {
+  if (Date.now() >= XMAS_ENDS_AT) return OFF
   try {
     const supabase = await createClient()
     const {
