@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { isWalletEnabled } from '@/lib/wallet/apple-gate'
+import { isWalletSuperAdmin } from '@/lib/wallet/apple-gate'
 import { getResend } from '@/lib/resend/client'
 import { renderEmailLayout } from '@/lib/resend/layout'
 
@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    if (!(await isWalletEnabled())) return NextResponse.json({ error: 'Not available' }, { status: 403 })
+    if (!(await isWalletSuperAdmin(user.id))) return NextResponse.json({ error: 'Not available' }, { status: 403 })
     if (!user.email) return NextResponse.json({ error: 'No email on account' }, { status: 400 })
 
     // The link points at the deployment that sent it, so preview tests stay on preview.

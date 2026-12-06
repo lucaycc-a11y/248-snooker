@@ -1192,9 +1192,11 @@ function AppleWalletButton({ label, testLabels }: {
       .catch(() => setMail('failed'));
   };
   const [enabled, setEnabled] = useState(false);
+  const [iPhone, setIPhone] = useState(false);
   const [badgeMissing, setBadgeMissing] = useState(false);
 
   useEffect(() => {
+    setIPhone(/iPhone/.test(navigator.userAgent));
     let alive = true;
     fetch('/api/wallet/apple-pass?check=1', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
@@ -1207,10 +1209,11 @@ function AppleWalletButton({ label, testLabels }: {
     return () => { alive = false; };
   }, []);
 
-  if (!enabled) return null;
+  // The badge is iPhone-only; super admins also get the test-email button on any device.
+  if (!enabled || (!iPhone && !admin)) return null;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-      <a href="/api/wallet/apple-pass" data-cms-key="member.add_apple_wallet" style={{
+      {iPhone && <a href="/api/wallet/apple-pass" data-cms-key="member.add_apple_wallet" style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 44,
         color: INK, fontSize: 13, fontWeight: 600, textDecoration: 'none', fontFamily: FONT_FAMILY,
         ...(badgeMissing ? { padding: '0 20px', borderRadius: 12, border: `1px solid ${BORDER}` } : {}),
@@ -1221,7 +1224,7 @@ function AppleWalletButton({ label, testLabels }: {
             ref={(el) => { if (el?.complete && el.naturalWidth === 0) setBadgeMissing(true); }}
             onError={() => setBadgeMissing(true)} />
         )}
-      </a>
+      </a>}
       {admin && (
         <button type="button" onClick={sendTestEmail} disabled={mail === 'sending' || mail === 'sent'}
           data-cms-key="member.wallet_test_email" aria-live="polite"
