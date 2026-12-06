@@ -12,7 +12,9 @@ import {
   BOOKING_MEMBER_CARD_HEADING,
   MEMBER_CARD_QR_TILE_RE,
   bookingConfirmationQrUnavailableHtml,
+  bookingConfirmationWalletButtonHtml,
 } from './templates/booking-confirmation'
+import { isWalletEnabled } from '@/lib/wallet/apple-gate'
 import { SITE_CONTACT } from '@/lib/site/contact'
 import { ADDRESS, MAPS_URL } from '@/lib/site/nap'
 import { isAdminUserId } from '@/lib/feature/v802'
@@ -303,6 +305,14 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     qrImageHtml = bookingConfirmationQrUnavailableHtml
   }
 
+  // Apple Wallet button: only for super admins and members on the wallet beta list.
+  const walletButtonHtml = (await isWalletEnabled(booking.user_id))
+    ? bookingConfirmationWalletButtonHtml(
+        'https://space8.com.hk/api/wallet/apple-pass',
+        'https://space8.com.hk/wallet/add-to-apple-wallet-zh-hk.png',
+      )
+    : ''
+
   // Booking detail URL — link to member dashboard
   const bookingDetailUrl = `https://space8.com.hk/member`
 
@@ -330,6 +340,7 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     '{{bookingReference}}': booking.booking_reference ?? '',
     '{{humanCode}}': booking.human_code ?? '',
     '{{qrImageHtml}}': qrImageHtml,
+    '{{walletButtonHtml}}': walletButtonHtml,
     '{{totalPrice}}': String(totalPrice),
     '{{paymentMethod}}': paymentMethodDisplay,
     '{{paymentMethodIconHtml}}': paymentMethodIconHtml,

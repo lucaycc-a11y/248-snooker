@@ -62,6 +62,13 @@ export const bookingConfirmationMemberCardHtml = (opts: { name: string; memberCo
                   Show this membership card or scan the QR code at the door for entry
                 </p>`
 
+/** Official "Add to Apple Wallet" badge (Apple's HK artwork). Opens the pass route, which asks the member to sign in first. */
+export const bookingConfirmationWalletButtonHtml = (passUrl: string, badgeUrl: string) => `<div style="text-align:center;margin-top:16px;">
+                  <a href="${passUrl}" style="display:inline-block;">
+                    <img src="${badgeUrl}" alt="加至 Apple銀包 Add to Apple Wallet" height="44" style="display:block;height:44px;width:auto;border:0;" />
+                  </a>
+                </div>`
+
 /** Shown instead of the QR when generation/attachment fails — never a broken <img>. */
 export const bookingConfirmationQrUnavailableHtml = `<p style="color:#a3a3a3;font-size:13px;margin:0;line-height:1.5;">
                   QR Code 暫時無法於電郵顯示，請前往會員頁查看<br/>
@@ -135,6 +142,7 @@ export const bookingConfirmationTemplate = `<!DOCTYPE html>
                     前往會員頁查看 View in Member Page
                   </a>
                 </div>
+                {{walletButtonHtml}}
               </div>
 
               <!-- Room & Time -->
