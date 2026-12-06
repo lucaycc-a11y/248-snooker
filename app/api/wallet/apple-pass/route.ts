@@ -130,7 +130,7 @@ export async function GET(req: NextRequest) {
       labelColor: 'rgb(200,190,232)',
       barcodes: [barcode],
       // iOS 27+: full-bleed artwork. Older iOS falls back to `generic`.
-      posterGeneric: { headerFields: header, primaryFields: [nextField, roomField, afterField, lastField], backFields },
+      posterGeneric: { headerFields: header, primaryFields: [nextField, roomField], backFields },
       generic: {
         headerFields: header,
         primaryFields: [{ key: 'tier', label: 'TIER_LABEL', value: TIER_DISPLAY[member.tierId].zhHK }],
