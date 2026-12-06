@@ -13,6 +13,7 @@ import {
 import { PILOT_FAQ_IDS } from "@/lib/seo/spacepilot";
 import { LaunchContext, useLaunch, type Launch } from "@/components/landing/SpacePilotLaunchContext";
 import { useTranslations } from "next-intl";
+import { SnowField } from "@/components/christmas/snow-field";
 
 // Space Pilot intro for the member page (admin-only preview tab).
 // Scroll story: hero → wall zoom-out with the iPad demo → two linked rooms → feature cards.
@@ -70,6 +71,7 @@ const sectionPad = "clamp(96px, 18vh, 200px)";
 function Kicker({ children }: { children: string }) {
   return (
     <div
+      className="pilot-accent"
       style={{
         fontFamily: HEADING,
         fontSize: 12,
@@ -189,14 +191,16 @@ function PilotBackdrop({ progress }: { progress: MotionValue<number> }) {
   const drift = (d: number) => (reduce ? undefined : { x: [0, d, 0], scale: [1, 1.08, 1] });
   const loop = { duration: 16, repeat: Infinity, ease: "easeInOut" as const };
   return (
-    <div aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#05030c" }}>
+    <div aria-hidden className="pilot-base" style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#05030c" }}>
       <motion.div
+        className="pilot-glow-a"
         style={{ position: "absolute", width: "85vmax", height: "85vmax", right: "-38vmax", top: "-42vmax", y: yA, willChange: "transform",
           background: "radial-gradient(circle, rgba(34,197,94,0.5) 0%, rgba(34,197,94,0.12) 40%, rgba(34,197,94,0) 65%)" }}
         animate={drift(-48)}
         transition={loop}
       />
       <motion.div
+        className="pilot-glow-b"
         style={{ position: "absolute", width: "95vmax", height: "95vmax", left: "-48vmax", bottom: "-52vmax", y: yB, willChange: "transform",
           background: "radial-gradient(circle, rgba(124,58,237,0.62) 0%, rgba(88,28,180,0.2) 42%, rgba(88,28,180,0) 66%)" }}
         animate={drift(52)}
@@ -212,6 +216,7 @@ function PilotBackdrop({ progress }: { progress: MotionValue<number> }) {
           maskImage: "radial-gradient(ellipse 65% 55% at 50% 38%, #000 15%, transparent 78%)",
         }}
       />
+      <SnowField />
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0) 70%, #000 100%)" }} />
     </div>
   );
@@ -297,7 +302,8 @@ function MemberCtaButton() {
     <a
       href="/member/pilot"
       data-cms-key="memberPilotIntro.memberCta"
-      style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 48, padding: "0 26px", borderRadius: 999, background: "#22C55E", color: "#04130A", fontSize: 16, fontWeight: 600, textDecoration: "none" }}
+      className="pilot-cta"
+      style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 52, padding: "0 28px", borderRadius: 999, background: "#22C55E", color: "#04130A", fontSize: 16, fontWeight: 600, textDecoration: "none" }}
     >
       {t("memberCta")}
       <span aria-hidden>→</span>
@@ -332,23 +338,24 @@ function HeroCopy({ intro }: { intro: MotionValue<number> }) {
       : { initial: { opacity: 0, y: 28 }, animate: { opacity: 1, y: 0 }, transition: { duration: 1.1, ease: EASE, delay: 0.1 + n * 0.14 } };
   return (
     <motion.div
-      style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "96px 20px 41svh", opacity, y, scale, willChange: "transform, opacity", pointerEvents }}
+      style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "88px 24px 41svh", opacity, y, scale, willChange: "transform, opacity", pointerEvents }}
     >
       <div>
           <motion.div {...rise(0)} style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
             <Kicker>{t("kicker")}</Kicker>
             {!(launch?.launched) && (
-              <span style={{ fontSize: 10, letterSpacing: "0.14em", padding: "3px 9px", borderRadius: 999, border: `1px solid ${GREEN}`, color: GREEN }}>BETA</span>
+              <span className="pilot-accent" style={{ fontSize: 10, letterSpacing: "0.14em", padding: "3px 9px", borderRadius: 999, border: `1px solid ${GREEN}`, color: GREEN }}>BETA</span>
             )}
           </motion.div>
           <motion.h1
             {...rise(1)}
             style={{
-              margin: "18px 0 0",
-              fontSize: "clamp(34px, min(7.2vw, 10.5svh), 80px)",
+              margin: "20px 0 0",
+              fontSize: "clamp(40px, min(11vw, 10.5svh), 80px)",
               fontWeight: 700,
-              lineHeight: 1.08,
-              letterSpacing: "-0.025em",
+              lineHeight: 1.1,
+              letterSpacing: "-0.03em",
+              textWrap: "balance",
               backgroundImage: "linear-gradient(180deg, #ffffff 35%, rgba(245,245,247,0.55) 100%)",
               WebkitBackgroundClip: "text",
               backgroundClip: "text",
@@ -360,15 +367,15 @@ function HeroCopy({ intro }: { intro: MotionValue<number> }) {
             <br />
             {t("heroTitle2")}
           </motion.h1>
-          <motion.p {...rise(2)} style={{ margin: "18px auto 0", maxWidth: 520, fontSize: "clamp(15px, min(2.2vw, 2.6svh), 20px)", lineHeight: 1.7, color: SUBTLE }}>
+          <motion.p {...rise(2)} style={{ margin: "20px auto 0", maxWidth: 440, fontSize: "clamp(16px, min(2.2vw, 2.6svh), 20px)", lineHeight: 1.65, color: SUBTLE, textWrap: "balance" }}>
             {t("heroBody")}
           </motion.p>
-          <motion.p {...rise(2)} style={{ margin: "10px auto 0", fontSize: 14, letterSpacing: "0.02em", color: GREEN }}>
-            {t("exclusiveNote")}
-          </motion.p>
-          <motion.div {...rise(3)} style={{ marginTop: 22 }}>
+          <motion.div {...rise(3)} style={{ marginTop: 28 }}>
             <MemberCtaButton />
           </motion.div>
+          <motion.p {...rise(4)} className="pilot-accent" style={{ margin: "14px auto 0", fontSize: 13, letterSpacing: "0.03em", color: GREEN }}>
+            {t("exclusiveNote")}
+          </motion.p>
       </div>
     </motion.div>
   );

@@ -5,5 +5,15 @@
   },
   "homeSlogan": {
     "subtitle": "自助無煙智能中式桌球室。聖誕節約朋友開枱，打一場聖誕波。"
+  },
+  "memberPilotIntro": {
+    "heroTitle1": "聖誕每場對戰，",
+    "heroTitle2": "自動收藏。",
+    "heroBody": "即時計分、記錄賽果，把聖誕波局整理成你的戰績。",
+    "exclusiveNote": "Space8 聖誕獨家 · 會員免費使用",
+    "memberCta": "進入我的聖誕 Space Pilot",
+    "memberCtaTitle": "查看你的聖誕戰績",
+    "roomsTitle": "兩間房，一場聖誕對戰。",
+    "cta": "預訂聖誕雙房"
   }
 }

@@ -5,5 +5,15 @@
   },
   "homeSlogan": {
     "subtitle": "Self-service, smoke-free Chinese pool. Gather your friends this Christmas."
+  },
+  "memberPilotIntro": {
+    "heroTitle1": "Every match this Christmas,",
+    "heroTitle2": "kept for you.",
+    "heroBody": "Live scoring, recorded results, and your festive stats organised automatically afterwards.",
+    "exclusiveNote": "Exclusive to Space8 · Free for members this Christmas",
+    "memberCta": "Open my holiday Space Pilot",
+    "memberCtaTitle": "See your holiday stats",
+    "roomsTitle": "Two rooms. One Christmas match.",
+    "cta": "Book both rooms for Christmas"
   }
 }

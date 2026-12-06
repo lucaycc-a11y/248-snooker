@@ -8,9 +8,9 @@
 import { useEffect, useState } from 'react'
 import { useLocale } from 'next-intl'
 import { usePathname } from 'next/navigation'
+import { startSnow } from './snow-field'
 
 type Pair = readonly [string, string]
-type Flake = { x: number; y: number; r: number; s: number; d: number }
 
 function parse(json: unknown): Pair[] | null {
   if (typeof json !== 'object' || json === null) return null
@@ -40,34 +40,43 @@ function swapText(root: Node, pairs: Pair[]): void {
 
 
 // Christmas colours, applied only while the theme is on (html[data-xmas="on"]).
-// Red + pine green + warm gold. Scoped by selector so nothing changes for anyone else.
+// Apple holiday palette: forest #284B44, teal #4E898F, sage #A7CCAD, butter #F8F3A2,
+// lime #D5E449, mint cream #F8FEE2. Scoped by selector so nothing changes for anyone else.
 const XMAS_CSS = `
 html[data-xmas="on"]{
-  --brand:#c8333f;--brand-hover:#a82733;--brand-dim:rgba(200,51,63,.14);--brand-text:#fff;
-  --link:#e0525d;
-  --primary:355 62% 48%;--primary-foreground:0 0% 100%;
+  --brand:#D5E449;--brand-hover:#c3d33a;--brand-dim:rgba(213,228,73,.16);--brand-text:#284B44;
+  --link:#A7CCAD;
+  --primary:64 69% 58%;--primary-foreground:166 27% 22%;
 }
-/* Hero headline: same words, Christmas gradient (red, gold, cream, pine green) */
+/* Hero headline: same words, Apple holiday gradient (butter, mint cream, sage, teal) */
 html[data-xmas="on"] h1[data-anime-hero-item]{
-  background-image:linear-gradient(100deg,#ff6b6b 5%,#e0525d 22%,#f2c46d 42%,#fff4dc 52%,#8fd6a4 64%,#3fae6a 80%,#1f7a4a 100%)!important;
+  background-image:linear-gradient(100deg,#F8F3A2 5%,#F8FEE2 30%,#A7CCAD 62%,#4E898F 100%)!important;
 }
-/* Hero booking button */
-html[data-xmas="on"] a[href$="/book"].rounded-full.font-bold{
-  background:linear-gradient(180deg,#d9444f,#a82733)!important;color:#fff!important;
+/* Primary buttons: butter to lime, forest text */
+html[data-xmas="on"] a[href$="/book"].rounded-full.font-bold,
+html[data-xmas="on"] .pricing-section .apple-button--primary,
+html[data-xmas="on"] .pilot-cta{
+  background:linear-gradient(180deg,#F8F3A2,#D5E449)!important;color:#284B44!important;
 }
+/* Space Pilot hero: forest base, teal and butter glows instead of violet and green */
+html[data-xmas="on"] .pilot-base{background:#0d1f1d!important}
+html[data-xmas="on"] .pilot-glow-a{
+  background:radial-gradient(circle,rgba(248,243,162,.42) 0%,rgba(213,228,73,.12) 40%,rgba(213,228,73,0) 65%)!important;
+}
+html[data-xmas="on"] .pilot-glow-b{
+  background:radial-gradient(circle,rgba(78,137,143,.6) 0%,rgba(40,75,68,.28) 42%,rgba(40,75,68,0) 66%)!important;
+}
+html[data-xmas="on"] .pilot-accent{color:#F8F3A2!important;border-color:#F8F3A2!important}
 /* Pricing section */
-html[data-xmas="on"] .pricing-section{background:#fbf5ef!important}
+html[data-xmas="on"] .pricing-section{background:#F8FEE2!important}
 html[data-xmas="on"] .pricing-title,
-html[data-xmas="on"] .pricing-eyebrow{color:#a8232f!important}
-html[data-xmas="on"] .pricing-card{border-color:rgba(168,35,47,.18)!important}
-html[data-xmas="on"] .pricing-card--featured{border-color:#c8333f!important}
-html[data-xmas="on"] .pricing-badge{background:#c8333f!important}
-html[data-xmas="on"] .pricing-icon-wrap{background:rgba(200,51,63,.12)!important}
-html[data-xmas="on"] .pricing-icon-wrap svg{color:#c8333f!important}
-html[data-xmas="on"] .pricing-combo{color:#1f7a4a!important}
-html[data-xmas="on"] .pricing-section .apple-button--primary{
-  background:linear-gradient(180deg,#d9444f,#a82733)!important;color:#fff!important;
-}
+html[data-xmas="on"] .pricing-eyebrow{color:#284B44!important}
+html[data-xmas="on"] .pricing-card{border-color:rgba(40,75,68,.18)!important}
+html[data-xmas="on"] .pricing-card--featured{border-color:#284B44!important}
+html[data-xmas="on"] .pricing-badge{background:#284B44!important;color:#F8FEE2!important}
+html[data-xmas="on"] .pricing-icon-wrap{background:rgba(78,137,143,.16)!important}
+html[data-xmas="on"] .pricing-icon-wrap svg{color:#284B44!important}
+html[data-xmas="on"] .pricing-combo{color:#4E898F!important}
 /* Booking / payment pages: snow cap on main action buttons only */
 html[data-xmas="on"] .xmas-snowcap{position:relative}
 html[data-xmas="on"] .xmas-snowcap::before{
@@ -82,10 +91,11 @@ html[data-xmas="on"] .xmas-snowcap::before{
   border-radius:6px 6px 2px 2px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));
 }
 @media (prefers-color-scheme:dark){
-  html[data-xmas="on"] .pricing-section{background:#0b1a12!important}
+  html[data-xmas="on"] .pricing-section{background:#0d1f1d!important}
   html[data-xmas="on"] .pricing-title,
-  html[data-xmas="on"] .pricing-eyebrow{color:#ff8a8a!important}
-  html[data-xmas="on"] .pricing-combo{color:#7ddb9c!important}
+  html[data-xmas="on"] .pricing-eyebrow{color:#F8F3A2!important}
+  html[data-xmas="on"] .pricing-combo{color:#A7CCAD!important}
+  html[data-xmas="on"] .pricing-badge{background:#F8F3A2!important;color:#284B44!important}
 }
 `
 
@@ -164,49 +174,9 @@ export function ChristmasTheme() {
       document.body.style.setProperty('background-color', 'transparent', 'important')
     }
     document.body.appendChild(canvas)
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    let w = 0
-    let h = 0
-    let raf = 0
-    const flakes: Flake[] = []
-    const make = (anywhere: boolean): Flake => ({
-      x: Math.random() * w,
-      y: anywhere ? Math.random() * h : -10,
-      r: Math.random() * 1 + 0.9,
-      s: Math.random() * 0.4 + 0.3,
-      d: Math.random() * Math.PI * 2,
-    })
-    const resize = () => {
-      w = canvas.width = window.innerWidth
-      h = canvas.height = window.innerHeight
-      const n = Math.min(26, Math.floor(w / 28))
-      while (flakes.length < n) flakes.push(make(true))
-      flakes.length = n
-    }
-    const tick = () => {
-      ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = 'rgba(255,255,255,0.6)'
-      ctx.shadowColor = 'rgba(0,0,0,0.12)'
-      ctx.shadowBlur = 1
-      ctx.beginPath()
-      for (const f of flakes) {
-        f.d += 0.01
-        f.y += f.s
-        f.x += Math.sin(f.d) * 0.3
-        if (f.y > h + 10) Object.assign(f, make(false))
-        ctx.moveTo(f.x + f.r, f.y)
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
-      }
-      ctx.fill()
-      raf = requestAnimationFrame(tick)
-    }
-    resize()
-    tick()
-    window.addEventListener('resize', resize)
+    const stop = startSnow(canvas, 70)
     return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('resize', resize)
+      stop()
       canvas.remove()
       if (hasBodyBg) {
         html.style.removeProperty('background-color')
@@ -220,9 +190,9 @@ export function ChristmasTheme() {
     <>
     <style>{XMAS_CSS}</style>
     <div
-      style={{ position: 'fixed', bottom: 16, right: 16, zIndex: 9999, pointerEvents: 'none', background: '#7a1631', color: '#fff', font: '12px sans-serif', padding: '4px 10px', borderRadius: 999 }}
+      style={{ position: 'fixed', bottom: 16, right: 16, zIndex: 9999, pointerEvents: 'none', background: '#284B44', color: '#F8FEE2', font: '12px sans-serif', padding: '4px 10px', borderRadius: 999 }}
     >
-      🎄 Christmas preview (admin only)
+      Christmas preview (admin only)
     </div>
     </>
   )
