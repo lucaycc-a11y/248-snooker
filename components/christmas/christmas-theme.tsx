@@ -196,6 +196,11 @@ html[data-xmas="on"] section[style*="background: rgb(17, 17, 17)"],
 html[data-xmas="on"] section[style*="background-color: rgb(17, 17, 17)"],
 html[data-xmas="on"] section[style*="background: rgb(29, 29, 31)"],
 html[data-xmas="on"] section[style*="background-color: rgb(29, 29, 31)"]{background-color:var(--x-card)!important}
+/* Home hero: the square photo has pure-black edges; fade them into the palette colour so no box shows */
+html[data-xmas="on"] .hero__bg{
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%);
+}
 /* Illustrations with a baked-in light backdrop blend into the mint background */
 html[data-xmas="on"] .pi-section img{mix-blend-mode:multiply}
 @media (prefers-color-scheme:dark){
