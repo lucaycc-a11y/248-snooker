@@ -126,6 +126,71 @@ html[data-xmas="on"] .xmas-steps .ps-line{background-color:#5b7f77!important}
 @media (prefers-reduced-motion:no-preference){
   html[data-xmas="on"] .xmas-steps .ps-dot:not(.ps-dot--todo){animation:xmas-twinkle 1.8s ease-in-out infinite alternate}
 }
+/* Section backgrounds in Christmas colours: light sections mint cream, alternate tint sage,
+   dark sections deep forest. Only full-width <section> blocks, never cards or buttons. */
+html[data-xmas="on"]{--bg:#0d1f1d}
+html[data-xmas="on"],html[data-xmas="on"] body{background-color:#0d1f1d}
+html[data-xmas="on"] section[style*="background:#fff" i],
+html[data-xmas="on"] section[style*="background: #fff" i],
+html[data-xmas="on"] section[style*="background-color:#fff" i],
+html[data-xmas="on"] section[style*="background-color: #fff" i],
+html[data-xmas="on"] section[style*="background:#f5f5f5" i],
+html[data-xmas="on"] section[style*="background: #f5f5f5" i],
+html[data-xmas="on"] section[style*="background-color:#f5f5f5" i],
+html[data-xmas="on"] section[style*="background-color: #f5f5f5" i],
+html[data-xmas="on"] section[style*="background:#f5f5f7" i],
+html[data-xmas="on"] section[style*="background: #f5f5f7" i],
+html[data-xmas="on"] section[style*="background-color:#f5f5f7" i],
+html[data-xmas="on"] section[style*="background-color: #f5f5f7" i],
+html[data-xmas="on"] section[style*="background:#fafafa" i],
+html[data-xmas="on"] section[style*="background: #fafafa" i],
+html[data-xmas="on"] section[style*="background-color:#fafafa" i],
+html[data-xmas="on"] section[style*="background-color: #fafafa" i],
+html[data-xmas="on"] section[style*="background: rgb(255, 255, 255)"],
+html[data-xmas="on"] section[style*="background-color: rgb(255, 255, 255)"],
+html[data-xmas="on"] section[style*="background: rgb(245, 245, 245)"],
+html[data-xmas="on"] section[style*="background-color: rgb(245, 245, 245)"],
+html[data-xmas="on"] section[style*="background: rgb(245, 245, 247)"],
+html[data-xmas="on"] section[style*="background-color: rgb(245, 245, 247)"],
+html[data-xmas="on"] section[style*="background: rgb(250, 250, 250)"],
+html[data-xmas="on"] section[style*="background-color: rgb(250, 250, 250)"],
+html[data-xmas="on"] section[class*="bg-[#f5f5f5]"],
+html[data-xmas="on"] section[class*="bg-[#f5f5f7]"],
+html[data-xmas="on"] section[class*="bg-white"]{background-color:#F8FEE2!important}
+html[data-xmas="on"] section[style*="background:#e8e8e8" i],
+html[data-xmas="on"] section[style*="background: #e8e8e8" i],
+html[data-xmas="on"] section[style*="background-color:#e8e8e8" i],
+html[data-xmas="on"] section[style*="background-color: #e8e8e8" i],
+html[data-xmas="on"] section[style*="background: rgb(232, 232, 232)"],
+html[data-xmas="on"] section[style*="background-color: rgb(232, 232, 232)"],
+html[data-xmas="on"] section[class*="bg-[#e8e8e8]"]{background-color:#E3F0DD!important}
+html[data-xmas="on"] section[style*="background:#000" i],
+html[data-xmas="on"] section[style*="background: #000" i],
+html[data-xmas="on"] section[style*="background-color:#000" i],
+html[data-xmas="on"] section[style*="background-color: #000" i],
+html[data-xmas="on"] section[style*="background:#0a0a0a" i],
+html[data-xmas="on"] section[style*="background: #0a0a0a" i],
+html[data-xmas="on"] section[style*="background-color:#0a0a0a" i],
+html[data-xmas="on"] section[style*="background-color: #0a0a0a" i],
+html[data-xmas="on"] section[style*="background: rgb(0, 0, 0)"],
+html[data-xmas="on"] section[style*="background-color: rgb(0, 0, 0)"],
+html[data-xmas="on"] section[style*="background: rgb(10, 10, 10)"],
+html[data-xmas="on"] section[style*="background-color: rgb(10, 10, 10)"],
+html[data-xmas="on"] section[class*="bg-black"]{background-color:#0b1a18!important}
+html[data-xmas="on"] section[style*="background:#111" i],
+html[data-xmas="on"] section[style*="background: #111" i],
+html[data-xmas="on"] section[style*="background-color:#111" i],
+html[data-xmas="on"] section[style*="background-color: #111" i],
+html[data-xmas="on"] section[style*="background:#1d1d1f" i],
+html[data-xmas="on"] section[style*="background: #1d1d1f" i],
+html[data-xmas="on"] section[style*="background-color:#1d1d1f" i],
+html[data-xmas="on"] section[style*="background-color: #1d1d1f" i],
+html[data-xmas="on"] section[style*="background: rgb(17, 17, 17)"],
+html[data-xmas="on"] section[style*="background-color: rgb(17, 17, 17)"],
+html[data-xmas="on"] section[style*="background: rgb(29, 29, 31)"],
+html[data-xmas="on"] section[style*="background-color: rgb(29, 29, 31)"]{background-color:#12302b!important}
+/* Illustrations with a baked-in light backdrop blend into the mint background */
+html[data-xmas="on"] .pi-section img{mix-blend-mode:multiply}
 @media (prefers-color-scheme:dark){
   html[data-xmas="on"] .pricing-section{background:#0d1f1d!important}
   html[data-xmas="on"] .pricing-title,
