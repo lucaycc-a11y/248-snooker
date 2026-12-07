@@ -40,43 +40,50 @@ function swapText(root: Node, pairs: Pair[]): void {
 
 
 // Christmas colours, applied only while the theme is on (html[data-xmas="on"]).
-// Apple holiday palette: forest #284B44, teal #4E898F, sage #A7CCAD, butter #F8F3A2,
-// lime #D5E449, mint cream #F8FEE2. Scoped by selector so nothing changes for anyone else.
+// Apple holiday palettes (forest, berry, blue), one picked at random per page load. Scoped by selector so nothing changes for anyone else.
 const XMAS_CSS = `
+/* Palette variables. Default = forest; the component swaps in a random palette on every load. */
 html[data-xmas="on"]{
-  --brand:#D5E449;--brand-hover:#c3d33a;--brand-dim:rgba(213,228,73,.16);--brand-text:#284B44;
-  --link:#A7CCAD;
-  --primary:64 69% 58%;--primary-foreground:166 27% 22%;
+  --x-deep:#284B44;--x-base:#0d1f1d;--x-black:#0b1a18;--x-card:#12302b;
+  --x-mid:#4E898F;--x-soft:#A7CCAD;--x-light:#F8F3A2;--x-accent:#D5E449;
+  --x-cream:#F8FEE2;--x-tint:#E3F0DD;
+  --x-deep-rgb:40,75,68;--x-mid-rgb:78,137,143;--x-light-rgb:248,243,162;--x-accent-rgb:213,228,73;
+  --x-accent-hsl:64 69% 58%;--x-deep-hsl:166 27% 22%;
+}
+html[data-xmas="on"]{
+  --brand:var(--x-accent);--brand-hover:var(--x-accent);--brand-dim:rgba(var(--x-accent-rgb),.16);--brand-text:var(--x-deep);
+  --link:var(--x-soft);
+  --primary:var(--x-accent-hsl);--primary-foreground:var(--x-deep-hsl);
 }
 /* Hero headline: same words, Apple holiday gradient (butter, mint cream, sage, teal) */
 html[data-xmas="on"] h1[data-anime-hero-item]{
-  background-image:linear-gradient(100deg,#F8F3A2 5%,#F8FEE2 30%,#A7CCAD 62%,#4E898F 100%)!important;
+  background-image:linear-gradient(100deg,var(--x-light) 5%,var(--x-cream) 30%,var(--x-soft) 62%,var(--x-mid) 100%)!important;
 }
 /* Primary buttons: butter to lime, forest text */
 html[data-xmas="on"] a[href$="/book"].rounded-full.font-bold,
 html[data-xmas="on"] .pricing-section .apple-button--primary,
 html[data-xmas="on"] .pilot-cta{
-  background:linear-gradient(180deg,#F8F3A2,#D5E449)!important;color:#284B44!important;
+  background:linear-gradient(180deg,var(--x-light),var(--x-accent))!important;color:var(--x-deep)!important;
 }
 /* Space Pilot hero: forest base, teal and butter glows instead of violet and green */
-html[data-xmas="on"] .pilot-base{background:#0d1f1d!important}
+html[data-xmas="on"] .pilot-base{background:var(--x-base)!important}
 html[data-xmas="on"] .pilot-glow-a{
-  background:radial-gradient(circle,rgba(248,243,162,.42) 0%,rgba(213,228,73,.12) 40%,rgba(213,228,73,0) 65%)!important;
+  background:radial-gradient(circle,rgba(var(--x-light-rgb),.42) 0%,rgba(var(--x-accent-rgb),.12) 40%,rgba(var(--x-accent-rgb),0) 65%)!important;
 }
 html[data-xmas="on"] .pilot-glow-b{
-  background:radial-gradient(circle,rgba(78,137,143,.6) 0%,rgba(40,75,68,.28) 42%,rgba(40,75,68,0) 66%)!important;
+  background:radial-gradient(circle,rgba(var(--x-mid-rgb),.6) 0%,rgba(var(--x-deep-rgb),.28) 42%,rgba(var(--x-deep-rgb),0) 66%)!important;
 }
-html[data-xmas="on"] .pilot-accent{color:#F8F3A2!important;border-color:#F8F3A2!important}
+html[data-xmas="on"] .pilot-accent{color:var(--x-light)!important;border-color:var(--x-light)!important}
 /* Pricing section */
-html[data-xmas="on"] .pricing-section{background:#F8FEE2!important}
+html[data-xmas="on"] .pricing-section{background:var(--x-cream)!important}
 html[data-xmas="on"] .pricing-title,
-html[data-xmas="on"] .pricing-eyebrow{color:#284B44!important}
-html[data-xmas="on"] .pricing-card{border-color:rgba(40,75,68,.18)!important}
-html[data-xmas="on"] .pricing-card--featured{border-color:#284B44!important}
-html[data-xmas="on"] .pricing-badge{background:#284B44!important;color:#F8FEE2!important}
-html[data-xmas="on"] .pricing-icon-wrap{background:rgba(78,137,143,.16)!important}
-html[data-xmas="on"] .pricing-icon-wrap svg{color:#284B44!important}
-html[data-xmas="on"] .pricing-combo{color:#4E898F!important}
+html[data-xmas="on"] .pricing-eyebrow{color:var(--x-deep)!important}
+html[data-xmas="on"] .pricing-card{border-color:rgba(var(--x-deep-rgb),.18)!important}
+html[data-xmas="on"] .pricing-card--featured{border-color:var(--x-deep)!important}
+html[data-xmas="on"] .pricing-badge{background:var(--x-deep)!important;color:var(--x-cream)!important}
+html[data-xmas="on"] .pricing-icon-wrap{background:rgba(var(--x-mid-rgb),.16)!important}
+html[data-xmas="on"] .pricing-icon-wrap svg{color:var(--x-deep)!important}
+html[data-xmas="on"] .pricing-combo{color:var(--x-mid)!important}
 /* Booking / payment pages: snow cap on main action buttons only */
 html[data-xmas="on"] .xmas-snowcap{position:relative}
 html[data-xmas="on"] .xmas-snowcap::before{
@@ -111,7 +118,7 @@ html[data-xmas="on"] .footer-root::after{
   html[data-xmas="on"] .footer-root::before,html[data-xmas="on"] .footer-root::after,
   html[data-xmas="on"] .faq-list::before{animation:none}
 }
-html[data-xmas="on"] .footer-root{background-color:#0d1f1d!important}
+html[data-xmas="on"] .footer-root{background-color:var(--x-base)!important}
 /* FAQ: open question in Christmas red, hover in green */
 html[data-xmas="on"] .faq-item.is-open .faq-q{color:#C8333F!important}
 html[data-xmas="on"] .faq-q:hover{color:#3FAE6A!important}
@@ -122,18 +129,109 @@ html[data-xmas="on"] .xmas-steps > div:nth-child(3n+1) .ps-dot{background:#E5484
 html[data-xmas="on"] .xmas-steps > div:nth-child(3n+2) .ps-dot{background:#F8F3A2!important;box-shadow:0 0 10px 2px rgba(248,243,162,.6)}
 html[data-xmas="on"] .xmas-steps > div:nth-child(3n) .ps-dot{background:#3FAE6A!important;box-shadow:0 0 10px 2px rgba(63,174,106,.55)}
 html[data-xmas="on"] .xmas-steps .ps-dot--todo{opacity:.38;box-shadow:none!important}
-html[data-xmas="on"] .xmas-steps .ps-line{background-color:#5b7f77!important}
+html[data-xmas="on"] .xmas-steps .ps-line{background-color:var(--x-soft)!important}
 @media (prefers-reduced-motion:no-preference){
   html[data-xmas="on"] .xmas-steps .ps-dot:not(.ps-dot--todo){animation:xmas-twinkle 1.8s ease-in-out infinite alternate}
 }
+/* Section backgrounds in Christmas colours: light sections mint cream, alternate tint sage,
+   dark sections deep forest. Only full-width <section> blocks, never cards or buttons. */
+html[data-xmas="on"]{--bg:var(--x-base)}
+html[data-xmas="on"],html[data-xmas="on"] body{background-color:var(--x-base)}
+html[data-xmas="on"] section[style*="background:#fff" i],
+html[data-xmas="on"] section[style*="background: #fff" i],
+html[data-xmas="on"] section[style*="background-color:#fff" i],
+html[data-xmas="on"] section[style*="background-color: #fff" i],
+html[data-xmas="on"] section[style*="background:#f5f5f5" i],
+html[data-xmas="on"] section[style*="background: #f5f5f5" i],
+html[data-xmas="on"] section[style*="background-color:#f5f5f5" i],
+html[data-xmas="on"] section[style*="background-color: #f5f5f5" i],
+html[data-xmas="on"] section[style*="background:#f5f5f7" i],
+html[data-xmas="on"] section[style*="background: #f5f5f7" i],
+html[data-xmas="on"] section[style*="background-color:#f5f5f7" i],
+html[data-xmas="on"] section[style*="background-color: #f5f5f7" i],
+html[data-xmas="on"] section[style*="background:#fafafa" i],
+html[data-xmas="on"] section[style*="background: #fafafa" i],
+html[data-xmas="on"] section[style*="background-color:#fafafa" i],
+html[data-xmas="on"] section[style*="background-color: #fafafa" i],
+html[data-xmas="on"] section[style*="background: rgb(255, 255, 255)"],
+html[data-xmas="on"] section[style*="background-color: rgb(255, 255, 255)"],
+html[data-xmas="on"] section[style*="background: rgb(245, 245, 245)"],
+html[data-xmas="on"] section[style*="background-color: rgb(245, 245, 245)"],
+html[data-xmas="on"] section[style*="background: rgb(245, 245, 247)"],
+html[data-xmas="on"] section[style*="background-color: rgb(245, 245, 247)"],
+html[data-xmas="on"] section[style*="background: rgb(250, 250, 250)"],
+html[data-xmas="on"] section[style*="background-color: rgb(250, 250, 250)"],
+html[data-xmas="on"] section[class*="bg-[#f5f5f5]"],
+html[data-xmas="on"] section[class*="bg-[#f5f5f7]"],
+html[data-xmas="on"] section[class*="bg-white"]{background-color:var(--x-cream)!important}
+html[data-xmas="on"] section[style*="background:#e8e8e8" i],
+html[data-xmas="on"] section[style*="background: #e8e8e8" i],
+html[data-xmas="on"] section[style*="background-color:#e8e8e8" i],
+html[data-xmas="on"] section[style*="background-color: #e8e8e8" i],
+html[data-xmas="on"] section[style*="background: rgb(232, 232, 232)"],
+html[data-xmas="on"] section[style*="background-color: rgb(232, 232, 232)"],
+html[data-xmas="on"] section[class*="bg-[#e8e8e8]"]{background-color:var(--x-tint)!important}
+html[data-xmas="on"] section[style*="background:#000" i],
+html[data-xmas="on"] section[style*="background: #000" i],
+html[data-xmas="on"] section[style*="background-color:#000" i],
+html[data-xmas="on"] section[style*="background-color: #000" i],
+html[data-xmas="on"] section[style*="background:#0a0a0a" i],
+html[data-xmas="on"] section[style*="background: #0a0a0a" i],
+html[data-xmas="on"] section[style*="background-color:#0a0a0a" i],
+html[data-xmas="on"] section[style*="background-color: #0a0a0a" i],
+html[data-xmas="on"] section[style*="background: rgb(0, 0, 0)"],
+html[data-xmas="on"] section[style*="background-color: rgb(0, 0, 0)"],
+html[data-xmas="on"] section[style*="background: rgb(10, 10, 10)"],
+html[data-xmas="on"] section[style*="background-color: rgb(10, 10, 10)"],
+html[data-xmas="on"] section[class*="bg-black"]{background-color:var(--x-black)!important}
+html[data-xmas="on"] section[style*="background:#111" i],
+html[data-xmas="on"] section[style*="background: #111" i],
+html[data-xmas="on"] section[style*="background-color:#111" i],
+html[data-xmas="on"] section[style*="background-color: #111" i],
+html[data-xmas="on"] section[style*="background:#1d1d1f" i],
+html[data-xmas="on"] section[style*="background: #1d1d1f" i],
+html[data-xmas="on"] section[style*="background-color:#1d1d1f" i],
+html[data-xmas="on"] section[style*="background-color: #1d1d1f" i],
+html[data-xmas="on"] section[style*="background: rgb(17, 17, 17)"],
+html[data-xmas="on"] section[style*="background-color: rgb(17, 17, 17)"],
+html[data-xmas="on"] section[style*="background: rgb(29, 29, 31)"],
+html[data-xmas="on"] section[style*="background-color: rgb(29, 29, 31)"]{background-color:var(--x-card)!important}
+/* Illustrations with a baked-in light backdrop blend into the mint background */
+html[data-xmas="on"] .pi-section img{mix-blend-mode:multiply}
 @media (prefers-color-scheme:dark){
-  html[data-xmas="on"] .pricing-section{background:#0d1f1d!important}
+  html[data-xmas="on"] .pricing-section{background:var(--x-base)!important}
   html[data-xmas="on"] .pricing-title,
-  html[data-xmas="on"] .pricing-eyebrow{color:#F8F3A2!important}
-  html[data-xmas="on"] .pricing-combo{color:#A7CCAD!important}
-  html[data-xmas="on"] .pricing-badge{background:#F8F3A2!important;color:#284B44!important}
+  html[data-xmas="on"] .pricing-eyebrow{color:var(--x-light)!important}
+  html[data-xmas="on"] .pricing-combo{color:var(--x-soft)!important}
+  html[data-xmas="on"] .pricing-badge{background:var(--x-light)!important;color:var(--x-deep)!important}
 }
 `
+
+// Apple-style holiday palettes. One is chosen at random on every page load (refresh).
+type Palette = Record<string, string>
+const PALETTES: Palette[] = [
+  { // forest
+    '--x-deep': '#284B44', '--x-base': '#0d1f1d', '--x-black': '#0b1a18', '--x-card': '#12302b',
+    '--x-mid': '#4E898F', '--x-soft': '#A7CCAD', '--x-light': '#F8F3A2', '--x-accent': '#D5E449',
+    '--x-cream': '#F8FEE2', '--x-tint': '#E3F0DD',
+    '--x-deep-rgb': '40,75,68', '--x-mid-rgb': '78,137,143', '--x-light-rgb': '248,243,162', '--x-accent-rgb': '213,228,73',
+    '--x-accent-hsl': '64 69% 58%', '--x-deep-hsl': '166 27% 22%',
+  },
+  { // berry
+    '--x-deep': '#54152D', '--x-base': '#2A0A17', '--x-black': '#200711', '--x-card': '#3F1224',
+    '--x-mid': '#A03C80', '--x-soft': '#EDB8D2', '--x-light': '#F4C9B8', '--x-accent': '#E5543B',
+    '--x-cream': '#FBEAF2', '--x-tint': '#F4D3E1',
+    '--x-deep-rgb': '84,21,45', '--x-mid-rgb': '160,60,128', '--x-light-rgb': '244,201,184', '--x-accent-rgb': '229,84,59',
+    '--x-accent-hsl': '8 77% 56%', '--x-deep-hsl': '340 60% 21%',
+  },
+  { // blue
+    '--x-deep': '#0B2349', '--x-base': '#071833', '--x-black': '#051228', '--x-card': '#0F2E5C',
+    '--x-mid': '#7968B4', '--x-soft': '#8CCBF9', '--x-light': '#CFE6F7', '--x-accent': '#4DA8DF',
+    '--x-cream': '#E6F4FD', '--x-tint': '#CDE5F7',
+    '--x-deep-rgb': '11,35,73', '--x-mid-rgb': '121,104,180', '--x-light-rgb': '207,230,247', '--x-accent-rgb': '77,168,223',
+    '--x-accent-hsl': '204 71% 58%', '--x-deep-hsl': '217 74% 16%',
+  },
+]
 
 export function ChristmasTheme() {
   const locale = useLocale()
@@ -158,8 +256,14 @@ export function ChristmasTheme() {
   // colours: mark <html> while the theme is on
   useEffect(() => {
     if (!pairs) return
-    document.documentElement.setAttribute('data-xmas', 'on')
-    return () => document.documentElement.removeAttribute('data-xmas')
+    const html = document.documentElement
+    const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)]
+    for (const [k, v] of Object.entries(palette)) html.style.setProperty(k, v)
+    html.setAttribute('data-xmas', 'on')
+    return () => {
+      html.removeAttribute('data-xmas')
+      for (const k of Object.keys(palette)) html.style.removeProperty(k)
+    }
   }, [pairs])
 
   // wording
@@ -265,7 +369,7 @@ export function ChristmasTheme() {
     <>
     <style>{XMAS_CSS}</style>
     <div
-      style={{ position: 'fixed', bottom: 16, right: 16, zIndex: 9999, pointerEvents: 'none', background: '#284B44', color: '#F8FEE2', font: '12px sans-serif', padding: '4px 10px', borderRadius: 999 }}
+      style={{ position: 'fixed', bottom: 16, right: 16, zIndex: 9999, pointerEvents: 'none', background: 'var(--x-deep)', color: 'var(--x-cream)', font: '12px sans-serif', padding: '4px 10px', borderRadius: 999 }}
     >
       Christmas preview (admin only)
     </div>
