@@ -208,6 +208,58 @@ export function ChristmasTheme() {
     }
   }, [pairs, onBooking])
 
+  // snow behind the UI: a soft canvas inside every section, painted above the section
+  // background but below its content (isolation + z-index:-1). Together with the overlay
+  // snow in front this gives depth. Not on booking / payment pages.
+  useEffect(() => {
+    if (!pairs || onBooking) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    type Back = { canvas: HTMLCanvasElement; stop: () => void; undoPosition: boolean }
+    const backs = new Map<HTMLElement, Back>()
+    const attach = (sec: HTMLElement) => {
+      if (backs.has(sec)) return
+      const r = sec.getBoundingClientRect()
+      if (r.height < 160 || r.width < 240) return
+      const cs = getComputedStyle(sec)
+      if (cs.display === 'none') return
+      const canvas = document.createElement('canvas')
+      canvas.setAttribute('aria-hidden', 'true')
+      canvas.style.cssText =
+        'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1'
+      const undoPosition = cs.position === 'static'
+      if (undoPosition) sec.style.position = 'relative'
+      sec.style.isolation = 'isolate'
+      sec.insertBefore(canvas, sec.firstChild)
+      backs.set(sec, { canvas, stop: startSnow(canvas, 40, { dpr: 1, scale: 0.8, alpha: 0.8 }), undoPosition })
+    }
+    let queued = 0
+    const scan = () => {
+      queued = 0
+      document.querySelectorAll<HTMLElement>('section, footer').forEach(attach)
+      backs.forEach((b, sec) => {
+        if (!sec.isConnected) {
+          b.stop()
+          backs.delete(sec)
+        }
+      })
+    }
+    scan()
+    const obs = new MutationObserver(() => {
+      if (!queued) queued = requestAnimationFrame(scan)
+    })
+    obs.observe(document.body, { childList: true, subtree: true })
+    return () => {
+      obs.disconnect()
+      cancelAnimationFrame(queued)
+      backs.forEach((b, sec) => {
+        b.stop()
+        b.canvas.remove()
+        sec.style.removeProperty('isolation')
+        if (b.undoPosition) sec.style.removeProperty('position')
+      })
+    }
+  }, [pairs, onBooking])
+
   if (!pairs) return null
   return (
     <>

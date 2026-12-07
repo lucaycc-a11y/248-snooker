@@ -31,7 +31,11 @@ function makeSprite(): HTMLCanvasElement {
   return s
 }
 
-export function startSnow(canvas: HTMLCanvasElement, maxFlakes = 90): () => void {
+type SnowOpts = { dpr?: number; scale?: number; alpha?: number }
+
+export function startSnow(canvas: HTMLCanvasElement, maxFlakes = 90, opts: SnowOpts = {}): () => void {
+  const scale = opts.scale ?? 1
+  const fade = opts.alpha ?? 1
   const ctx = canvas.getContext('2d')
   if (!ctx) return () => undefined
   const sprite = makeSprite()
@@ -52,7 +56,7 @@ export function startSnow(canvas: HTMLCanvasElement, maxFlakes = 90): () => void
     sway: 0.25 + Math.random() * 0.5,
   })
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const dpr = Math.min(window.devicePixelRatio || 1, opts.dpr ?? 2)
     w = canvas.clientWidth
     h = canvas.clientHeight
     canvas.width = Math.max(1, Math.floor(w * dpr))
@@ -73,8 +77,9 @@ export function startSnow(canvas: HTMLCanvasElement, maxFlakes = 90): () => void
         if (f.y > h + 20) Object.assign(f, make(f.z, false))
         if (f.x < -20) f.x = w + 20
         else if (f.x > w + 20) f.x = -20
-        ctx.globalAlpha = L.alpha
-        ctx.drawImage(sprite, f.x - L.size, f.y - L.size, L.size * 2, L.size * 2)
+        const r = L.size * scale
+        ctx.globalAlpha = L.alpha * fade
+        ctx.drawImage(sprite, f.x - r, f.y - r, r * 2, r * 2)
       }
       ctx.globalAlpha = 1
     }
