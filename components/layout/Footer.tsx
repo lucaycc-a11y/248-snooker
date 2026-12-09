@@ -7,6 +7,8 @@ import { useTranslations, useLocale } from 'next-intl'
 import { Logo } from '@/components/brand'
 import { SITE_CONTACT } from '@/lib/site/contact'
 import { MAPS_URL } from '@/lib/site/nap'
+import { GUIDES_PUBLIC } from '@/lib/guides/config'
+import { useIsAdmin } from '@/lib/feature/use-is-admin'
 
 const WHATSAPP_URL = SITE_CONTACT.whatsappUrl
 const INSTAGRAM_URL = 'https://instagram.com/space8.com.hk'
@@ -14,12 +16,14 @@ const INSTAGRAM_URL = 'https://instagram.com/space8.com.hk'
 export default function Footer() {
   const t = useTranslations()
   const locale = useLocale()
+  const isAdmin = useIsAdmin()
 
   const navLinks: { label: string; href: string }[] = [
     { label: t('nav.book'), href: '/book' },
     { label: t('nav.venue'), href: '/venue' },
     { label: t('nav.about'), href: '/about' },
     { label: t('nav.blog'), href: '/blog' },
+    ...(GUIDES_PUBLIC || isAdmin ? [{ label: t('nav.guides'), href: '/guides' }] : []),
     { label: t('nav.membership'), href: '/membership' },
     { label: '常見問題', href: '/faq' },
     { label: t('footer.legal'), href: '/legal' },

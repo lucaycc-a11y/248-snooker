@@ -21,6 +21,7 @@ import { AuthModal } from '@/components/auth/AuthModal'
 import { createClient } from '@/lib/supabase/client'
 import { resolveNavThemeFromElement } from '@/lib/nav-theme'
 import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
+import { GUIDES_PUBLIC } from '@/lib/guides/config'
 
 const navItems = [
   { href: '/', key: 'home' },
@@ -65,9 +66,14 @@ export default function Nav() {
   // Space Pilot (beta) shows in the nav for everyone once SPACEPILOT_PUBLIC is on, else admin-only.
   const pilotItem = { href: '/spacepilot', key: 'spacepilot' } as const
   // Space Pilot sits just above Membership.
-  const links: ReadonlyArray<{ href: string; key: string }> = SPACEPILOT_PUBLIC || isAdmin
+  const withPilot: ReadonlyArray<{ href: string; key: string }> = SPACEPILOT_PUBLIC || isAdmin
     ? [...navItems.filter((i) => i.key !== 'membership'), pilotItem, ...navItems.filter((i) => i.key === 'membership')]
     : navItems
+  // Guides sit right after Blog; admin-only until GUIDES_PUBLIC is switched on.
+  const guidesItem = { href: '/guides', key: 'guides' } as const
+  const links: ReadonlyArray<{ href: string; key: string }> = GUIDES_PUBLIC || isAdmin
+    ? withPilot.flatMap((i) => (i.key === 'blog' ? [i, guidesItem] : [i]))
+    : withPilot
 
   // Locale-aware returnUrl for OAuth redirects (re-attaches locale prefix for non-default locales)
   const returnUrl = locale === DEFAULT_LOCALE ? pathname : `/${locale}${pathname}`
