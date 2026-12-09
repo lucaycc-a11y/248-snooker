@@ -223,7 +223,8 @@
     "error_oauth": "无法登录，请重试。",
     "error_generic": "出错了，请重试。",
     "forgot_password": "忘记密码？",
-    "reset_success": "密码已更新，所有设备已登出。请使用新密码登录。"
+    "reset_success": "密码已更新，所有设备已登出。请使用新密码登录。",
+    "redirect_failed": "登录成功，但页面跳转失败。请手动刷新页面。"
   },
   "comingSoon": {
     "brand": "SPACE8",
@@ -245,7 +246,9 @@
     "cd_seconds": "秒",
     "live_now": "预订服务现已开放",
     "enter_site": "进入网站",
-    "waitlist_remove": "如需将你的电邮从候补名单移除，请联系 <email>info@space8.com.hk</email> 或 <whatsapp>WhatsApp</whatsapp>。"
+    "waitlist_remove": "如需将你的电邮从候补名单移除，请联系 <email>info@space8.com.hk</email> 或 <whatsapp>WhatsApp</whatsapp>。",
+    "maintenance_title": "网站维护中",
+    "maintenance_subtitle": "我们正在进行系统更新，请稍后再试。已授权用户可正常访问。"
   },
   "combo": {
     "title": "透明定价，连订更抵",
@@ -4296,7 +4299,10 @@
     "ret_error_title": "暂时无法核实付款",
     "ret_error_body": "系统暂时无法向 KPay 查询结果。如你已付款，无须重复付款，请稍后刷新本页。",
     "ret_failed_body": "未收到付款，或付款页已过期。你可以返回预约页重新选择时段。",
-    "ret_recheck": "重新查询"
+    "ret_recheck": "重新查询",
+    "method_quickpass": "云闪付",
+    "agree_terms_first": "请先同意条款与细则",
+    "wallet_available": "Space Wallet 可用余额"
   },
   "checkoutErrors": {
     "audience_not_eligible": "此优惠码只适用于指定对象（例如新用户），你的账户未符合资格。请移除优惠码后再付款。",
@@ -4756,6 +4762,11 @@
     "join_failed": "暂时无法加入，请再试一次。"
   },
   "homeExtra": {
-    "learn_booking": "了解更多关于预订"
+    "learn_booking": "了解更多关于预订",
+    "address_full": "泰力工业中心 32 Tai Yau Street, San Po Kong, Hong Kong"
+  },
+  "kpayMaintenanceMeta": {
+    "title": "SPACE8｜新付款，新篇章",
+    "description": "SPACE8 正在升级付款系统。"
   }
 }

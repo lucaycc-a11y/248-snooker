@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
+import { getTranslations } from 'next-intl/server'
 import { NextIntlClientProvider } from 'next-intl'
 import { resolveLocaleFromCookie, loadMessages } from '@/lib/i18n/serverLocale'
 import KpayMaintenanceContent from './KpayMaintenanceContent'
 
-export const metadata: Metadata = {
-  title: 'SPACE8｜新付款，新篇章',
-  description: 'SPACE8 正在升級付款系統。',
-  robots: { index: false, follow: false },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await resolveLocaleFromCookie()
+  const t = await getTranslations({ locale, namespace: 'kpayMaintenanceMeta' })
+  return { title: t('title'), description: t('description'), robots: { index: false, follow: false } }
 }
 
 export const dynamic = 'force-dynamic'

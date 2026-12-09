@@ -289,7 +289,7 @@ export default function KPayPayment(props: Props) {
 
   const createOrder = useCallback(async () => {
     if (!agreedToTerms) {
-      setError('請先同意條款與細則')
+      setError(tx("checkoutUi.agree_terms_first"))
       setState('failed')
       return
     }
@@ -1137,7 +1137,7 @@ export default function KPayPayment(props: Props) {
               disabled={actionBusy}
               style={styles.primaryButton}
             >
-              {labels.reselect_slot ?? '重新選擇時段'}
+              {labels.reselect_slot ?? tx("checkoutUi.reselect_slot")}
             </button>
             <button type="button" onClick={leaveAndRelease} disabled={actionBusy} style={styles.secondaryButton}>
               {labels.back_to_methods}

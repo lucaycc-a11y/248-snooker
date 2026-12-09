@@ -223,7 +223,8 @@
     "error_oauth": "無法登入，請重試。",
     "error_generic": "出錯了，請重試。",
     "forgot_password": "忘記密碼？",
-    "reset_success": "密碼已更新，所有裝置已登出。請以新密碼登入。"
+    "reset_success": "密碼已更新，所有裝置已登出。請以新密碼登入。",
+    "redirect_failed": "登入成功，但頁面跳轉失敗。請手動重新整理頁面。"
   },
   "comingSoon": {
     "brand": "SPACE8",
@@ -245,7 +246,9 @@
     "cd_seconds": "秒",
     "live_now": "預訂服務現已開放",
     "enter_site": "進入網站",
-    "waitlist_remove": "如需將你的電郵從候補名單移除，請聯絡 <email>info@space8.com.hk</email> 或 <whatsapp>WhatsApp</whatsapp>。"
+    "waitlist_remove": "如需將你的電郵從候補名單移除，請聯絡 <email>info@space8.com.hk</email> 或 <whatsapp>WhatsApp</whatsapp>。",
+    "maintenance_title": "網站維護中",
+    "maintenance_subtitle": "我們正在進行系統更新，請稍後再試。已授權用戶可正常訪問。"
   },
   "combo": {
     "title": "透明定價，連訂更抵",
@@ -4105,7 +4108,11 @@
     "ticket_share_title": "Space8 預訂確認",
     "ticket_qr_failed": "QR生成失敗",
     "ticket_share_failed": "分享失敗",
-    "ticket_generate_share": "生成並分享"
+    "ticket_generate_share": "生成並分享",
+    "method_quickpass": "雲閃付",
+    "agree_terms_first": "請先同意條款與細則",
+    "reselect_slot": "重新選擇時段",
+    "wallet_available": "Space Wallet 可用餘額"
   },
   "authExtra": {
     "recaptcha_prefix": "本網站受 reCAPTCHA 保護，適用 Google",
@@ -4118,7 +4125,8 @@
     "date_year": "年"
   },
   "homeExtra": {
-    "learn_booking": "了解更多關於預訂"
+    "learn_booking": "了解更多關於預訂",
+    "address_full": "泰力工業中心 32 Tai Yau Street, San Po Kong, Hong Kong"
   },
   "a11y": {
     "member_avatar": "會員頭像",
@@ -4128,5 +4136,9 @@
     "venue_map_title": "泰力工業中心位置地圖",
     "prev_slide": "上一張",
     "next_slide": "下一張"
+  },
+  "kpayMaintenanceMeta": {
+    "title": "SPACE8｜新付款，新篇章",
+    "description": "SPACE8 正在升級付款系統。"
   }
 }
