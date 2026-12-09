@@ -1,6 +1,5 @@
 import { NextIntlClientProvider } from 'next-intl'
-import { getMessages } from 'next-intl/server'
-import { routing } from '@/i18n/routing'
+import { resolveLocaleFromCookie, loadMessages } from '@/lib/i18n/serverLocale'
 import MemberIcons from '@/components/member/MemberIcons'
 import RestoreNotice from '@/components/member/RestoreNotice'
 import './member-ui.css'
@@ -33,9 +32,8 @@ export default async function MemberLayout({
 }: {
   children: React.ReactNode
 }) {
-  // Force default locale (zh-HK) — /member is single-language by design
-  const locale = routing.defaultLocale
-  const messages = await getMessages({ locale })
+  const locale = await resolveLocaleFromCookie()
+  const messages = await loadMessages(locale)
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>

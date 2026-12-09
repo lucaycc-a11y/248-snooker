@@ -103,7 +103,7 @@ function RingCentre({ ringOpacity }: { ringOpacity: number }) {
             lineHeight: 1,
           }}
         >
-          關於
+          {t("hero_about_prefix")}
         </span>
         <div style={{ display: "inline-flex", alignItems: "baseline" }}>
           <Image

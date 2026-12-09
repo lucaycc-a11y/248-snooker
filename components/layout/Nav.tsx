@@ -501,7 +501,7 @@ export default function Nav() {
               padding: 0,
               WebkitTapHighlightColor: 'transparent',
             }}
-            aria-label={menuOpen ? '關閉選單' : '開啟選單'}
+            aria-label={menuOpen ? t('menu_close') : t('menu_open')}
           >
             <motion.span
               animate={{ rotate: menuOpen ? 90 : 0, opacity: menuOpen ? 0 : 1 }}

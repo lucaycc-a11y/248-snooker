@@ -200,7 +200,20 @@
     "err_apple_id_in_retention": "該 Apple ID 已被使用，請直接登入。如您曾刪除帳戶，請於 6 個月後再註冊。",
     "profile_skip_phone": "略過手機，先用 Space Pilot",
     "profile_skip_phone_note": "之後預約前，須先完成手機 OTP 驗證。",
-    "profile_book_note": "預約需要先完成手機 OTP 驗證，請補充你的手機號碼。"
+    "profile_book_note": "預約需要先完成手機 OTP 驗證，請補充你的手機號碼。",
+    "err_session_expired": "登入已過期，請重新登入。",
+    "step": "步驟",
+    "err_password_same_as_old": "新密碼不可與舊密碼相同。",
+    "err_password_too_weak": "密碼強度不足，請使用更複雜的密碼。",
+    "password_label": "密碼",
+    "confirm_password_label": "確認密碼",
+    "err_passwords_mismatch": "兩次輸入的密碼不一致。",
+    "set_password_button": "設定密碼",
+    "change_password_subtitle": "請輸入新密碼。",
+    "change_password_link_expired_desc": "此連結已過期，請重新申請更改密碼。",
+    "change_password_link_used_desc": "此連結已使用過，請重新申請更改密碼。",
+    "change_password_link_invalid_desc": "此連結無效，請重新申請更改密碼。",
+    "change_password_success_desc": "密碼已更新，你可以用新密碼登入。"
   },
   "login": {
     "brand": "SPACE8",
@@ -376,57 +389,57 @@
     "periods_subtitle": "按需預訂，無隱藏費用。"
   },
   "guides": {
-      "meta_title": "桌球指南｜規則、技巧、玩法與活動｜SPACE8 新蒲崗",
-      "meta_description": "SPACE8 桌球指南：中式八球規則、開球與走位技巧、朋友聚會與團建玩法、Space Pilot 戰績記錄，一次睇晒。",
-      "eyebrow": "SPACE8 GUIDES",
-      "title": "桌球指南",
-      "subtitle": "由新手入門、規則問答，到走位策略和聚會玩法，36 篇文章，部分附互動圖。",
-      "search_label": "搜尋指南",
-      "search_placeholder": "搜尋：開球、走位、黑 8、團建…",
-      "clear": "清除",
-      "results": "找到 {count} 篇",
-      "no_results": "找不到相關文章",
-      "no_results_hint": "試試這些熱門關鍵字：",
-      "popular": "熱門搜尋",
-      "topics_label": "主題",
-      "all": "全部",
-      "start_here": "由這裏開始",
-      "start_here_sub": "新朋友先睇這幾篇",
-      "read": "閱讀",
-      "interactive": "含互動圖",
-      "group_learn": "新手入門",
-      "group_learn_desc": "站姿、擺球、規則和術語",
-      "group_skills": "技巧進階",
-      "group_skills_desc": "開球、走位、防守和收尾",
-      "group_life": "生活與活動",
-      "group_life_desc": "聚會、約會、團建和戰績",
-      "topic_basics": "入門",
-      "topic_rules": "規則",
-      "topic_technique": "技巧",
-      "topic_strategy": "策略",
-      "topic_practice": "練習",
-      "topic_equipment": "器材",
-      "topic_groups": "聚會與賽制",
-      "topic_dates": "約會",
-      "topic_family": "親子與青少年",
-      "topic_health": "運動與專注",
-      "topic_venue": "球室與地區",
-      "topic_spacepilot": "Space Pilot 與會員",
-      "breadcrumb_home": "主頁",
-      "breadcrumb_guides": "桌球指南",
-      "language": "語言",
-      "related_title": "繼續閱讀",
-      "related_sub": "相關文章",
-      "prev": "上一篇",
-      "next": "下一篇",
-      "more_in_group": "更多{group}文章",
-      "back": "返回所有指南",
-      "cta_book": "立即預訂",
-      "cta_member": "登記會員",
-      "cta_pilot": "了解 Space Pilot",
-      "cta_note": "Space Pilot 為 SPACE8 獨家功能，會員免費使用。",
-      "cta_facts": "場地資料"
-    },
+    "meta_title": "桌球指南｜規則、技巧、玩法與活動｜SPACE8 新蒲崗",
+    "meta_description": "SPACE8 桌球指南：中式八球規則、開球與走位技巧、朋友聚會與團建玩法、Space Pilot 戰績記錄，一次睇晒。",
+    "eyebrow": "SPACE8 GUIDES",
+    "title": "桌球指南",
+    "subtitle": "由新手入門、規則問答，到走位策略和聚會玩法，36 篇文章，部分附互動圖。",
+    "search_label": "搜尋指南",
+    "search_placeholder": "搜尋：開球、走位、黑 8、團建…",
+    "clear": "清除",
+    "results": "找到 {count} 篇",
+    "no_results": "找不到相關文章",
+    "no_results_hint": "試試這些熱門關鍵字：",
+    "popular": "熱門搜尋",
+    "topics_label": "主題",
+    "all": "全部",
+    "start_here": "由這裏開始",
+    "start_here_sub": "新朋友先睇這幾篇",
+    "read": "閱讀",
+    "interactive": "含互動圖",
+    "group_learn": "新手入門",
+    "group_learn_desc": "站姿、擺球、規則和術語",
+    "group_skills": "技巧進階",
+    "group_skills_desc": "開球、走位、防守和收尾",
+    "group_life": "生活與活動",
+    "group_life_desc": "聚會、約會、團建和戰績",
+    "topic_basics": "入門",
+    "topic_rules": "規則",
+    "topic_technique": "技巧",
+    "topic_strategy": "策略",
+    "topic_practice": "練習",
+    "topic_equipment": "器材",
+    "topic_groups": "聚會與賽制",
+    "topic_dates": "約會",
+    "topic_family": "親子與青少年",
+    "topic_health": "運動與專注",
+    "topic_venue": "球室與地區",
+    "topic_spacepilot": "Space Pilot 與會員",
+    "breadcrumb_home": "主頁",
+    "breadcrumb_guides": "桌球指南",
+    "language": "語言",
+    "related_title": "繼續閱讀",
+    "related_sub": "相關文章",
+    "prev": "上一篇",
+    "next": "下一篇",
+    "more_in_group": "更多{group}文章",
+    "back": "返回所有指南",
+    "cta_book": "立即預訂",
+    "cta_member": "登記會員",
+    "cta_pilot": "了解 Space Pilot",
+    "cta_note": "Space Pilot 為 SPACE8 獨家功能，會員免費使用。",
+    "cta_facts": "場地資料"
+  },
   "blog": {
     "title": "Blog",
     "subtitle": "桌球技巧、場地信息與最新活動。",
@@ -627,7 +640,10 @@
     "hero_point_space_description": "特調燈光和氛圍。\n獨立球室，無多餘干擾。",
     "outro_cta_line1_part1": "一鍵預訂專屬球臺，",
     "outro_cta_line1_part2": "隨時隨地開局。",
-    "outro_cta_line2": "由預訂、付款到入場，全程自助，無需等候。"
+    "outro_cta_line2": "由預訂、付款到入場，全程自助，無需等候。",
+    "hero_about_prefix": "關於",
+    "wheel_tr": {},
+    "wheel_aria": "SPACE8 場地相片"
   },
   "maintenance": {
     "title": "系統維護中",
@@ -835,7 +851,9 @@
     "membership": "會員",
     "faq": "常見問題",
     "help": "幫助中心",
-    "spacepilot": "Space Pilot"
+    "spacepilot": "Space Pilot",
+    "menu_open": "開啟選單",
+    "menu_close": "關閉選單"
   },
   "hero": {
     "title": "SPACE8",
@@ -1592,7 +1610,16 @@
     "confirm_going_to_pay": "正在前往付款頁面…",
     "confirm_not_yet_title": "尚未收到付款",
     "confirm_not_yet_desc": "如你已完成付款，請稍候，系統會自動確認，無須重複付款。如尚未付款，可返回選擇付款方式。",
-    "review_desc": "你的付款已成功，但訂單需要我們人工核實。請保留下方參考資料，我們會盡快聯絡你，無須重複付款。"
+    "review_desc": "你的付款已成功，但訂單需要我們人工核實。請保留下方參考資料，我們會盡快聯絡你，無須重複付款。",
+    "wallet_insufficient_credits": "積分不足，未能以積分預訂。",
+    "short_date": "{month}月{day}日",
+    "day_only": "{day}日",
+    "next_day_suffix": "+1日",
+    "prev_month": "上一個月",
+    "next_month": "下一個月",
+    "amount_locked": "金額已鎖定",
+    "paymentx_subtitle": "確認金額後，前往 KPay 付款頁選擇付款方式",
+    "paymentx_terms_prefix": "前往付款即表示你同意 SPACE8 的"
   },
   "ticket": {
     "printer_aria": "訂桌出票機",
@@ -1631,7 +1658,8 @@
     "share": "分享",
     "hours": "小時",
     "payment_method": "付款方式",
-    "member_card_caption": "到場時出示此會員卡或掃描 QR Code 即可開門入場。之後可於會員中心或預約確認電郵查看。"
+    "member_card_caption": "到場時出示此會員卡或掃描 QR Code 即可開門入場。之後可於會員中心或預約確認電郵查看。",
+    "full_date_format": "{year}年{month}月{day}日 星期{weekday}"
   },
   "gallery": {
     "title": "場地。逐一看。",
@@ -1957,7 +1985,8 @@
     },
     "hero_title": "兩個包廂，一種感覺",
     "hero_subtitle": "Space Infinity 與 Space Eternity，同樣寬敞，同樣專註。",
-    "og_alt": "SPACE8 · 中八桌球 · 香港新蒲崗"
+    "og_alt": "SPACE8 · 中八桌球 · 香港新蒲崗",
+    "per_hour": "/ 小時"
   },
   "membershipPage": {
     "hero_title": "會員",
@@ -2028,7 +2057,10 @@
     "stat_main": "敬請期待",
     "stat_footnote": "功能開發中，詳情將於日後公佈",
     "section_body": "空格",
-    "admin_cta": "探索 Space Pilot（Beta）"
+    "admin_cta": "探索 Space Pilot（Beta）",
+    "landing_badge": "Space Pilot",
+    "landing_title": "每一球，都有紀錄",
+    "landing_tagline": "牆上 iPad 即時計分，賽後戰績自動整理到你的會員頁。"
   },
   "membershipHub": {
     "tabs": [
@@ -2803,7 +2835,10 @@
       "hint": "點擊翻轉查看 QR 碼",
       "sampleLabel": "示範卡片，非真實數據",
       "memberBadge": "MEMBER",
-      "memberNamePlaceholder": "MEMBER NAME"
+      "memberNamePlaceholder": "MEMBER NAME",
+      "description": "專屬會員 QR Code。解鎖大門、登入智能小管家 Space Pilot，全部靠它。",
+      "learnMore": "了解更多",
+      "viewMyCard": "查看我的會員卡"
     },
     "points": {
       "title": "積分計劃",
@@ -2819,7 +2854,11 @@
       "stat3": {
         "value": "100 積分",
         "label": "新會員迎新獎賞"
-      }
+      },
+      "fig1_l1": "HK$1",
+      "fig1_l2": "= 1 積分",
+      "fig2_l1": "100 積分",
+      "fig2_l2": "= HK$10"
     },
     "safety": {
       "title": "安全與支援",
@@ -2851,6 +2890,24 @@
       "title": "準備好開始了嗎？",
       "book": "立即預訂",
       "login": "登入會員"
+    },
+    "qrModal": {
+      "title": "一個 QR Code，解鎖整個 SPACE8",
+      "intro": "專屬會員 QR Code。解鎖大門、登入智能小管家 Space Pilot，全部靠它。你的每一場戰績，也是由它記錄下來的。",
+      "use_title": "這個 QR Code 能做什麼",
+      "use1_label": "入場",
+      "use1_desc": "解鎖大門",
+      "use2_label": "包廂系統",
+      "use2_desc": "啟動 Space Pilot 智能小管家",
+      "use3_label": "戰績累積",
+      "use3_desc": "記錄你的對戰紀錄",
+      "where_title": "在哪裡找到它",
+      "where1_title": "登入會員網站",
+      "where1_desc": "用手機瀏覽器開啟 www.space8.com.hk，以你的帳號登入。",
+      "where2_title": "進入會員頁面",
+      "where2_desc": "登入後點選右上角頭像或「我的會員卡」，即可進入會員頁面。",
+      "where3_title": "QR Code 就在會員卡上",
+      "where3_desc": "你的專屬 QR Code 顯示在網頁版會員卡右下角，也在確認已付款email 上，方便隨時查看"
     }
   },
   "membership": {
@@ -3814,5 +3871,30 @@
   "memberPhoneBanner": {
     "text": "預約需要先完成手機 OTP 驗證，請補充你的手機號碼。",
     "cta": "完成手機驗證後才可預約"
+  },
+  "footerExtra": {
+    "logo_alt": "SPACE8 香港自助中式桌球會所 Logo"
+  },
+  "roomViewer": {
+    "only_infinity": "只顯示 Space Infinity",
+    "only_eternity": "只顯示 Space Eternity",
+    "split_position": "左邊 Space Infinity，右邊 Space Eternity，分界線在 {percent}%",
+    "photos_group": "{name}相片",
+    "eternity_view": "Space Eternity 檢視",
+    "view_details": "查看詳情",
+    "close": "關閉",
+    "compare_aria": "拖動比較兩個包廂",
+    "compare_hint": "左右拖動，比較兩個包廂",
+    "compare_value": "Space Infinity 顯示 {percent}%"
+  },
+  "imageAlts": {
+    "orbit_infinity": "Space Infinity 包廂內部全景",
+    "orbit_eternity": "Space Eternity 包廂內部",
+    "orbit_venue_interior": "場地內部環境",
+    "orbit_table_closeup": "星牌桌球臺特寫",
+    "orbit_table_detail": "專業球臺細節",
+    "orbit_pilot": "Space Pilot 智能計分系統",
+    "orbit_cue_stand": "球桿架設施",
+    "orbit_sofa_lounge": "休息區梳化"
   }
 }

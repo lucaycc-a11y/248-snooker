@@ -11,13 +11,7 @@ import { ENABLED_LOCALES } from '../i18n/enabled-locales'
 
 const LOCALES = ENABLED_LOCALES // Live locales only
 const OPTIONAL_LOCALES: string[] = [] // No optional locales
-const MEMBER_AREA_PATHS = [
-  'app/member',
-  'components/member',
-  'components/wallet',
-  'components/points',
-  'components/inbox',
-]
+const MEMBER_AREA_PATHS = ['app','components']
 
 interface I18nKey {
   key: string

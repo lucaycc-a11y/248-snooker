@@ -216,6 +216,20 @@ const HeroText = React.forwardRef<
 // ─── Section ─────────────────────────────────────────────────────────────────
 
 export function SpaceWheelIntroSection() {
+  const tAbout = useTranslations("aboutPage");
+  const trRaw: unknown = tAbout.raw("wheel_tr");
+  const trMap = (trRaw && typeof trRaw === "object" ? trRaw : {}) as Record<string, string>;
+  const L = useMemo(() => {
+    const tr = (v: string) => trMap[v] ?? v;
+    const loc = (it: SpaceWheelItem): SpaceWheelItem => ({
+      ...it,
+      title: tr(it.title),
+      description: tr(it.description),
+      alt: tr(it.alt),
+    });
+    return { drum: DRUM_ITEMS.map(loc), extra: EXTRA_ITEMS.map(loc) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tAbout]);
   const runwayRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
@@ -347,14 +361,14 @@ export function SpaceWheelIntroSection() {
 
   const intro = useMemo<SpaceWheelIntro>(
     () => ({
-      extras: EXTRA_ITEMS,
+      extras: L.extra,
       itemSlots: ITEM_SLOTS,
       extraSlots: EXTRA_SLOTS,
       geometry: layout ? { offsetY: layout.offsetY, r: layout.r, cardW: layout.cardW } : null,
       onFrame,
       jumpRef,
     }),
-    [layout, onFrame],
+    [layout, onFrame, L],
   );
 
   return (
@@ -373,7 +387,7 @@ export function SpaceWheelIntroSection() {
         data-hero-fit={layout ? layout.fallbacks.join(",") || "none" : undefined}
       >
         <SpaceWheel
-          items={DRUM_ITEMS}
+          items={L.drum}
           turnRef={turnRef}
           intro={intro}
           className="absolute inset-0"
