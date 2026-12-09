@@ -3833,7 +3833,7 @@
     "rule_belongings_title": "财物保管",
     "rule_belongings_desc": "财物须自行看护，本公司对财物遗失、盗窃、损坏概不负责。",
     "rule_damage_title": "损坏回报",
-    "rule_damage_desc": "进场后 10 分钟内须通过 WhatsApp 拍照回报既有损坏，否则视为进场时完好。",
+    "rule_damage_desc": "进场后 10 分钟内须通过 WhatsApp 拍照报告已有损坏，否则视为进场时完好。",
     "rule_cctv_title": "24 小时监控",
     "rule_cctv_desc": "24 小时 CCTV 监控，进入场地即视为同意收集及在合理范围内使用相关录像。",
     "rule_disruption_title": "服务中断",
@@ -3854,7 +3854,8 @@
     "language": "语言",
     "language_zh_hk": "繁体中文",
     "sign_out": "登出",
-    "sign_out_others": "登出所有其他设备"
+    "sign_out_others": "退出所有其他设备",
+    "app_settings": "应用设置"
   },
   "memberManage": {
     "overview_heading": "账户概览",
@@ -3889,18 +3890,30 @@
     "unlink_confirm": "确定要取消连接 {provider} 账户？",
     "social_heading": "已连接的社交账户",
     "activity_heading": "登录活动",
-    "activity_unavailable": "登录活动追踪功能尚未实施",
+    "activity_unavailable": "登录活动追踪功能尚未推出",
     "activity_unavailable_note": "后端暂未记录设备及位置数据",
     "connected": "已连接",
     "not_connected": "未连接",
-    "unlink": "取消连接"
+    "unlink": "取消连接",
+    "overview_title": "账户概览",
+    "security_title": "密码及登录设置",
+    "privacy_title": "隐私及数据管理",
+    "privacy_intro": "我们重视你的隐私。阅读我们的隐私政策，了解我们如何收集、使用及保护你的个人资料。",
+    "privacy_view": "查看隐私政策",
+    "data_rights_title": "数据权利",
+    "data_rights_sla": "我们会在 30 天内处理你的请求",
+    "comms_title": "通知设置",
+    "comms_cta": "前往设置",
+    "social_title": "已连接的社交账户",
+    "activity_title": "登录活动",
+    "activity_note": "后端暂未记录设备及位置数据"
   },
   "memberHelp": {
     "faq_cancel_q": "可以取消或者退款吗？",
     "faq_cancel_a": "一经确认并完成付款的预约，一律不设取消、改期或退款，除非属于以下情况：(1) 付款未成功／失败；(2) 天气因素（8号或以上台风信号／黑色暴雨警告）；(3) 本公司原因（设施故障、系统重复收费、单方面取消）。",
     "faq_paid_missing_q": "为什么我付了款却看不到预约？",
     "faq_paid_missing_a": "付款未完成的预约不会被视为“已确认”。如怀疑已扣款但系统未显示成功，请通过 WhatsApp（+852 6180 8022）或电邮（Info@space8.com.hk）联系并提供付款凭证。",
-    "faq_weather_q": "遇到台风暴雨怎么办？",
+    "faq_weather_q": "打风下雨怎么办？",
     "faq_weather_a": "天文台发出 8 号或以上台风信号／黑色暴雨警告时，会员须于原定时段开始前通过官方 WhatsApp 申请改期，可于原定日期起 7 天内重新预约同等价值时段。此情况不设现金／原路退款，仅提供改期。",
     "faq_refund_time_q": "什么时候能收到退款？",
     "faq_refund_time_a": "退款一律原路退回原付款方式，不设现金退款。本公司于核实后 3 个工作日内提交退款指示，银行/电子钱包实际到账一般需 5–14 个工作日（不受本公司控制）。",
@@ -3930,7 +3943,21 @@
     "hours_label": "开放时间:",
     "qr_modal_title": "入场 QR 码",
     "scan_to_enter": "扫描入场",
-    "close": "关闭"
+    "close": "关闭",
+    "faq_refund_q": "可不可以取消或者退款？",
+    "faq_refund_a": "一经确认并完成付款的预约，一律不设取消、改期或退款，除非属于以下情况：(1) 付款未成功／失败；(2) 天气因素（8号或以上台风信号／黑色暴雨警告）；(3) 本公司原因（设施故障、系统重复收费、单方面取消）。",
+    "faq_paid_q": "为什么我付了钱却看不到预约？",
+    "faq_paid_a": "付款未完成的预约不会被视为“已确认”。如怀疑已扣款但系统未显示成功，请通过 WhatsApp（+852 6180 8022）或邮件（Info@space8.com.hk）联系并提供付款凭证。",
+    "faq_when_q": "什么时候才能退款给我？",
+    "faq_when_a": "退款一律原路退回原付款方式，不设现金退款。本公司于核实后 3 个工作日内提交退款指示，银行／电子钱包实际到账一般需 5–14 个工作日（不受本公司控制）。",
+    "faq_fault_q": "设施坏了可以退款吗？",
+    "faq_fault_a": "如因本公司原因（设施故障、系统重复收费、单方面取消），会员可选择补偿时段或原路全额退款。",
+    "faq_status_q": "怎样查询退款进度？",
+    "faq_status_a": "通过 WhatsApp（+852 6180 8022）或邮件（Info@space8.com.hk）联系，并提供订单编号（格式如 SPACE8-XXXXX-C）。",
+    "faq_more": "FAQ 没有解决？",
+    "whatsapp_cta": "WhatsApp 联系我们",
+    "contact_title": "联系资料",
+    "full_address": "香港新蒲岗大有街 32 号泰力工业中心 3 楼 05 室"
   },
   "memberLegal": {
     "refund_title": "退款政策",
@@ -4668,5 +4695,14 @@
   "memberPhoneBanner": {
     "text": "预约需要先完成手机 OTP 验证，请补充你的手机号码。",
     "cta": "完成手机验证后才可预约"
+  },
+  "memberExtra": {
+    "pilot_records": "战绩与录像",
+    "back_home": "返回首页",
+    "back_account": "返回我的账户",
+    "open_maps": "在 Google 地图中打开 →",
+    "map_alt": "SPACE8 地图：大厦正门、侧门、3 楼 05 室",
+    "save": "保存",
+    "member_word": "会员"
   }
 }

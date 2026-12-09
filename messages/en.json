@@ -3833,7 +3833,7 @@
     "rule_belongings_title": "Personal belongings",
     "rule_belongings_desc": "Keep an eye on your belongings. We aren't liable for loss, theft or damage.",
     "rule_damage_title": "Reporting damage",
-    "rule_damage_desc": "Within 10 minutes of entering, report any existing damage on WhatsApp with photos. Otherwise the room is deemed to be in good condition when you entered.",
+    "rule_damage_desc": "Within 10 minutes of entering, report any existing damage with photos on WhatsApp. Otherwise the room is treated as undamaged when you arrived.",
     "rule_cctv_title": "24-hour CCTV",
     "rule_cctv_desc": "The venue has 24-hour CCTV. By entering, you consent to the collection and reasonable use of the footage.",
     "rule_disruption_title": "Service interruptions",
@@ -3854,7 +3854,8 @@
     "language": "Language",
     "language_zh_hk": "Traditional Chinese",
     "sign_out": "Sign out",
-    "sign_out_others": "Sign out of all other devices"
+    "sign_out_others": "Sign out of all other devices",
+    "app_settings": "App settings"
   },
   "memberManage": {
     "overview_heading": "Account overview",
@@ -3880,7 +3881,7 @@
     "privacy_policy_body": "We take your privacy seriously. Read our privacy policy to see how we collect, use and protect your personal data.",
     "privacy_policy_link": "View privacy policy",
     "data_rights_heading": "Your data rights",
-    "data_rights_body": "You have the right to access, correct or delete your personal data. To exercise these rights, contact us at:",
+    "data_rights_body": "You have the right to access, correct or delete your personal data. To use these rights, contact us here:",
     "email_label": "Email:",
     "response_time": "We'll handle your request within 30 days",
     "comms_heading": "Communication settings",
@@ -3893,7 +3894,19 @@
     "activity_unavailable_note": "Device and location data aren't recorded yet",
     "connected": "Connected",
     "not_connected": "Not connected",
-    "unlink": "Disconnect"
+    "unlink": "Disconnect",
+    "overview_title": "Account overview",
+    "security_title": "Password and sign-in",
+    "privacy_title": "Privacy and data",
+    "privacy_intro": "We take your privacy seriously. Read our privacy policy to see how we collect, use and protect your personal data.",
+    "privacy_view": "View privacy policy",
+    "data_rights_title": "Your data rights",
+    "data_rights_sla": "We'll handle your request within 30 days",
+    "comms_title": "Communication settings",
+    "comms_cta": "Go to settings",
+    "social_title": "Connected social accounts",
+    "activity_title": "Sign-in activity",
+    "activity_note": "Device and location data isn't recorded yet"
   },
   "memberHelp": {
     "faq_cancel_q": "Can I cancel or get a refund?",
@@ -3901,7 +3914,7 @@
     "faq_paid_missing_q": "I paid but can't see my booking. Why?",
     "faq_paid_missing_a": "A booking with incomplete payment isn't treated as confirmed. If you think you were charged but the system doesn't show success, contact us on WhatsApp (+852 6180 8022) or at Info@space8.com.hk with your proof of payment.",
     "faq_weather_q": "What happens in a typhoon or heavy rain?",
-    "faq_weather_a": "When the Observatory issues Typhoon Signal No. 8 or above or a Black Rainstorm Warning, members must request a reschedule on the official WhatsApp before the booked session starts. You can then rebook a session of equal value within 7 days of the original date. No cash or original-method refund applies in this case. Only rescheduling is offered.",
+    "faq_weather_a": "When the Observatory issues Typhoon Signal No. 8 or above, or a Black Rainstorm Warning, request a reschedule through our official WhatsApp before your slot starts. You can rebook a slot of equal value within 7 days of the original date. No cash or original-method refund applies; only rescheduling.",
     "faq_refund_time_q": "When will I get my refund?",
     "faq_refund_time_a": "Refunds always go back to the original payment method. There are no cash refunds. We submit the refund instruction within 3 working days of verification. Banks and e-wallets typically take 5-14 working days to credit it, which is outside our control.",
     "faq_facility_q": "Can I get a refund if equipment is broken?",
@@ -3917,7 +3930,7 @@
     "whatsapp_us": "Contact us on WhatsApp",
     "email": "Email",
     "help_center_heading": "Help Center",
-    "venue_info_title": "Venue information",
+    "venue_info_title": "Venue info",
     "venue_info_subtitle": "Address, opening hours, facilities",
     "tiers_title": "Membership tiers",
     "tiers_subtitle": "Standard, Premier and Prestige explained",
@@ -3930,7 +3943,21 @@
     "hours_label": "Opening hours:",
     "qr_modal_title": "Entry QR code",
     "scan_to_enter": "Scan to enter",
-    "close": "Close"
+    "close": "Close",
+    "faq_refund_q": "Can I cancel or get a refund?",
+    "faq_refund_a": "Once a booking is confirmed and paid, it can't be cancelled, rescheduled or refunded, except when: (1) payment didn't go through; (2) weather (Typhoon Signal No. 8 or above, or a Black Rainstorm Warning); (3) the cause is on our side (facility fault, duplicate charge, or cancellation by us).",
+    "faq_paid_q": "I paid, but I can't see my booking. Why?",
+    "faq_paid_a": "A booking with unfinished payment isn't treated as confirmed. If you think you were charged but the system didn't show success, contact us on WhatsApp (+852 6180 8022) or by email (Info@space8.com.hk) with your payment receipt.",
+    "faq_when_q": "When will I get my refund?",
+    "faq_when_a": "Refunds always go back to the original payment method; there are no cash refunds. We submit the refund instruction within 3 working days of verification. Your bank or e-wallet usually takes 5–14 working days to show it, which we don't control.",
+    "faq_fault_q": "Can I get a refund if equipment breaks?",
+    "faq_fault_a": "If the cause is on our side (facility fault, duplicate charge, or cancellation by us), you can choose a make-up slot or a full refund to the original payment method.",
+    "faq_status_q": "How do I check my refund status?",
+    "faq_status_a": "Contact us on WhatsApp (+852 6180 8022) or by email (Info@space8.com.hk) with your order number (format: SPACE8-XXXXX-C).",
+    "faq_more": "Still stuck after the FAQ?",
+    "whatsapp_cta": "Message us on WhatsApp",
+    "contact_title": "Contact details",
+    "full_address": "Unit 05, 3/F, Laurels Industrial Centre, 32 Tai Yau Street, San Po Kong, Hong Kong"
   },
   "memberLegal": {
     "refund_title": "Refund policy",
@@ -4668,5 +4695,14 @@
   "memberPhoneBanner": {
     "text": "Booking requires a phone number verified by OTP. Please add yours.",
     "cta": "Verify your phone to book"
+  },
+  "memberExtra": {
+    "pilot_records": "Matches and clips",
+    "back_home": "Back to home",
+    "back_account": "Back to my account",
+    "open_maps": "Open in Google Maps →",
+    "map_alt": "SPACE8 map: main entrance, side entrance, Unit 05 on the 3rd floor",
+    "save": "Save",
+    "member_word": "Member"
   }
 }

@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from "next-intl";
+
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
@@ -43,6 +45,7 @@ const REFUND_FAQ: FAQItem[] = [
 ]
 
 export default function HelpPage() {
+    const tx = useTranslations()
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null)
   const [showQR, setShowQR] = useState(false)
   const [memberCode, setMemberCode] = useState<string>('')
@@ -82,8 +85,8 @@ export default function HelpPage() {
               onClick={handleShowQR}
               className="text-sm text-white/60 transition-colors hover:text-white"
             >
-              入場 QR
-            </button>
+              {tx("memberHelp.qr_short")}
+                                      </button>
           </div>
         </div>
       </header>
@@ -94,21 +97,21 @@ export default function HelpPage() {
           <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#22c55e]/10 to-transparent p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-white">入場 QR 碼</h2>
-                <p className="mt-1 text-sm text-white/60">快速查看你的入場憑證</p>
+                <h2 className="text-lg font-bold text-white">{tx("memberHelp.qr_heading")}</h2>
+                <p className="mt-1 text-sm text-white/60">{tx("memberHelp.qr_subtitle")}</p>
               </div>
               <button
                 onClick={handleShowQR}
                 className="rounded-full bg-[#22c55e] px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-[#16a34a]"
               >
-                查看
-              </button>
+                {tx("memberHelp.view")}
+                                            </button>
             </div>
           </section>
 
           {/* Refund FAQ */}
           <section>
-            <h2 className="mb-4 text-xl font-bold text-white">退款及改期</h2>
+            <h2 className="mb-4 text-xl font-bold text-white">{tx("memberHelp.refund_heading")}</h2>
             <div className="space-y-3">
               {REFUND_FAQ.map((item, index) => (
                 <FAQAccordion
@@ -124,7 +127,7 @@ export default function HelpPage() {
 
           {/* FAQ Not Helpful */}
           <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6 text-center">
-            <p className="text-white">FAQ 解決唔到？</p>
+            <p className="text-white">{tx("memberHelp.faq_more")}</p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-center">
               <a
                 href="https://wa.me/85261808022"
@@ -133,35 +136,35 @@ export default function HelpPage() {
                 className="flex items-center justify-center gap-2 rounded-full bg-[#22c55e] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#16a34a]"
               >
                 <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
-                WhatsApp 聯絡我們
-              </a>
+                {tx("memberHelp.whatsapp_cta")}
+                                            </a>
               <a
                 href="mailto:Info@space8.com.hk"
                 className="flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
               >
                 <Mail className="h-4 w-4" strokeWidth={1.5} />
-                電郵
-              </a>
+                {tx("memberHelp.email")}
+                                            </a>
             </div>
           </section>
 
           {/* Help Centre */}
           <section>
-            <h2 className="mb-4 text-xl font-bold text-white">幫助中心</h2>
+            <h2 className="mb-4 text-xl font-bold text-white">{tx("memberHelp.help_center_heading")}</h2>
             <div className="space-y-3">
               <HelpLink
-                title="場地資訊"
-                subtitle="地址、開放時間、設施"
+                title={tx("memberHelp.venue_info_title")}
+                subtitle={tx("memberHelp.venue_info_subtitle")}
                 href="/member/help/venue"
               />
               <HelpLink
-                title="會員等級"
-                subtitle="標準、優越、尊榮會員說明"
+                title={tx("memberHelp.tiers_title")}
+                subtitle={tx("memberHelp.tiers_subtitle")}
                 href="/member/help/tiers"
               />
               <HelpLink
-                title="政策條款"
-                subtitle="使用守則、退款政策、私隱政策"
+                title={tx("memberHelp.policies_title")}
+                subtitle={tx("memberHelp.policies_subtitle")}
                 href="/member/legal"
               />
             </div>
@@ -169,7 +172,7 @@ export default function HelpPage() {
 
           {/* Contact Info */}
           <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6">
-            <h2 className="mb-4 text-lg font-bold text-white">聯絡資料</h2>
+            <h2 className="mb-4 text-lg font-bold text-white">{tx("memberHelp.contact_title")}</h2>
             <div className="space-y-3 text-sm text-white/80">
               <p>
                 <strong>WhatsApp:</strong>{' '}
@@ -183,18 +186,18 @@ export default function HelpPage() {
                 </a>
               </p>
               <p>
-                <strong>電郵:</strong>{' '}
+                <strong>{tx("memberHelp.email_label")}</strong>{' '}
                 <a href="mailto:Info@space8.com.hk" className="text-[#22c55e] underline">
                   Info@space8.com.hk
                 </a>
               </p>
               <p>
-                <strong>地址:</strong> 香港新蒲崗大有街 32 號泰力工業中心 3 樓 05 室
-              </p>
-              <p className="text-xs text-white/50">（港鐵鑽石山站或啟德站步行約 10 分鐘）</p>
+                <strong>{tx("memberHelp.address_label")}</strong> {tx("memberHelp.full_address")}
+                                            </p>
+              <p className="text-xs text-white/50">{tx("memberHelp.address_note")}</p>
               <p>
-                <strong>開放時間:</strong> 每日 06:00 至 24:00
-              </p>
+                <strong>{tx("memberHelp.hours_label")}</strong> {tx("aboutPage.contact_hours")}
+                                            </p>
             </div>
           </section>
         </div>
@@ -218,7 +221,7 @@ export default function HelpPage() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-4 text-center">
-                <h3 className="text-xl font-bold text-white">入場 QR 碼</h3>
+                <h3 className="text-xl font-bold text-white">{tx("memberHelp.qr_heading")}</h3>
               </div>
               {memberCode ? (
                 <>
@@ -228,7 +231,7 @@ export default function HelpPage() {
                     </div>
                   </div>
                   <p className="font-code mt-4 text-center text-sm text-white">{memberCode}</p>
-                  <p className="mt-2 text-center text-xs text-white/40">掃描入場</p>
+                  <p className="mt-2 text-center text-xs text-white/40">{tx("memberHelp.scan_to_enter")}</p>
                 </>
               ) : (
                 <div className="flex justify-center py-8">
@@ -239,8 +242,8 @@ export default function HelpPage() {
                 onClick={() => setShowQR(false)}
                 className="mt-6 w-full rounded-full bg-white/10 py-3 text-sm font-medium text-white transition-colors hover:bg-white/20"
               >
-                關閉
-              </button>
+                {tx("memberHelp.close")}
+                                            </button>
             </motion.div>
           </motion.div>
         )}

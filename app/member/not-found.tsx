@@ -1,7 +1,9 @@
+import { useTranslations } from "next-intl";
 import Image from 'next/image'
 import { Logo } from '@/components/brand/Logo'
 
 export default function MemberNotFound() {
+    const tx = useTranslations()
   return (
     <main
       data-nav-theme="dark"
@@ -49,14 +51,14 @@ export default function MemberNotFound() {
           data-cms-key="member.404.subtitle"
           className="mt-5 text-balance font-[var(--font-sans)] text-lg leading-relaxed text-white/80 sm:text-xl"
         >
-          找不到會員頁面
-        </p>
+          {tx("errorPages.member_notfound_title")}
+                          </p>
         <p
           data-cms-key="member.404.description"
           className="mt-2 max-w-md font-[var(--font-sans)] text-sm leading-relaxed text-white/60 sm:text-base"
         >
-          您訪問的會員頁面不存在或已被移除。請返回會員中心或主頁。
-        </p>
+          {tx("errorPages.member_notfound_body")}
+                          </p>
 
         <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
           <a
@@ -64,15 +66,15 @@ export default function MemberNotFound() {
             data-cms-key="member.404.cta_member"
             className="flex min-h-11 w-full items-center justify-center rounded-[14px] border border-[#25D366] bg-[#25D366] px-8 py-3 text-base font-bold text-black transition-[transform,background-color] duration-150 hover:scale-[1.02] hover:bg-[#1FB855] sm:w-auto"
           >
-            返回會員中心
-          </a>
+            {tx("errorPages.member_notfound_cta")}
+                                </a>
           <a
             href="/"
             data-cms-key="member.404.cta_home"
             className="flex min-h-11 w-full items-center justify-center rounded-[14px] border border-white/25 bg-transparent px-8 py-3 text-base font-medium text-white transition-colors duration-150 hover:border-white/60 hover:bg-white/10 sm:w-auto"
           >
-            回到主頁
-          </a>
+            {tx("errorPages.go_home")}
+                                </a>
         </div>
       </section>
     </main>
