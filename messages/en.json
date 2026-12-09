@@ -4059,7 +4059,13 @@
     "recaptcha_notice": "This site is protected by reCAPTCHA. The Google <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply.",
     "contact_invalid_phone": "Enter a valid Hong Kong mobile number (8 digits)",
     "contact_invalid_email": "Enter a valid email address",
-    "login_redirect_failed": "You're signed in, but we couldn't redirect you. Refresh the page."
+    "login_redirect_failed": "You're signed in, but we couldn't redirect you. Refresh the page.",
+    "recaptcha_prefix": "This site is protected by reCAPTCHA and the Google",
+    "recaptcha_and": "and",
+    "recaptcha_terms": "Terms of Service",
+    "date_day": "Day",
+    "date_month": "Month",
+    "date_year": "Year"
   },
   "datetime": {
     "minutes_ago": "{minutes, plural, one {# minute ago} other {# minutes ago}}",
@@ -4231,7 +4237,7 @@
     "method_unionpay": "UnionPay QuickPass",
     "method_unionpay_sub": "UnionPay QuickPass",
     "coming_soon": "Coming soon",
-    "loading_secure": "Loading secure payment…",
+    "loading_secure": "Loading secure payment...",
     "processing": "Processing…",
     "confirm_payment": "Confirm payment",
     "payment_failed": "Payment failed",
@@ -4241,7 +4247,7 @@
     "stripe_security_note": "Payments encrypted by Stripe · Your data is transmitted securely",
     "cancel_confirm": "Cancel this booking?",
     "terms_required": "Agree to the terms and conditions first",
-    "gateway_bad_response": "The payment gateway sent an unexpected response. Try again or use another payment method.",
+    "gateway_bad_response": "The payment gateway returned an unexpected response. Try again or use another payment method.",
     "session_expired_title": "Session expired",
     "back_to_login": "Back to sign in",
     "reselect_slot": "Choose another slot",
@@ -4260,7 +4266,37 @@
     "payment_label_card_last4": "{label} (ending {last4})",
     "payment_label_free": "Free (Test)",
     "payment_label_test": "Test",
-    "payment_label_alipayhk_zh": "AlipayHK"
+    "payment_label_alipayhk_zh": "AlipayHK",
+    "gpay_unsupported": "Your device or browser doesn't support Google Pay. Choose another payment method.",
+    "session_expired_msg": "Your session has expired. Please sign in again.",
+    "init_failed": "Couldn't start the payment. Please try again.",
+    "switch_device": "Pay on this device (cancels the payment on your other device)",
+    "method_alipay_cn": "Alipay (mainland China account)",
+    "loading_methods": "Loading payment methods",
+    "stripe_secure_note": "Encrypted payment by Stripe. Your data is transmitted securely.",
+    "wallet_credit_line": "Space Wallet credit HK$",
+    "promo_discount_line": "Promo code discount HK$",
+    "booking_number": "Booking number",
+    "gateway_bad_response_short": "The payment gateway returned an unexpected response. Please try again.",
+    "network_error": "Network error. Please try again.",
+    "amount_due": "Amount due",
+    "cancel_failed": "Couldn't cancel right now. Please try again shortly.",
+    "ret_missing_title": "Payment details not found",
+    "ret_missing_body": "Go back to the booking page and try again.",
+    "ret_back": "Back to booking",
+    "ret_confirming_title": "Confirming your payment",
+    "ret_confirming_body": "One moment. We're checking the payment result with KPay…",
+    "ret_review_body": "Your payment went through, but we need to verify the order manually. Keep the reference below. We'll contact you soon, so don't pay again.",
+    "ret_reference": "Reference",
+    "ret_order_no": "Order number",
+    "ret_whatsapp": "Contact support on WhatsApp",
+    "ret_waiting_title": "Waiting for payment",
+    "ret_waiting_body": "We haven't received your payment yet. If you've paid, wait a moment and we'll confirm automatically. If not, go back to the KPay page to continue.",
+    "ret_continue": "Continue to pay",
+    "ret_error_title": "Couldn't verify the payment",
+    "ret_error_body": "We couldn't reach KPay for the result. If you've paid, don't pay again. Refresh this page shortly.",
+    "ret_failed_body": "No payment was received, or the payment page expired. Go back to the booking page and choose a slot again.",
+    "ret_recheck": "Check again"
   },
   "checkoutErrors": {
     "audience_not_eligible": "This promo code is only for specific customers, such as new users, and your account isn't eligible. Remove the code and pay again.",
@@ -4520,7 +4556,9 @@
     "vr_infinity_sofa": "Comfortable sofa lounge in the Infinity room",
     "vr_eternity_lounge": "Comfortable lounge in the Eternity room",
     "vr_table_pocket_balls": "Close-up of the professional table corner pocket and Aramith match balls",
-    "orbit_pilot": "Space Pilot smart scoring system"
+    "orbit_pilot": "Space Pilot smart scoring system",
+    "section2_private_room_zh": "SPACE8 private rooms: one room, one table, your own space",
+    "section2_pro_table_zh": "SPACE8 professional Chinese pool table with tournament-grade equipment"
   },
   "memberPilotIntro": {
     "kicker": "SPACE PILOT",
@@ -4703,6 +4741,21 @@
     "open_maps": "Open in Google Maps →",
     "map_alt": "SPACE8 map: main entrance, side entrance, Unit 05 on the 3rd floor",
     "save": "Save",
-    "member_word": "Member"
+    "member_word": "Member",
+    "extend_checking": "Checking the next slot…",
+    "extend_redirecting": "Taking you to payment…",
+    "extend_taken": "The next slot is already booked, so you can't extend right now.",
+    "extend_ended": "This booking has ended or can't be found.",
+    "extend_error": "We couldn't process that. Please try again shortly.",
+    "retry": "Try again",
+    "join_tagline": "Join on the spot and start recording every win",
+    "join_done_title": "You're at the table!",
+    "join_done_body": "Go back to the iPad to continue. Your name is on the player list.",
+    "join_member_center": "Go to member centre",
+    "join_expired": "This join code has expired. Show the QR code on the iPad again.",
+    "join_failed": "We couldn't add you. Please try again."
+  },
+  "homeExtra": {
+    "learn_booking": "Learn more about booking"
   }
 }

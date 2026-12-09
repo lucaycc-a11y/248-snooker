@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { tokens } from "@/app/styles/tokens"
 
 // PaymentX entry on the checkout payment-method step. Renders NOTHING unless the signed-in
@@ -29,6 +29,7 @@ function isDesktopDevice(): boolean {
 }
 
 export default function PaymentXEntry({ blocks, useWallet, promoCode, agreedToTerms, onTermsRequired, primary = false, total }: Props) {
+    const tx = useTranslations()
   const locale = useLocale()
   const [eligible, setEligible] = useState(false)
   const [version, setVersion] = useState("X1.0.0")
@@ -89,7 +90,7 @@ export default function PaymentXEntry({ blocks, useWallet, promoCode, agreedToTe
         needsReview?: boolean
       }
       if (!res.ok) {
-        setError(body.message ?? body.error ?? "付款初始化失敗，請重試。")
+        setError(body.message ?? body.error ?? tx("book.kpay_err_init"))
         return
       }
       if ((body.paid || body.needsReview) && body.bookingId) {
@@ -97,12 +98,12 @@ export default function PaymentXEntry({ blocks, useWallet, promoCode, agreedToTe
         return
       }
       if (!body.payInfo || !/^https:\/\//i.test(body.payInfo)) {
-        setError("付款閘道回應格式錯誤，請重試。")
+        setError(tx("checkoutUi.gateway_bad_response_short"))
         return
       }
       window.location.href = body.payInfo
     } catch {
-      setError("網絡錯誤，請重試。")
+      setError(tx("checkoutUi.network_error"))
     } finally {
       setBusy(false)
     }
@@ -128,7 +129,7 @@ export default function PaymentXEntry({ blocks, useWallet, promoCode, agreedToTe
               background: tokens.colors.surface,
             }}
           >
-            <span style={{ fontSize: 14, opacity: 0.7 }}>應付金額</span>
+            <span style={{ fontSize: 14, opacity: 0.7 }}>{tx("checkoutUi.amount_due")}</span>
             <span style={{ fontSize: 22, fontWeight: 700 }}>{amountLabel}</span>
           </div>
         )}
@@ -150,7 +151,7 @@ export default function PaymentXEntry({ blocks, useWallet, promoCode, agreedToTe
             opacity: busy ? 0.6 : 1,
           }}
         >
-          {busy ? "處理中…" : `前往 KPay 付款${amountLabel ? ` · ${amountLabel}` : ""}`}
+          {busy ? tx("book.processing") : `前往 KPay 付款${amountLabel ? ` · ${amountLabel}` : ""}`}
         </button>
       </div>
     )
@@ -203,7 +204,7 @@ export default function PaymentXEntry({ blocks, useWallet, promoCode, agreedToTe
           opacity: busy ? 0.6 : 1,
         }}
       >
-        {busy ? "處理中…" : "用 PaymentX 付款"}
+        {busy ? tx("book.processing") : "用 PaymentX 付款"}
       </button>
     </div>
   )

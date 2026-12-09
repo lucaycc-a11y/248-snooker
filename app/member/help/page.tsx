@@ -17,35 +17,14 @@ type FAQItem = {
   answer: string
 }
 
-const REFUND_FAQ: FAQItem[] = [
-  {
-    question: '可唔可以取消或者退款？',
-    answer: '一經確認並完成付款之預約，一律不設取消、改期或退款，除非屬於以下情況：(1) 付款未成功／失敗；(2) 天氣因素（8號或以上颱風信號／黑色暴雨警告）；(3) 本公司原因（設施故障、系統重複收費、單方面取消）。',
-  },
-  {
-    question: '點解我畀咗錢但見唔到預約？',
-    answer: '付款未完成的預約不會被視為「已確認」。如懷疑已扣款但系統未顯示成功，請經 WhatsApp（+852 6180 8022）或電郵（Info@space8.com.hk）聯絡並提供付款憑證。',
-  },
-  {
-    question: '打風落雨點算？',
-    answer: '天文台發出 8 號或以上颱風信號／黑色暴雨警告時，會員須於原定時段開始前經官方 WhatsApp 申請改期，可於原定日期起 7 天內重新預約同等價值時段。此情況不設現金／原路退款，僅提供改期。',
-  },
-  {
-    question: '幾時先退到錢俾我？',
-    answer: '退款一律原路退回原付款方式，不設現金退款。本公司於核實後 3 個工作天內提交退款指示，銀行/電子錢包實際到賬一般需 5–14 個工作天（不受本公司控制）。',
-  },
-  {
-    question: '設施壞咗可唔可以退款？',
-    answer: '如因本公司原因（設施故障、系統重複收費、單方面取消），會員可選擇補償時段或原路全額退款。',
-  },
-  {
-    question: '點樣查詢退款進度？',
-    answer: '透過 WhatsApp（+852 6180 8022）或電郵（Info@space8.com.hk）聯絡，並提供訂單編號（格式如 SPACE8-XXXXX-C）。',
-  },
-]
+const REFUND_FAQ_KEYS = ['refund', 'paid', 'weather', 'when', 'fault', 'status'] as const
 
 export default function HelpPage() {
     const tx = useTranslations()
+  const REFUND_FAQ: FAQItem[] = REFUND_FAQ_KEYS.map((k) => ({
+    question: tx(`memberHelp.faq_${k}_q`),
+    answer: tx(`memberHelp.faq_${k}_a`),
+  }))
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null)
   const [showQR, setShowQR] = useState(false)
   const [memberCode, setMemberCode] = useState<string>('')

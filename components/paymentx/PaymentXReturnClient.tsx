@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { tokens } from "@/app/styles/tokens"
 
 // PaymentX return page. Polls /api/paymentx/status (server → KPay) and shows what really
@@ -51,6 +51,7 @@ const ghostButton = {
 } as const
 
 export default function PaymentXReturnClient({ bookingId }: { bookingId: string }) {
+    const tx = useTranslations()
   const locale = useLocale()
   const [state, setState] = useState<State>("loading")
   const [cashierUrl, setCashierUrl] = useState<string | null>(null)
@@ -114,7 +115,7 @@ export default function PaymentXReturnClient({ bookingId }: { bookingId: string 
         return
       }
       if (!res.ok) {
-        setError("暫時未能取消，請稍後再試。")
+        setError(tx("checkoutUi.cancel_failed"))
         return
       }
       window.location.href = bookHref
@@ -126,12 +127,12 @@ export default function PaymentXReturnClient({ bookingId }: { bookingId: string 
   if (!bookingId) {
     return (
       <main style={box}>
-        <h1 style={{ fontSize: 20, fontWeight: 700 }}>找不到付款資料</h1>
-        <p style={{ marginTop: 12, opacity: 0.7, fontSize: 14 }}>請返回預約頁重新操作。</p>
+        <h1 style={{ fontSize: 20, fontWeight: 700 }}>{tx("checkoutUi.ret_missing_title")}</h1>
+        <p style={{ marginTop: 12, opacity: 0.7, fontSize: 14 }}>{tx("checkoutUi.ret_missing_body")}</p>
         <div style={{ marginTop: 24 }}>
           <button type="button" style={primaryButton} onClick={() => (window.location.href = bookHref)}>
-            返回預約
-          </button>
+            {tx("checkoutUi.ret_back")}
+                              </button>
         </div>
       </main>
     )
@@ -140,8 +141,8 @@ export default function PaymentXReturnClient({ bookingId }: { bookingId: string 
   if (state === "loading" || state === "confirmed") {
     return (
       <main style={box}>
-        <h1 style={{ fontSize: 20, fontWeight: 700 }}>{state === "confirmed" ? "付款成功" : "正在確認付款"}</h1>
-        <p style={{ marginTop: 12, opacity: 0.7, fontSize: 14 }}>請稍候，系統正在向 KPay 核實付款結果…</p>
+        <h1 style={{ fontSize: 20, fontWeight: 700 }}>{state === "confirmed" ? tx("book.stripe_success") : tx("checkoutUi.ret_confirming_title")}</h1>
+        <p style={{ marginTop: 12, opacity: 0.7, fontSize: 14 }}>{tx("checkoutUi.ret_confirming_body")}</p>
       </main>
     )
   }
@@ -149,23 +150,23 @@ export default function PaymentXReturnClient({ bookingId }: { bookingId: string 
   if (state === "needs_review") {
     return (
       <main style={box}>
-        <h1 style={{ fontSize: 20, fontWeight: 700 }}>已收到你的付款</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 700 }}>{tx("book.review_title")}</h1>
         <p style={{ marginTop: 12, opacity: 0.8, fontSize: 14, lineHeight: 1.7 }}>
-          你的付款已成功，但訂單需要我們人工核實。請保留下方參考資料，我們會盡快聯絡你，無須重複付款。
-        </p>
+          {tx("checkoutUi.ret_review_body")}
+                        </p>
         <div
           style={{ marginTop: 20, padding: 16, border: `1.5px solid ${tokens.colors.border}`, borderRadius: 16, textAlign: "left", fontSize: 14 }}
         >
-          <div style={{ opacity: 0.6, fontSize: 12 }}>參考資料</div>
-          <div style={{ marginTop: 6 }}>訂單編號　{code ?? "-"}</div>
+          <div style={{ opacity: 0.6, fontSize: 12 }}>{tx("checkoutUi.ret_reference")}</div>
+          <div style={{ marginTop: 6 }}>{tx("checkoutUi.ret_order_no")}　{code ?? "-"}</div>
         </div>
         <div style={{ marginTop: 20 }}>
           <a
             href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(`你好，我的付款需要核實，訂單編號：${code ?? bookingId}`)}`}
             style={{ ...primaryButton, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
           >
-            WhatsApp 聯絡客服
-          </a>
+            {tx("checkoutUi.ret_whatsapp")}
+                              </a>
         </div>
       </main>
     )
@@ -174,19 +175,19 @@ export default function PaymentXReturnClient({ bookingId }: { bookingId: string 
   if (state === "pending") {
     return (
       <main style={box}>
-        <h1 style={{ fontSize: 20, fontWeight: 700 }}>等待付款完成</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 700 }}>{tx("checkoutUi.ret_waiting_title")}</h1>
         <p style={{ marginTop: 12, opacity: 0.8, fontSize: 14, lineHeight: 1.7 }}>
-          尚未收到付款。如你已經付款，請稍候，系統會自動確認；如未付款，可以返回 KPay 付款頁繼續。
-        </p>
+          {tx("checkoutUi.ret_waiting_body")}
+                        </p>
         {error && <p style={{ marginTop: 12, color: "#e5484d", fontSize: 13 }}>{error}</p>}
         <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 12 }}>
           {cashierUrl && (
             <button type="button" style={primaryButton} onClick={() => (window.location.href = cashierUrl)}>
-              繼續付款
-            </button>
+              {tx("checkoutUi.ret_continue")}
+                                    </button>
           )}
           <button type="button" style={ghostButton} disabled={busy} onClick={() => void cancel()}>
-            {busy ? "處理中…" : "取消預訂"}
+            {busy ? tx("book.processing") : tx("book.stripe_cancel")}
           </button>
         </div>
       </main>
@@ -196,21 +197,21 @@ export default function PaymentXReturnClient({ bookingId }: { bookingId: string 
   // closed / unknown / none
   return (
     <main style={box}>
-      <h1 style={{ fontSize: 20, fontWeight: 700 }}>{state === "unknown" ? "暫時未能核實付款" : "付款未完成"}</h1>
+      <h1 style={{ fontSize: 20, fontWeight: 700 }}>{state === "unknown" ? tx("checkoutUi.ret_error_title") : tx("book.recovery_title")}</h1>
       <p style={{ marginTop: 12, opacity: 0.8, fontSize: 14, lineHeight: 1.7 }}>
         {state === "unknown"
-          ? "系統暫時未能向 KPay 查詢結果。如你已經付款，無須重複付款，請稍後重新整理本頁。"
-          : "未收到付款，或付款頁已過期。你可以返回預約頁重新選擇時段。"}
+          ? tx("checkoutUi.ret_error_body")
+          : tx("checkoutUi.ret_failed_body")}
       </p>
       <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 12 }}>
         {state === "unknown" && (
           <button type="button" style={primaryButton} onClick={() => void poll()}>
-            重新查詢
-          </button>
+            {tx("checkoutUi.ret_recheck")}
+                                </button>
         )}
         <button type="button" style={state === "unknown" ? ghostButton : primaryButton} onClick={() => (window.location.href = bookHref)}>
-          返回預約
-        </button>
+          {tx("checkoutUi.ret_back")}
+                          </button>
       </div>
     </main>
   )

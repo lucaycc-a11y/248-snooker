@@ -1042,6 +1042,7 @@ function CardPaymentForm(props: {
   onTermsRequired?: () => void
   onBackToMethods: () => void
 }) {
+    const tx = useTranslations()
   const { bookingId, returnUrl, amountInCents, labels, agreedToTerms, onTermsRequired, onBackToMethods } = props
   const stripe = useStripe()
   const elements = useElements()
@@ -1165,8 +1166,8 @@ function CardPaymentForm(props: {
         marginTop: 16,
         marginBottom: 0,
       }}>
-        Stripe 加密支付・資料安全傳輸
-      </p>
+        {tx("checkoutUi.stripe_secure_note")}
+                    </p>
     </form>
   )
 }

@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl";
+
 import { useState, useEffect, useRef } from "react"
 
 interface DateInputProps {
@@ -33,11 +35,16 @@ export function DateInput({
   hint,
   optional = false,
   askYear = false,
-  optionalBadgeLabel = "選填",
-  errorIncomplete = "請填寫完整日期，或將欄位全部留空。",
-  errorInvalid = "日期不正確。",
-  errorYear = "年份不正確。",
+  optionalBadgeLabel: optionalBadgeProp,
+  errorIncomplete: errorIncompleteProp,
+  errorInvalid: errorInvalidProp,
+  errorYear: errorYearProp,
 }: DateInputProps) {
+  const tx = useTranslations()
+  const optionalBadgeLabel = optionalBadgeProp ?? tx("auth.optional_badge")
+  const errorIncomplete = errorIncompleteProp ?? tx("a11y.date_error_incomplete")
+  const errorInvalid = errorInvalidProp ?? tx("a11y.date_error_invalid")
+  const errorYear = errorYearProp ?? tx("a11y.date_error_year")
   const dayRef = useRef<HTMLInputElement>(null)
   const monthRef = useRef<HTMLInputElement>(null)
   const yearRef = useRef<HTMLInputElement>(null)
@@ -174,7 +181,7 @@ export function DateInput({
           pattern="[0-9]*"
           maxLength={2}
           autoComplete="bday-day"
-          aria-label="日"
+          aria-label={tx("authExtra.date_day")}
           aria-invalid={hasError}
           style={inputStyle(hasError && (touched.day || value.day !== ""))}
         />
@@ -192,7 +199,7 @@ export function DateInput({
           pattern="[0-9]*"
           maxLength={2}
           autoComplete="bday-month"
-          aria-label="月"
+          aria-label={tx("authExtra.date_month")}
           aria-invalid={hasError}
           style={inputStyle(hasError && (touched.month || value.month !== ""))}
         />
@@ -212,7 +219,7 @@ export function DateInput({
               pattern="[0-9]*"
               maxLength={4}
               autoComplete="bday-year"
-              aria-label="年"
+              aria-label={tx("authExtra.date_year")}
               aria-invalid={hasError}
               style={inputStyle(hasError && (touched.year || value.year !== ""))}
             />

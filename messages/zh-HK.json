@@ -3895,7 +3895,10 @@
     "orbit_table_detail": "專業球臺細節",
     "orbit_pilot": "Space Pilot 智能計分系統",
     "orbit_cue_stand": "球桿架設施",
-    "orbit_sofa_lounge": "休息區梳化"
+    "orbit_sofa_lounge": "休息區梳化",
+    "section2_private_room_zh": "SPACE8 獨立房間 一房一枱 私人空間",
+    "section2_pro_table_zh": "SPACE8 專業中式桌球枱 比賽級設備",
+    "section2_tap_to_enter": "SPACE8 掃碼即入 自助進場 無需等待"
   },
   "memberDashboard": {
     "lang_label_zh_hk": "繁",
@@ -3914,7 +3917,8 @@
     "member_notfound_title": "找不到會員頁面",
     "member_notfound_body": "您訪問的會員頁面不存在或已被移除。請返回會員中心或主頁。",
     "member_notfound_cta": "返回會員中心",
-    "go_home": "回到主頁"
+    "go_home": "回到主頁",
+    "section_unavailable": "此部分暫時無法顯示"
   },
   "emailBooking": {
     "venue_address": "場地地址"
@@ -4041,6 +4045,88 @@
     "open_maps": "在 Google Maps 打開 →",
     "map_alt": "SPACE8 地圖：大廈正門、側門、3 樓 05 室",
     "save": "儲存",
-    "member_word": "會員"
+    "member_word": "會員",
+    "extend_checking": "檢查緊時段…",
+    "extend_redirecting": "前往付款…",
+    "extend_taken": "下一個時段已經有人預約，暫時未能續時。",
+    "extend_ended": "呢個預約已經完結或搵唔到。",
+    "extend_error": "暫時未能處理，請稍後再試。",
+    "retry": "重試",
+    "join_tagline": "即場加入，開始記錄你的每一場勝利",
+    "join_done_title": "已加入檯面！",
+    "join_done_body": "返去 iPad 繼續，你嘅名已經喺玩家名單。",
+    "join_member_center": "前往會員中心",
+    "join_expired": "呢個加入碼已過期，請喺 iPad 重新顯示 QR。",
+    "join_failed": "暫時未能加入，請再試一次。"
+  },
+  "checkoutUi": {
+    "gpay_unsupported": "你的設備或瀏覽器不支援 Google Pay，請選擇其他付款方式",
+    "session_expired_msg": "登入已過期，請重新登入。",
+    "gateway_bad_response": "付款閘道回應格式錯誤，請重試或改用其他付款方式",
+    "init_failed": "付款初始化失敗，請重試",
+    "session_expired_title": "登入已過期",
+    "back_to_login": "返回登入",
+    "switch_device": "改用此裝置付款（取消另一部裝置的付款）",
+    "method_alipay_cn": "Alipay 中國內地帳戶",
+    "loading_methods": "載入付款方式",
+    "loading_secure": "載入安全付款...",
+    "stripe_secure_note": "Stripe 加密支付・資料安全傳輸",
+    "wallet_credit_line": "Space Wallet 折抵 HK$",
+    "promo_discount_line": "優惠碼折扣 HK$",
+    "booking_number": "預約編號",
+    "gateway_bad_response_short": "付款閘道回應格式錯誤，請重試。",
+    "network_error": "網絡錯誤，請重試。",
+    "amount_due": "應付金額",
+    "cancel_failed": "暫時未能取消，請稍後再試。",
+    "ret_missing_title": "找不到付款資料",
+    "ret_missing_body": "請返回預約頁重新操作。",
+    "ret_back": "返回預約",
+    "ret_confirming_title": "正在確認付款",
+    "ret_confirming_body": "請稍候，系統正在向 KPay 核實付款結果…",
+    "ret_review_body": "你的付款已成功，但訂單需要我們人工核實。請保留下方參考資料，我們會盡快聯絡你，無須重複付款。",
+    "ret_reference": "參考資料",
+    "ret_order_no": "訂單編號",
+    "ret_whatsapp": "WhatsApp 聯絡客服",
+    "ret_waiting_title": "等待付款完成",
+    "ret_waiting_body": "尚未收到付款。如你已經付款，請稍候，系統會自動確認；如未付款，可以返回 KPay 付款頁繼續。",
+    "ret_continue": "繼續付款",
+    "ret_error_title": "暫時未能核實付款",
+    "ret_error_body": "系統暫時未能向 KPay 查詢結果。如你已經付款，無須重複付款，請稍後重新整理本頁。",
+    "ret_failed_body": "未收到付款，或付款頁已過期。你可以返回預約頁重新選擇時段。",
+    "ret_recheck": "重新查詢",
+    "gpay_unavailable_title": "Google Pay 不可用",
+    "method_card": "信用卡",
+    "method_alipayhk_sub": "香港支付寶錢包",
+    "processing": "處理中...",
+    "confirm_payment": "確認付款",
+    "wechat_scan": "請使用微信掃描二維碼完成支付",
+    "wechat_open": "前往微信支付",
+    "ticket_title": "Space8 · 預訂確認",
+    "ticket_share_title": "Space8 預訂確認",
+    "ticket_qr_failed": "QR生成失敗",
+    "ticket_share_failed": "分享失敗",
+    "ticket_generate_share": "生成並分享"
+  },
+  "authExtra": {
+    "recaptcha_prefix": "本網站受 reCAPTCHA 保護，適用 Google",
+    "recaptcha_and": "及",
+    "recaptcha_terms": "服務條款",
+    "contact_invalid_phone": "請輸入有效的香港手機號碼（8 位數字）",
+    "contact_invalid_email": "請輸入有效的電郵地址",
+    "date_day": "日",
+    "date_month": "月",
+    "date_year": "年"
+  },
+  "homeExtra": {
+    "learn_booking": "了解更多關於預訂"
+  },
+  "a11y": {
+    "member_avatar": "會員頭像",
+    "date_error_incomplete": "請填寫完整日期，或將欄位全部留空。",
+    "date_error_invalid": "日期不正確。",
+    "date_error_year": "年份不正確。",
+    "venue_map_title": "泰力工業中心位置地圖",
+    "prev_slide": "上一張",
+    "next_slide": "下一張"
   }
 }

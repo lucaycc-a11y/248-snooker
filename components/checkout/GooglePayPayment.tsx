@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl";
+
 import { useEffect, useRef, useState } from 'react'
 import { CircleCheck, CircleX } from 'lucide-react'
 import type { GPClient } from '@/lib/types/google'
@@ -53,6 +55,7 @@ const EASE_SPRING = 'cubic-bezier(.34,1.56,.64,1)'
 type State = 'idle' | 'loading_sdk' | 'ready' | 'processing' | 'success' | 'failed' | 'unavailable'
 
 export default function GooglePayPayment(props: Props) {
+    const tx = useTranslations()
   const {
     blocks,
     merchantId,
@@ -286,8 +289,8 @@ export default function GooglePayPayment(props: Props) {
     return (
       <div style={styles.card}>
         <div style={styles.iconWrap}><CircleX size={48} color={DANGER} aria-hidden /></div>
-        <p style={styles.stateTitle}>Google Pay 不可用</p>
-        <p style={styles.stateDesc}>你的設備或瀏覽器不支援 Google Pay，請選擇其他付款方式</p>
+        <p style={styles.stateTitle}>{tx("checkoutUi.gpay_unavailable_title")}</p>
+        <p style={styles.stateDesc}>{tx("checkoutUi.gpay_unsupported")}</p>
         <button type="button" onClick={onBackToMethods} style={styles.primaryButton}>
           {labels.back_to_methods}
         </button>

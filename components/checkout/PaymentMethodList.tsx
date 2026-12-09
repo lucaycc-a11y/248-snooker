@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl";
+
 // ────────────────────────────────────────────────────────────────
 // PaymentMethodList — payment method selector for the Space8 checkout
 // flow. PAYMENT_METHODS is the catalog; KPAY_METHODS is the ordered
@@ -206,6 +208,7 @@ type Props = {
 // ── Component ──────────────────────────────────────────────────
 
 export default function PaymentMethodList({ selected, onSelect, forceKpay, extraMethods }: Props) {
+    const tx = useTranslations()
   // forceKpay pins the catalogue to KPay; otherwise follow the build-time
   // provider exactly as before.
   const provider = forceKpay ? 'kpay' : process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || 'kpay'
@@ -305,7 +308,7 @@ export default function PaymentMethodList({ selected, onSelect, forceKpay, extra
           className="payment-skeleton-pulse"
           style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}
           aria-busy="true"
-          aria-label="載入付款方式"
+          aria-label={tx("checkoutUi.loading_methods")}
         >
           {[0, 1, 2].map((i) => (
             <div

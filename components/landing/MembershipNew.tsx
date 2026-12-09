@@ -22,6 +22,7 @@ function MembershipCard({
   popupContent,
   featured,
 }: MembershipCardProps) {
+    const tx = useTranslations()
   const [isOpen, setIsOpen] = useState(false);
   const t = useTranslations("membership");
 
@@ -113,7 +114,7 @@ function MembershipCard({
                 type="button"
                 onClick={() => setIsOpen(false)}
                 className="absolute top-6 right-6 text-gray-500 hover:text-gray-300 transition-colors"
-                aria-label="關閉"
+                aria-label={tx("auth.close")}
               >
                 <svg
                   viewBox="0 0 24 24"

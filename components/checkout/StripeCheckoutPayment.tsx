@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from "next-intl";
+
 import { useEffect, useState } from 'react'
 import { PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js'
 import type { PaymentMethodId } from './PaymentMethodList'
@@ -17,6 +19,7 @@ export default function StripeCheckoutPayment({
   onSuccess,
   onError,
 }: StripeCheckoutPaymentProps) {
+    const tx = useTranslations()
   const stripe = useStripe()
   const elements = useElements()
   const [isProcessing, setIsProcessing] = useState(false)
@@ -121,7 +124,7 @@ export default function StripeCheckoutPayment({
           disabled={!stripe || isProcessing}
           className="mt-4 w-full rounded-lg bg-black px-4 py-3 text-white disabled:opacity-50"
         >
-          {isProcessing ? '處理中...' : '確認付款'}
+          {isProcessing ? tx("checkoutUi.processing") : tx("checkoutUi.confirm_payment")}
         </button>
       </form>
 

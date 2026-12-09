@@ -4059,7 +4059,13 @@
     "recaptcha_notice": "本网站受 reCAPTCHA 保护，适用 Google <privacy>隐私政策</privacy>及<terms>服务条款</terms>。",
     "contact_invalid_phone": "请输入有效的香港手机号码（8 位数字）",
     "contact_invalid_email": "请输入有效的电邮地址",
-    "login_redirect_failed": "登录成功，但页面跳转失败。请手动刷新页面。"
+    "login_redirect_failed": "登录成功，但页面跳转失败。请手动刷新页面。",
+    "recaptcha_prefix": "本网站受 reCAPTCHA 保护，适用 Google",
+    "recaptcha_and": "和",
+    "recaptcha_terms": "服务条款",
+    "date_day": "日",
+    "date_month": "月",
+    "date_year": "年"
   },
   "datetime": {
     "minutes_ago": "{minutes} 分钟前",
@@ -4231,7 +4237,7 @@
     "method_unionpay": "云闪付",
     "method_unionpay_sub": "UnionPay QuickPass",
     "coming_soon": "即将推出",
-    "loading_secure": "加载安全付款...",
+    "loading_secure": "正在加载安全付款...",
     "processing": "处理中...",
     "confirm_payment": "确认付款",
     "payment_failed": "付款失败",
@@ -4241,7 +4247,7 @@
     "stripe_security_note": "Stripe 加密支付・数据安全传输",
     "cancel_confirm": "确定要取消预订吗？",
     "terms_required": "请先同意条款与细则",
-    "gateway_bad_response": "付款网关响应格式错误，请重试或改用其他付款方式",
+    "gateway_bad_response": "付款网关返回格式有误，请重试或改用其他付款方式",
     "session_expired_title": "登录已过期",
     "back_to_login": "返回登录",
     "reselect_slot": "重新选择时段",
@@ -4260,7 +4266,37 @@
     "payment_label_card_last4": "{label} (尾号 {last4})",
     "payment_label_free": "内部测试",
     "payment_label_test": "测试",
-    "payment_label_alipayhk_zh": "支付宝香港"
+    "payment_label_alipayhk_zh": "支付宝香港",
+    "gpay_unsupported": "你的设备或浏览器不支持 Google Pay，请选择其他付款方式",
+    "session_expired_msg": "登录已过期，请重新登录。",
+    "init_failed": "付款初始化失败，请重试",
+    "switch_device": "改用此设备付款（取消另一台设备的付款）",
+    "method_alipay_cn": "Alipay 中国内地账户",
+    "loading_methods": "正在加载付款方式",
+    "stripe_secure_note": "Stripe 加密支付・数据安全传输",
+    "wallet_credit_line": "Space Wallet 抵扣 HK$",
+    "promo_discount_line": "优惠码折扣 HK$",
+    "booking_number": "预约编号",
+    "gateway_bad_response_short": "付款网关返回格式有误，请重试。",
+    "network_error": "网络错误，请重试。",
+    "amount_due": "应付金额",
+    "cancel_failed": "暂时无法取消，请稍后再试。",
+    "ret_missing_title": "找不到付款资料",
+    "ret_missing_body": "请返回预约页重新操作。",
+    "ret_back": "返回预约",
+    "ret_confirming_title": "正在确认付款",
+    "ret_confirming_body": "请稍候，系统正在向 KPay 核实付款结果…",
+    "ret_review_body": "你的付款已成功，但订单需要我们人工核实。请保留下方参考资料，我们会尽快联系你，无须重复付款。",
+    "ret_reference": "参考资料",
+    "ret_order_no": "订单编号",
+    "ret_whatsapp": "WhatsApp 联系客服",
+    "ret_waiting_title": "等待付款完成",
+    "ret_waiting_body": "尚未收到付款。如你已付款，请稍候，系统会自动确认；如未付款，可以返回 KPay 付款页继续。",
+    "ret_continue": "继续付款",
+    "ret_error_title": "暂时无法核实付款",
+    "ret_error_body": "系统暂时无法向 KPay 查询结果。如你已付款，无须重复付款，请稍后刷新本页。",
+    "ret_failed_body": "未收到付款，或付款页已过期。你可以返回预约页重新选择时段。",
+    "ret_recheck": "重新查询"
   },
   "checkoutErrors": {
     "audience_not_eligible": "此优惠码只适用于指定对象（例如新用户），你的账户未符合资格。请移除优惠码后再付款。",
@@ -4520,7 +4556,9 @@
     "vr_infinity_sofa": "Infinity Room 舒适沙发休息区",
     "vr_eternity_lounge": "Eternity Room 舒适休息区",
     "vr_table_pocket_balls": "专业桌球台角袋特写和 Aramith 比赛球",
-    "orbit_pilot": "Space Pilot 智能计分系统"
+    "orbit_pilot": "Space Pilot 智能计分系统",
+    "section2_private_room_zh": "SPACE8 独立房间 一房一台 私人空间",
+    "section2_pro_table_zh": "SPACE8 专业中式桌球台 比赛级设备"
   },
   "memberPilotIntro": {
     "kicker": "SPACE PILOT",
@@ -4703,6 +4741,21 @@
     "open_maps": "在 Google 地图中打开 →",
     "map_alt": "SPACE8 地图：大厦正门、侧门、3 楼 05 室",
     "save": "保存",
-    "member_word": "会员"
+    "member_word": "会员",
+    "extend_checking": "正在检查时段…",
+    "extend_redirecting": "前往付款…",
+    "extend_taken": "下一个时段已有人预约，暂时无法续时。",
+    "extend_ended": "这个预约已结束或找不到。",
+    "extend_error": "暂时无法处理，请稍后再试。",
+    "retry": "重试",
+    "join_tagline": "现场加入，开始记录你的每一场胜利",
+    "join_done_title": "已加入球桌！",
+    "join_done_body": "回到 iPad 继续，你的名字已在玩家名单中。",
+    "join_member_center": "前往会员中心",
+    "join_expired": "这个加入码已过期，请在 iPad 上重新显示二维码。",
+    "join_failed": "暂时无法加入，请再试一次。"
+  },
+  "homeExtra": {
+    "learn_booking": "了解更多关于预订"
   }
 }
