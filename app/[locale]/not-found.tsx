@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { Logo } from '@/components/brand/Logo'
@@ -12,7 +12,13 @@ import { resolveLocaleFromCookie } from '@/lib/i18n/serverLocale'
 export const dynamic = 'force-dynamic'
 
 export default async function NotFound() {
-  const locale = await resolveLocaleFromCookie()
+  // Prefer the URL locale (set by the intl middleware); fall back to the cookie if there is no request context.
+  let locale: string
+  try {
+    locale = await getLocale()
+  } catch {
+    locale = await resolveLocaleFromCookie()
+  }
   const t = await getTranslations({ locale, namespace: '404' })
 
   return (

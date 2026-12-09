@@ -13,6 +13,8 @@ const COPY = {
 
 function readLocale(): keyof typeof COPY {
   if (typeof document === 'undefined') return 'zh-HK'
+  const seg = window.location.pathname.split('/')[1]
+  if (seg === 'en' || seg === 'zh-CN') return seg
   const m = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]+)/)
   const v = m ? decodeURIComponent(m[1]) : ''
   return v === 'en' || v === 'zh-CN' ? v : 'zh-HK'
