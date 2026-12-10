@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { ADDRESS, MAPS_URL } from '@/lib/site/nap'
+import { venueMapSrc } from '@/lib/site/map-image'
 
 // Full venue address incl. floor/unit. Shown ONLY here (logged-in member page,
 // below the member card) and in the booking confirmation email — public pages
@@ -43,7 +44,7 @@ export function MemberVenueAddress({ className }: { className?: string }) {
       <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 16 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/venue/s8-map-dark.webp"
+          src={venueMapSrc(locale, 'member')}
           alt={en ? 'Map to SPACE8: main entrance, side entrance, Unit 05, 3/F' : tx("memberExtra.map_alt")}
           loading="lazy"
           width={1200}
