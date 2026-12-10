@@ -4,7 +4,8 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Logo } from '@/components/brand/Logo'
-import { Pilot404, type Pilot404Labels } from './pilot-404'
+import type { PilotDemoLabels, PilotPlayerText } from '@/components/pilot-demo/label-keys'
+import { PilotPlayer } from '@/components/pilot-demo/pilot-player'
 
 type PageText = Record<'code' | 'subtitle' | 'description' | 'cta_book' | 'cta_home', string>
 
@@ -48,10 +49,12 @@ function EightBall({ potting, still }: { potting: boolean; still: boolean }) {
 export function EasterEgg404({
   page,
   labels,
+  player,
   intro,
 }: {
   page: PageText
-  labels: Pilot404Labels
+  labels: PilotDemoLabels
+  player: PilotPlayerText
   intro: Record<'title' | 'tagline' | 'hint', string>
 }) {
   // 'leaving' pots the 8-ball, then zooms the 404 away before the iPad comes in.
@@ -61,20 +64,21 @@ export function EasterEgg404({
 
   if (stage === 'open') {
     return (
-      <main data-nav-theme="dark" className="relative isolate flex h-[100dvh] flex-col items-center gap-4 overflow-hidden bg-black px-4 py-5 text-white">
+      <main data-nav-theme="dark" className="relative isolate flex h-[100dvh] flex-col items-center justify-center gap-4 overflow-hidden lg:gap-8 bg-black px-4 py-5 text-white">
         <Image src={BACKGROUNDS[0].src} alt="" fill className="-z-10 scale-110 object-cover opacity-40 blur-xl" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(34,184,107,0.18),transparent_65%)]" />
         <header className="text-center">
-          <h1 data-cms-key="pilot404.title" className="text-2xl tracking-[0.25em] [font-family:'Good_Times',sans-serif] sm:text-3xl">{intro.title}</h1>
-          <p data-cms-key="pilot404.tagline" className="mt-1 text-sm text-white/65">{intro.tagline}</p>
+          <h1 data-cms-key="pilot404.title" className="text-2xl tracking-[0.25em] [font-family:'Good_Times',sans-serif] sm:text-3xl lg:text-4xl">{intro.title}</h1>
+          <p data-cms-key="pilot404.tagline" className="mt-1 text-sm text-white/65 lg:text-base">{intro.tagline}</p>
         </header>
+        {/* No 3D tilt: a lasting transform or perspective here would trap the full-screen overlay. */}
         <motion.div
-          className="flex min-h-0 w-full flex-1 flex-col [perspective:1400px]"
-          initial={reduceMotion ? false : { opacity: 0, scale: 0.55, rotateX: 55, y: 120 }}
-          animate={{ opacity: 1, scale: 1, rotateX: 0, y: 0 }}
+          className="flex min-h-0 w-full flex-1 flex-col justify-center sm:max-h-[min(calc((100vw-2rem)*0.712+56px),1249px)]"
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.55, y: 120 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 110, damping: 17 }}
         >
-          <Pilot404 labels={labels} />
+          <PilotPlayer labels={labels} text={player} inlineRotate className="min-h-0 flex-1" />
         </motion.div>
         <nav className="flex gap-3">
           <a href="/book" data-cms-key="404.cta_book" className={BOOK}>{page.cta_book}</a>

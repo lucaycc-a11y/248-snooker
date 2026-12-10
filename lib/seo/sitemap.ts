@@ -80,7 +80,7 @@ export async function buildSitemapEntries(): Promise<SitemapEntry[]> {
 
   return [
     ...STATIC_PAGES.map(([path, freq, priority]) => staticEntry(path, freq, priority)),
-    ...(SPACEPILOT_PUBLIC ? [staticEntry('/spacepilot', 'monthly', 0.8)] : []),
+    ...(SPACEPILOT_PUBLIC ? [staticEntry('/spacepilot', 'monthly', 0.8), staticEntry('/spacepilot/scoreboard', 'monthly', 0.7)] : []),
     ...(GUIDES_PUBLIC ? guideEntries() : []),
   ]
 }

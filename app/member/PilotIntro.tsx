@@ -757,13 +757,14 @@ function Faq() {
   );
 }
 
-export default function PilotIntro({ variant = "member", launch = null }: { variant?: "member" | "page"; launch?: Launch | null }) {
+export default function PilotIntro({ variant = "member", launch = null, afterHero }: { variant?: "member" | "page"; launch?: Launch | null; afterHero?: React.ReactNode }) {
   const t = useTranslations("memberPilotIntro");
   if (variant === "page") {
     return (
       <LaunchContext.Provider value={launch}>
       <div style={{ fontFamily: FONT_FAMILY, color: INK }}>
         <WallStage page />
+        {afterHero}
         <div style={{ maxWidth: 1120, margin: "0 auto", padding: `${sectionPad} 20px ${sectionPad}` }}>
           <Rooms />
           <div style={{ paddingTop: sectionPad }}>
