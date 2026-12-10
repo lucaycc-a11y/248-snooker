@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowRight, Check, Clock, Flag, Pencil, Play, ScanQrCode, Undo2 } from 'lucide-react'
+import { ArrowRight, Check, Clock, Flag, Pencil, Play, Undo2 } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Logo } from '@/components/brand/Logo'
 import type { PilotDemoLabels } from './label-keys'
@@ -200,7 +200,7 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
               </button>
               <motion.button
                 type="button"
-                data-cms-key="pilot404.scan"
+                data-cms-key="pilot404.start"
                 onClick={() => setScreen('setup')}
                 style={GREEN_GLASS}
                 className={`${PRIMARY} !rounded-[24px] absolute left-[296px] top-[646px] flex h-[77px] w-[588px] items-center justify-center gap-4 text-[23px] tracking-[0.12em]`}
@@ -208,9 +208,9 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
                 transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               >
                 <span aria-hidden className="flex h-[41px] w-[41px] items-center justify-center rounded-[11px] bg-white/10">
-                  <ScanQrCode size={26} />
+                  <Play size={24} />
                 </span>
-                {labels.scan}
+                {labels.start}
               </motion.button>
               {notice ? (
                 <p role="status" data-cms-key="pilot404.room_only" className="absolute left-1/2 top-[158px] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/80 px-7 py-3 text-lg">
