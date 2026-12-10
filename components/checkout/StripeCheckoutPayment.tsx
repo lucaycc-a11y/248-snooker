@@ -1,5 +1,6 @@
 'use client'
 
+import { keepLocale } from "@/lib/i18n/locale-path";
 import { useTranslations } from "next-intl";
 
 import { useEffect, useState } from 'react'
@@ -86,7 +87,7 @@ export default function StripeCheckoutPayment({
     const { error } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: `${window.location.origin}/book?payment=success`,
+        return_url: `${window.location.origin}${keepLocale('/book?payment=success')}`,
       },
       redirect: 'if_required',
     })

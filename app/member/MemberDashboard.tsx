@@ -4,6 +4,7 @@ import { SITE_CONTACT } from "@/lib/site/contact";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
+import { localePath } from "@/lib/i18n/locale-path";
 import { tierLabel } from "@/lib/member/tierDisplay";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -1420,7 +1421,7 @@ function BookingSection({
                 {b.status === "payment_failed" ? (
                   retryPaymentLink(b) && (
                     <SmallButton
-                      onClick={() => router.push(retryPaymentLink(b)!)}
+                      onClick={() => router.push(localePath(locale, retryPaymentLink(b)!))}
                       icon={<RotateCw size={15} strokeWidth={2} />}
                       label={t("booking_retry_payment")}
                       cmsKey="member.booking_retry_payment"

@@ -12,7 +12,8 @@ import {
 } from "framer-motion";
 import { PILOT_FAQ_IDS } from "@/lib/seo/spacepilot";
 import { LaunchContext, useLaunch, type Launch } from "@/components/landing/SpacePilotLaunchContext";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localePath } from "@/lib/i18n/locale-path";
 import { SnowField } from "@/components/christmas/snow-field";
 
 // Space Pilot intro for the member page (admin-only preview tab).
@@ -544,6 +545,7 @@ function WallStage({ page = false, bleed = false }: { page?: boolean; bleed?: bo
 // ─── Section 3: two linked rooms ────────────────────────────────────────────
 function Rooms() {
   const t = useTranslations("memberPilotIntro");
+  const locale = useLocale();
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "center 0.5"] });
@@ -631,7 +633,7 @@ function Rooms() {
       <p style={{ margin: "14px auto 0", maxWidth: 480, fontSize: 12, lineHeight: 1.6, color: SUBTLE }}>{t("roomsNote")}</p>
       <Reveal delay={0.1}>
         <a
-          href="/book"
+          href={localePath(locale, "/book")}
           style={{
             display: "inline-block",
             marginTop: 40,

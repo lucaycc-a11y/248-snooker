@@ -1,5 +1,6 @@
 'use client'
 
+import { localePath } from '@/lib/i18n/locale-path'
 import { intlTag } from '@/lib/i18n/client-locale'
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
@@ -90,7 +91,7 @@ export function UpcomingBookingCard({ userId, profile }: Props) {
         </div>
         <p className="mt-4 text-sm text-white/60">{t('upcoming_booking.no_booking')}</p>
         <a
-          href="/book"
+          href={localePath(locale, '/book')}
           className="mt-4 inline-block rounded-full bg-[#22c55e] px-6 py-2.5 font-code text-sm font-medium text-white transition-all hover:bg-[#16a34a]"
         >
           {t('upcoming_booking.book_now')}

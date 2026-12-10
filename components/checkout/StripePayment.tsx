@@ -1,5 +1,6 @@
 "use client"
 
+import { keepLocale } from '@/lib/i18n/locale-path'
 import { checkoutErrorText } from '@/lib/checkout/error-text'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js'
@@ -1091,7 +1092,7 @@ function CardPaymentForm(props: {
         if (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing') {
           // Hand off to the page's status poll, which is the only authority on
           // whether the booking got confirmed.
-          window.location.href = `/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=succeeded`
+          window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=succeeded`)
           return
         }
         // requires_payment_method / requires_action / canceled — the customer

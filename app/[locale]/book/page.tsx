@@ -1,5 +1,6 @@
 "use client"
 
+import { keepLocale } from "@/lib/i18n/locale-path"
 import Image from "next/image"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
@@ -1869,7 +1870,7 @@ function Screen2({
               {holdSummary ?? t("login_subtitle")}
             </p>
           </div>
-          <AuthCard returnUrl="/book" onAuthComplete={onSuccess} />
+          <AuthCard returnUrl={keepLocale("/book")} onAuthComplete={onSuccess} />
         </div>
       </div>
     </div>
@@ -2268,7 +2269,7 @@ function Screen3({
         return
       }
       // Navigate to confirmation — same as Stripe redirect return
-      window.location.href = `/book?bookingId=${json.primaryBookingId}&redirect_status=succeeded`
+      window.location.href = keepLocale(`/book?bookingId=${json.primaryBookingId}&redirect_status=succeeded`)
     } catch (e) {
       setTestError((e as Error).message)
       setTestConfirming(false)
@@ -2331,7 +2332,7 @@ function Screen3({
         return
       }
       // Navigate to confirmation
-      window.location.href = `/book?bookingId=${json.primaryBookingId}&redirect_status=succeeded`
+      window.location.href = keepLocale(`/book?bookingId=${json.primaryBookingId}&redirect_status=succeeded`)
     } catch (e) {
       setFreeError((e as Error).message)
       setFreeConfirming(false)
@@ -2903,11 +2904,11 @@ function Screen3({
                     setConfirmed(false)
                     setPaymentMethod(null)
                     // Clean navigation — remove all Stripe redirect parameters
-                    window.location.href = '/book'
+                    window.location.href = keepLocale('/book')
                   }}
                   onSuccess={(returnedBookingId) => {
                     if (returnedBookingId) {
-                      window.location.href = `/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`
+                      window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`)
                     }
                   }}
                 />
@@ -3009,7 +3010,7 @@ function Screen3({
                     }}
                     onSuccess={(returnedBookingId) => {
                       if (returnedBookingId) {
-                        window.location.href = `/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`
+                        window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`)
                       }
                     }}
                   />
@@ -3145,7 +3146,7 @@ function Screen3({
                       }}
                       onSuccess={(returnedBookingId) => {
                         if (returnedBookingId) {
-                          window.location.href = `/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`
+                          window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`)
                         }
                       }}
                     />
@@ -3206,7 +3207,7 @@ function Screen3({
                         }}
                         onSuccess={(returnedBookingId) => {
                           if (returnedBookingId) {
-                            window.location.href = `/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`
+                            window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`)
                           }
                         }}
                       />
@@ -4000,7 +4001,7 @@ function ConfirmingPayment({
         <p style={{ fontSize: 18, fontWeight: 700, color: tokens.colors.text }}>{t("confirm_login_title")}</p>
         <p style={{ fontSize: 14, color: tokens.colors.textMuted, maxWidth: 360 }}>{t("confirm_login_desc")}</p>
         <a
-          href={`/login?returnUrl=${encodeURIComponent(`/book?bookingId=${bookingId}&redirect_status=returned`)}`}
+          href={`/login?returnUrl=${encodeURIComponent(keepLocale(`/book?bookingId=${bookingId}&redirect_status=returned`))}`}
           style={{ marginTop: 8, minHeight: 44, display: "inline-flex", alignItems: "center", padding: "0 20px", borderRadius: 12, background: tokens.colors.brand, color: "#000", fontSize: 15, fontWeight: 700, textDecoration: "none" }}
         >
           {t("confirm_login_cta")}
@@ -4101,7 +4102,7 @@ function ConfirmingPayment({
         <button
           type="button"
           onClick={freeze
-            ? () => { window.location.href = `/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=methods` }
+            ? () => { window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=methods`) }
             : onBackToSlots}
           style={{
             minHeight: 44,
@@ -4191,7 +4192,7 @@ function ConfirmingPaymentContainer({
       try {
         sessionStorage.setItem("kpayRetry", JSON.stringify({ bookingId, orderGroupId: orderGroupId ?? null }))
       } catch {}
-      window.location.href = `/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=retry`
+      window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=retry`)
     } catch {
       setRetryError(null)
     } finally {
@@ -4287,7 +4288,7 @@ export default function BookPage() {
           return
         }
         if (cancelled) return
-        window.location.replace(`/book?bookingId=${encodeURIComponent(id)}&redirect_status=returned`)
+        window.location.replace(keepLocale(`/book?bookingId=${encodeURIComponent(id)}&redirect_status=returned`))
       } catch {
         // best effort: the normal slot picker stays usable
       }

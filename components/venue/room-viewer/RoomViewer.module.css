@@ -654,9 +654,11 @@
     align-items: start;
   }
   .stage {
-    width: min(100%, max(340px, calc((100svh - var(--rv-nav-h) - 270px) * 1.5)));
-    width: min(100%, max(340px, calc((100dvh - var(--rv-nav-h) - 270px) * 1.5)));
-    justify-self: end;
+    /* Always fills its column. On a short desktop window the photo is cropped top and bottom
+       instead of shrinking and leaving a wide empty gap beside the list. */
+    width: 100%;
+    max-height: max(420px, calc(100svh - var(--rv-nav-h) - 180px));
+    max-height: max(420px, calc(100dvh - var(--rv-nav-h) - 180px));
     position: sticky;
     top: calc(var(--rv-nav-h) + 16px);
   }

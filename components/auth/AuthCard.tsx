@@ -754,7 +754,7 @@ export function AuthCard({
           skip_phone_note: joinCode ? t("profile_skip_phone_note") : undefined,
         }}
       />
-      {returnUrl.startsWith("/book") ? (
+      {/^(\/(en|zh-CN))?\/book/.test(returnUrl) ? (
         <p data-cms-key="auth.profile_book_note" style={{ margin: "14px 0 0", fontSize: 13, textAlign: "center", color: "rgba(255,255,255,0.7)" }}>
           {t("profile_book_note")}
         </p>
