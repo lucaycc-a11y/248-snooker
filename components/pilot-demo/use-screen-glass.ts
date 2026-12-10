@@ -2,14 +2,11 @@
 
 import { useEffect, useRef, type RefObject } from 'react'
 
-// Soft lights behind the panels: refraction is invisible over a flat colour.
+// The screen's CSS background redrawn for the glass to sample (bottom layer first).
 const BLOBS = [
-  { x: 0, y: 820, r: 760, color: '92,0,136', alpha: 1 },
-  { x: 1180, y: 820, r: 820, color: '26,0,104', alpha: 1 },
-  { x: 1180, y: 0, r: 700, color: '0,110,24', alpha: 1 },
-  { x: 250, y: 330, r: 230, color: '160,60,255', alpha: 0.75 },
-  { x: 640, y: 560, r: 250, color: '40,190,90', alpha: 0.6 },
-  { x: 960, y: 300, r: 220, color: '40,120,255', alpha: 0.65 },
+  { x: 1180, y: 820, r: 1006, color: '26,0,104' },
+  { x: 0, y: 820, r: 934, color: '92,0,136' },
+  { x: 1180, y: 0, r: 862, color: '0,92,18' },
 ]
 
 function paint(canvas: HTMLCanvasElement) {
@@ -19,7 +16,7 @@ function paint(canvas: HTMLCanvasElement) {
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   for (const blob of BLOBS) {
     const gradient = ctx.createRadialGradient(blob.x, blob.y, 0, blob.x, blob.y, blob.r)
-    gradient.addColorStop(0, `rgba(${blob.color},${blob.alpha})`)
+    gradient.addColorStop(0, `rgb(${blob.color})`)
     gradient.addColorStop(1, `rgba(${blob.color},0)`)
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, canvas.width, canvas.height)
