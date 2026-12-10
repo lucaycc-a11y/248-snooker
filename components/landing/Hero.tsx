@@ -107,7 +107,7 @@ export default function Hero() {
         <div
           className="flex w-full flex-col items-center"
           style={{
-            maxWidth: "min(560px, 88vw)",
+            maxWidth: "min(920px, 94vw)",
             gap: "clamp(6px, 1.2svh, 16px)",
           }}
         >
@@ -122,12 +122,12 @@ export default function Hero() {
               data-anime-hero-item
               style={{
                 ...HEADLINE_GRADIENT,
-                fontSize: "clamp(28px, min(7.5vw, 6svh), 72px)",
+                fontSize: "clamp(22px, min(6.5vw, 6svh), 72px)",
                 fontWeight: 700,
                 letterSpacing: "-0.015em",
                 lineHeight: 1.06,
                 margin: 0,
-                whiteSpace: "normal",
+                whiteSpace: "nowrap",
                 fontFamily:
                   "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif",
               }}
