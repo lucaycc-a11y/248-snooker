@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Logo } from '@/components/brand/Logo'
+import { demoPublic } from '@/lib/feature/demo-release'
+import { useIsAdmin } from '@/lib/feature/use-is-admin'
 import type { PilotDemoLabels, PilotPlayerText } from '@/components/pilot-demo/label-keys'
 
 // Loaded only once the ball is potted: not-found code ships alongside every page.
@@ -67,6 +69,9 @@ export function EasterEgg404({
   const [stage, setStage] = useState<'404' | 'leaving' | 'open'>('404')
   const reduceMotion = useReducedMotion()
   const leaving = stage === 'leaving'
+  // The ball and its game are hidden from the public until release.
+  const isAdmin = useIsAdmin()
+  const egg = demoPublic() || isAdmin
 
   if (stage === 'open') {
     return (
@@ -113,28 +118,37 @@ export function EasterEgg404({
         <div className="mb-5">
           <Logo variant="full" theme="dark" size={40} />
         </div>
-        <h1>
-          <button
-            type="button"
-            aria-label={`${page.code} ${intro.hint}`}
-            disabled={leaving}
-            onClick={() => setStage(reduceMotion ? 'open' : 'leaving')}
-            className="font-code flex items-center gap-[0.08em] text-[clamp(6rem,25vw,10rem)] leading-none text-[#22b86b] [text-shadow:0_0_32px_rgba(34,184,107,0.35)]"
-          >
-            <span aria-hidden>{page.code.slice(0, 1)}</span>
-            <EightBall potting={leaving} still={Boolean(reduceMotion)} />
-            <span aria-hidden>{page.code.slice(2)}</span>
-          </button>
-        </h1>
-        <motion.p
-          data-cms-key="pilot404.hint"
-          className="mt-6 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm text-white/85 backdrop-blur"
-          initial={reduceMotion ? false : { opacity: 0, y: -6 }}
-          animate={{ opacity: leaving ? 0 : 1, y: 0 }}
-          transition={{ delay: leaving ? 0 : 1, duration: 0.4 }}
-        >
-          {intro.hint}
-        </motion.p>
+        {egg ? null : (
+          <h1 data-cms-key="404.code" className="font-code text-[clamp(6rem,25vw,10rem)] leading-none text-[#22b86b] [text-shadow:0_0_32px_rgba(34,184,107,0.35)]">
+            {page.code}
+          </h1>
+        )}
+        {egg ? (
+          <>
+            <h1>
+              <button
+                type="button"
+                aria-label={`${page.code} ${intro.hint}`}
+                disabled={leaving}
+                onClick={() => setStage(reduceMotion ? 'open' : 'leaving')}
+                className="font-code flex items-center gap-[0.08em] text-[clamp(6rem,25vw,10rem)] leading-none text-[#22b86b] [text-shadow:0_0_32px_rgba(34,184,107,0.35)]"
+              >
+                <span aria-hidden>{page.code.slice(0, 1)}</span>
+                <EightBall potting={leaving} still={Boolean(reduceMotion)} />
+                <span aria-hidden>{page.code.slice(2)}</span>
+              </button>
+            </h1>
+            <motion.p
+              data-cms-key="pilot404.hint"
+              className="mt-6 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm text-white/85 backdrop-blur"
+              initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: leaving ? 0 : 1, y: 0 }}
+              transition={{ delay: leaving ? 0 : 1, duration: 0.4 }}
+            >
+              {intro.hint}
+            </motion.p>
+          </>
+        ) : null}
         <p data-cms-key="404.subtitle" className="mt-5 text-balance text-lg leading-relaxed text-white/80 sm:text-xl">{page.subtitle}</p>
         <p data-cms-key="404.description" className="mt-2 max-w-md text-sm leading-relaxed text-white/60 sm:text-base">{page.description}</p>
         <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">

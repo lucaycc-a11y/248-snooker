@@ -31,7 +31,3 @@
 - 球室資訊、桌球技巧、會員及 Space Pilot 文章 / Articles on the club, pool tips, membership and Space Pilot
 - 網址 / URL：https://space8.com.hk/blog （zh-CN：/zh-CN/blog，en：/en/blog）
 - RSS：https://space8.com.hk/blog/feed.xml （zh-CN：/zh-CN/blog/feed.xml，en：/en/blog/feed.xml）
-
-## 網上桌球計分板 / 在线台球计分板 / Online pool scoreboard
-- 簡介 / 简介 / About：免費、免下載、免登入的中八局數計分板（Space Pilot 簡化試玩版）/ 免费、免下载、免登录的中八局数计分板 / Free rack-score keeper for Chinese eight-ball, no download or login (a simplified Space Pilot demo)
-- 網址 / URL：https://space8.com.hk/spacepilot/scoreboard （zh-CN：/zh-CN/spacepilot/scoreboard，en：/en/spacepilot/scoreboard）

@@ -11,6 +11,7 @@ import { MAPS_URL } from '@/lib/site/nap'
 import { GUIDES_PUBLIC } from '@/lib/guides/config'
 import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
 import { useIsAdmin } from '@/lib/feature/use-is-admin'
+import { demoPublic } from '@/lib/feature/demo-release'
 
 const WHATSAPP_URL = SITE_CONTACT.whatsappUrl
 const INSTAGRAM_URL = 'https://instagram.com/space8.com.hk'
@@ -22,6 +23,7 @@ export default function Footer() {
   const locale = useLocale()
   const pathname = usePathname()
   const isAdmin = useIsAdmin()
+  const showDemo = demoPublic() || isAdmin
 
   const navLinks: { label: string; href: string }[] = [
     { label: t('nav.book'), href: '/book' },
@@ -30,7 +32,7 @@ export default function Footer() {
     ...(GUIDES_PUBLIC || isAdmin ? [{ label: t('nav.blog'), href: '/blog' }] : []),
     { label: t('nav.membership'), href: '/membership' },
     { label: t('nav.faq'), href: '/faq' },
-    ...(SPACEPILOT_PUBLIC ? [{ label: t('footer.scoreboard'), href: '/spacepilot/scoreboard' }] : []),
+    ...(SPACEPILOT_PUBLIC && showDemo ? [{ label: t('footer.scoreboard'), href: '/spacepilot/scoreboard' }] : []),
     { label: t('footer.legal'), href: '/legal' },
     { label: t('footer.privacy'), href: '/privacy' },
   ]
@@ -381,24 +383,26 @@ export default function Footer() {
               ))}
             </div>
           </div>
-          <div className="footer-link-group">
-            <span className="footer-link-group-label" data-cms-key="footer.language">{t('footer.language')}</span>
-            <div className="footer-links-row">
-              {ENABLED_LOCALES.map((code) => (
-                <Link
-                  key={code}
-                  href={pathname}
-                  locale={code}
-                  hrefLang={code}
-                  lang={code}
-                  aria-current={code === locale ? 'true' : undefined}
-                  className="footer-link"
-                >
-                  {LANGUAGE_NAMES[code]}
-                </Link>
-              ))}
+          {showDemo ? (
+            <div className="footer-link-group">
+              <span className="footer-link-group-label" data-cms-key="footer.language">{t('footer.language')}</span>
+              <div className="footer-links-row">
+                {ENABLED_LOCALES.map((code) => (
+                  <Link
+                    key={code}
+                    href={pathname}
+                    locale={code}
+                    hrefLang={code}
+                    lang={code}
+                    aria-current={code === locale ? 'true' : undefined}
+                    className="footer-link"
+                  >
+                    {LANGUAGE_NAMES[code]}
+                  </Link>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : null}
         </nav>
         <style jsx>{`
           .footer-links {
