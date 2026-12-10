@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: '404 · SPACE8', robots: { index: false, follow: false } }
 
 const LABEL_KEYS = [
-  'scan', 'new_match', 'race_to', 'start', 'back', 'red', 'blue', 'win', 'racks',
+  'scan', 'new_match', 'race_to', 'start', 'back', 'player_a', 'player_b', 'win', 'racks', 'game',
   'undo', 'end', 'match_log', 'won_rack', 'winner', 'beat', 'next_match', 'done',
 ] as const
 
@@ -18,8 +18,11 @@ export default async function Pilot404TestPage() {
   const page = await getTranslations({ locale, namespace: '404' })
   const labels = Object.fromEntries(LABEL_KEYS.map((key) => [key, t(key)])) as Pilot404Labels
 
+  const intro = { title: t('title'), tagline: t('tagline') }
+
   return (
     <EasterEgg404
+      intro={intro}
       labels={labels}
       page={{
         code: page('code'),

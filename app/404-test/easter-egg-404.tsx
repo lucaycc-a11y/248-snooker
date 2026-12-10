@@ -17,7 +17,15 @@ const BOOK = 'flex min-h-11 items-center justify-center rounded-[14px] bg-[#25D3
 const HOME = 'flex min-h-11 items-center justify-center rounded-[14px] border border-white/25 px-8 text-base text-white'
 
 /** Shows the normal 404 first; tapping the big number opens the hidden scoreboard. */
-export function EasterEgg404({ page, labels }: { page: PageText; labels: Pilot404Labels }) {
+export function EasterEgg404({
+  page,
+  labels,
+  intro,
+}: {
+  page: PageText
+  labels: Pilot404Labels
+  intro: Record<'title' | 'tagline', string>
+}) {
   // 'leaving' plays the zoom-away on the 404 before the iPad comes in.
   const [stage, setStage] = useState<'404' | 'leaving' | 'open'>('404')
   const reduceMotion = useReducedMotion()
@@ -25,7 +33,13 @@ export function EasterEgg404({ page, labels }: { page: PageText; labels: Pilot40
 
   if (stage === 'open') {
     return (
-      <main data-nav-theme="dark" className="flex h-[100dvh] flex-col items-center gap-3 overflow-hidden bg-black px-3 py-4 text-white">
+      <main data-nav-theme="dark" className="relative isolate flex h-[100dvh] flex-col items-center gap-4 overflow-hidden bg-black px-4 py-5 text-white">
+        <Image src={BACKGROUNDS[0].src} alt="" fill className="-z-10 scale-110 object-cover opacity-40 blur-xl" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(34,184,107,0.18),transparent_65%)]" />
+        <header className="text-center">
+          <h1 data-cms-key="pilot404.title" className="text-2xl tracking-[0.25em] [font-family:'Good_Times',sans-serif] sm:text-3xl">{intro.title}</h1>
+          <p data-cms-key="pilot404.tagline" className="mt-1 text-sm text-white/65">{intro.tagline}</p>
+        </header>
         <motion.div
           className="flex min-h-0 w-full flex-1 flex-col [perspective:1400px]"
           initial={reduceMotion ? false : { opacity: 0, scale: 0.55, rotateX: 55, y: 120 }}
