@@ -32,6 +32,8 @@ type Params = { params: Promise<{ locale: string }> }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale } = await params
+  // While admin-only, visitors must not see the scoreboard's title or description either.
+  if (!SPACEPILOT_PUBLIC || !(await canSeeDemo())) return { robots: { index: false, follow: false } }
   const t = await getTranslations({ locale, namespace: 'pilotBoard' })
   const title = t('meta_title')
   const description = t('meta_description')
