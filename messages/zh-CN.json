@@ -2,10 +2,10 @@
   "404": {
     "code": "404",
     "title": "页面不存在",
-    "subtitle": "此页面不存在，但你的台球时间不应该浪费",
+    "subtitle": "此页面不存在，但你的桌球时间不应该浪费",
     "hint": "拨动小球玩玩",
     "completed": "全部入袋！",
-    "canvas_label": "互动台球物理游戏",
+    "canvas_label": "互动桌球物理游戏",
     "cta_book": "立即预订",
     "cta_home": "返回主页",
     "description": "页面不存在或已移除"
@@ -392,10 +392,10 @@
     "periods_subtitle": "按需预订，无隐藏费用。"
   },
   "guides": {
-    "meta_title": "台球指南｜规则、技巧、玩法与活动｜SPACE8 新蒲岗",
-    "meta_description": "SPACE8 台球指南：中式八球规则、开球与走位技巧、朋友聚会与团建玩法、Space Pilot 战绩记录，一次看完。",
+    "meta_title": "桌球指南｜规则、技巧、玩法与活动｜SPACE8 新蒲岗",
+    "meta_description": "SPACE8 桌球指南：中式八球规则、开球与走位技巧、朋友聚会与团建玩法、Space Pilot 战绩记录，一次看完。",
     "eyebrow": "SPACE8 GUIDES",
-    "title": "台球指南",
+    "title": "桌球指南",
     "subtitle": "从新手入门、规则问答，到走位策略和聚会玩法，36 篇文章，部分附互动图。",
     "search_label": "搜索指南",
     "search_placeholder": "搜索：开球、走位、黑 8、团建…",
@@ -429,7 +429,7 @@
     "topic_venue": "球室与地区",
     "topic_spacepilot": "Space Pilot 与会员",
     "breadcrumb_home": "主页",
-    "breadcrumb_guides": "台球指南",
+    "breadcrumb_guides": "桌球指南",
     "language": "语言",
     "related_title": "继续阅读",
     "related_sub": "相关文章",
@@ -445,14 +445,14 @@
   },
   "blog": {
     "title": "Blog",
-    "subtitle": "台球技巧、场地信息与最新活动。",
+    "subtitle": "桌球技巧、场地信息与最新活动。",
     "meta_description": "SPACE8 Blog：中式八球（中八）技巧、香港新蒲岗场地信息与最新活动。",
-    "meta_title": "中式台球文章｜SPACE8 香港新蒲岗",
+    "meta_title": "中式桌球文章｜SPACE8 香港新蒲岗",
     "filter_all": "全部",
     "filter_tutorial": "教学",
     "filter_venue": "场地信息",
     "filter_event": "活动",
-    "filter_culture": "台球文化",
+    "filter_culture": "桌球文化",
     "read_time": "{min} 分钟阅读",
     "cta_booking_title": "准备开球？",
     "cta_booking_text": "在 SPACE8 预订私人台，选好时间直接入场。",
@@ -488,7 +488,7 @@
   },
   "aboutPage": {
     "hero_title": "关于 SPACE8",
-    "hero_subtitle": "好的中式八球室不应有多余干扰。SPACE8 自助无烟中式台球独立球室。随时随地，一键预订专属球台。从预订、付款到入场，全程自助，无需等候。",
+    "hero_subtitle": "好的中式八球室不应有多余干扰。SPACE8 自助无烟中式桌球独立球室。随时随地，一键预订专属球台。从预订、付款到入场，全程自助，无需等候。",
     "scroll": "向下滑动",
     "mission_eyebrow": "我们的理念",
     "mission_statement": "零打扰，全专注。打造专属中八空间。",
@@ -552,7 +552,7 @@
     ],
     "hero_prefix": "一个",
     "hero_suffix": "的空间",
-    "h1_seo": "｜SPACE8 香港新蒲岗中式台球室",
+    "h1_seo": "｜SPACE8 香港新蒲岗中式桌球室",
     "hero_cta_primary": "立即预订",
     "hero_cta_secondary": "查看场地",
     "facilities_title": "场地设施",
@@ -894,8 +894,8 @@
     "tagline": "属于你的主场",
     "cta_book": "立即预订",
     "cta_learn": "了解更多",
-    "subline": "自助无烟智能中式台球室，无多余干扰。",
-    "h1_seo": "｜SPACE8 香港新蒲岗自助中式台球室",
+    "subline": "自助无烟智能中式桌球室，无多余干扰。",
+    "h1_seo": "｜SPACE8 香港新蒲岗自助中式桌球室",
     "image_alt": "SPACE8 主视觉图"
   },
   "how": {
@@ -1299,7 +1299,7 @@
   },
   "memberIntro": {
     "meta": {
-      "title": "会员计划｜SPACE8 香港新蒲岗中式台球室",
+      "title": "会员计划｜SPACE8 香港新蒲岗中式桌球室",
       "description": "SPACE8 会员：每消费 HK$1 累积 1 积分，100 积分 = HK$10 场地抵用额。新会员即享 100 积分迎新奖赏。全预约制，QR 码自助入场，安全可靠。"
     },
     "hero": {
@@ -1428,13 +1428,13 @@
     "faq_points_q": "什么是积分制度？",
     "faq_points_a": "每消费 HK$1 赚取 1 积分，累积积分可升级 优越 及 尊荣 会籍，尊享更多礼遇。详情请参阅[会员页面](/membership)。",
     "faq_facilities_q": "场地内有什么设施？",
-    "faq_facilities_a": "专业台球台、高品质标准公杆、顶级灯光设备、冷气、免费 Wi-Fi，以及自助饮水区。",
+    "faq_facilities_a": "专业球台、高品质标准公杆、顶级灯光设备、冷气、免费 Wi-Fi，以及自助饮水区。",
     "faq_guests_q": "可以带朋友一起来吗？",
     "faq_guests_a": "可以，每个时段可容纳多人，费用按时段计算，无需额外收费。",
     "faq_contact_q": "有问题如何联系？",
     "faq_contact_a": "可透过 WhatsApp 联系我们，或发送电邮至 info@space8.com.hk，我们将尽快回复。",
-    "faq_sanpokong_q": "新蒲岗哪里有中式台球室？",
-    "faq_sanpokong_a": "SPACE8 位于新蒲岗大有街 32 号泰力工业中心，是自助无烟中式台球室，设两间一台一房（1T）独立球室，全预约制，邻近港铁钻石山站及启德站。",
+    "faq_sanpokong_q": "新蒲岗哪里有中式桌球室？",
+    "faq_sanpokong_a": "SPACE8 位于新蒲岗大有街 32 号泰力工业中心，是自助无烟中式桌球室，设两间一台一房（1T）独立球室，全预约制，邻近港铁钻石山站及启德站。",
     "faq_location_q": "SPACE8 地址在哪里？如何前往？",
     "faq_location_a": "地址：新蒲岗大有街 32 号泰力工业中心。港铁钻石山站 A2 出口或启德站 Airside C 出口步行约 8–10 分钟，距离钻石山站 A2 出口约 500 米（建议路线）；亦可乘搭巴士或小巴至大有街附近下车。驾车人士建议使用新科技广场停车场（威信停车场）。",
     "faq_find_unit_q": "在大厦里怎样找到 SPACE8（楼层及单位）？",
@@ -1446,11 +1446,11 @@
     "faq_how_to_book_q": "如何预约及入场？",
     "faq_how_to_book_a": "SPACE8 采用全预约制，所有预约用户均需注册成为会员。在网上选择日期、时段及时长并完成付款，系统会将专属 QR 码发送至你的注册电邮，也可在会员账户「我的预订」查看。到场后在入口扫描 QR 码即可自助入场。",
     "faq_private_room_q": "SPACE8 是一台一房吗？",
-    "faq_private_room_a": "是。SPACE8 设有两间独立球室，每间只放一张中式台球台（一台一房，1T 私人球室），房门关上后只有你和同行朋友，不与其他客人共用空间。",
+    "faq_private_room_a": "是。SPACE8 设有两间独立球室，每间只放一张中式球台（一台一房，1T 私人球室），房门关上后只有你和同行朋友，不与其他客人共用空间。",
     "faq_strangers_q": "打球时会有陌生人进来吗？",
     "faq_strangers_a": "不会。预约时段内，整间球室只供你的一组客人使用，并以二维码自助入场，不会有其他客人同场或随意走入。",
-    "faq_vs_traditional_q": "SPACE8 和传统台球室有什么区别？",
-    "faq_vs_traditional_a": "传统台球室多为开放式大厅，多张球台同场、人流混杂。SPACE8 是全预约、一台一房的自助无烟球室：网上预订、扫码入场、独立空间，不用排队等台，也不会与陌生人同场。",
+    "faq_vs_traditional_q": "SPACE8 和传统桌球室有什么区别？",
+    "faq_vs_traditional_a": "传统桌球室多为开放式大厅，多张球台同场、人流混杂。SPACE8 是全预约、一台一房的自助无烟球室：网上预订、扫码入场、独立空间，不用排队等台，也不会与陌生人同场。",
     "more": "了解更多"
   },
   "whatsapp": {
@@ -1475,9 +1475,9 @@
   },
   "book": {
     "title": "预订时段",
-    "h1_seo": "预约中式台球桌｜SPACE8 香港新蒲岗",
+    "h1_seo": "预约中式球桌｜SPACE8 香港新蒲岗",
     "meta_description": "在线预约 SPACE8 中式八球（中八）独立球室：选择日期、时段及时长，付款后即获 QR 码自助入场。位于香港新蒲岗，邻近钻石山及启德港铁站。",
-    "meta_title": "预约中式台球室｜SPACE8 香港新蒲岗",
+    "meta_title": "预约中式桌球室｜SPACE8 香港新蒲岗",
     "close": "关闭",
     "select_table": "选择球台",
     "table_label": "台号",
@@ -1807,7 +1807,7 @@
   "venueHero": {
     "eyebrow": "SPACE INFINITY",
     "title": "场地介绍",
-    "subtitle": "两间独立无烟 1T 球室，各可容纳 6 人。配置专业星牌台球台、顶级灯光及恒温冷气。",
+    "subtitle": "两间独立无烟 1T 球室，各可容纳 6 人。配置专业星牌球台、顶级灯光及恒温冷气。",
     "scrollHint": "向下滑动",
     "alt_topLeft": "Space Eternity 球室",
     "alt_topRight": "Space Infinity 主球室",
@@ -1816,7 +1816,7 @@
   },
   "heroAfter": {
     "title": "最专业的无烟自助球室",
-    "body": "SPACE8 专注于给你最高品质的游戏体验。每间球室独立设计，配备星牌专业台球台、顶级照明系统、恒温冷气及免费高速 WiFi。所有设施定期维护，确保最佳状态。"
+    "body": "SPACE8 专注于给你最高品质的游戏体验。每间球室独立设计，配备星牌专业球台、顶级照明系统、恒温冷气及免费高速 WiFi。所有设施定期维护，确保最佳状态。"
   },
   "gallery": {
     "title": "场地。逐一看。",
@@ -1824,8 +1824,8 @@
     "slides": [
       {
         "title": "专业设备",
-        "subtitle": "精选星牌台球台，特调比赛氛围",
-        "alt": "SPACE8 专业星牌台球台"
+        "subtitle": "精选星牌球台，特调比赛氛围",
+        "alt": "SPACE8 专业星牌球台"
       },
       {
         "title": "扫码即入场",
@@ -1883,7 +1883,7 @@
         "room1": {
           "category": "独立球室",
           "title": "1T 独立球室 · 私密空间",
-          "description": "两间独立 1T 球室，配备专业台球设备与智能灯光系统。"
+          "description": "两间独立 1T 球室，配备专业桌球设备与智能灯光系统。"
         },
         "booking": {
           "category": "即时预订",
@@ -1908,7 +1908,7 @@
         "location": {
           "category": "交通便利",
           "title": "新蒲岗核心地带",
-          "description": "邻近钻石山及启德地铁站，提供便利停车位。"
+          "description": "邻近钻石山及启德港铁站，提供便利泊车位。"
         }
       }
     },
@@ -1958,7 +1958,7 @@
     "facilities": [
       {
         "title": "专业设备",
-        "body": "星牌中式台球台、专业照明、恒温冷气。"
+        "body": "星牌中式球台、专业照明、恒温冷气。"
       },
       {
         "title": "智能系统",
@@ -1973,7 +1973,7 @@
     "rooms": [
       {
         "name": "Space Infinity",
-        "desc": "主球室，配备星牌顶级台球台及专业照明。"
+        "desc": "主球室，配备星牌顶级球台及专业照明。"
       },
       {
         "name": "Space Eternity",
@@ -2002,7 +2002,7 @@
     ],
     "heroAfter": {
       "title": "最专业的无烟自助球室",
-      "body": "SPACE8 专注于给你最高品质的游戏体验。每间球室独立设计，配备星牌专业台球台、顶级照明系统、恒温冷气及免费高速 WiFi。所有设施定期维护，确保最佳状态。"
+      "body": "SPACE8 专注于给你最高品质的游戏体验。每间球室独立设计，配备星牌专业球台、顶级照明系统、恒温冷气及免费高速 WiFi。所有设施定期维护，确保最佳状态。"
     },
     "services_title": "SPACE8 的优势",
     "services": [
@@ -2026,13 +2026,13 @@
     "facilities_bento_title": "场地设施",
     "facilities_bento_sofa_cat": "舒适空间",
     "facilities_bento_sofa_title": "高级沙发休息区",
-    "facilities_bento_sofa_alt": "SPACE8 舒适沙发休息区与球杆架 · 中八台球 · 香港新蒲岗",
+    "facilities_bento_sofa_alt": "SPACE8 舒适沙发休息区与球杆架 · 中八桌球 · 香港新蒲岗",
     "facilities_bento_balls_cat": "专业器材",
-    "facilities_bento_balls_title": "比利时 Aramith 职业级台球",
-    "facilities_bento_balls_alt": "比利时 Aramith 职业级台球 · 中八台球 · 香港新蒲岗",
+    "facilities_bento_balls_title": "比利时 Aramith 职业级桌球",
+    "facilities_bento_balls_alt": "比利时 Aramith 职业级桌球 · 中八桌球 · 香港新蒲岗",
     "facilities_bento_chalk_cat": "专业器材",
-    "facilities_bento_chalk_title": "Triangle 顶级台球粉",
-    "facilities_bento_chalk_alt": "Triangle 顶级台球粉 · 中八台球 · 香港新蒲岗",
+    "facilities_bento_chalk_title": "Triangle 顶级桌球粉",
+    "facilities_bento_chalk_alt": "Triangle 顶级桌球粉 · 中八桌球 · 香港新蒲岗",
     "rules_title": "留意事项",
     "rules": [
       "每间球室使用人数上限为 8 人。",
@@ -2076,7 +2076,7 @@
     "map_cta": "Google Maps 导航",
     "book_cta": "立即预订",
     "venue_point_1_lead": "专业设备",
-    "venue_point_1_body": "星牌中式台球台 | 专业照明 | 恒温冷气",
+    "venue_point_1_body": "星牌中式球台 | 专业照明 | 恒温冷气",
     "venue_point_2_lead": "私人包厢",
     "venue_point_2_body": "独立包厢 | 最多 6 人 | 私密舒适",
     "venue_point_3_lead": "全预约制 QR 自助入场",
@@ -2100,12 +2100,12 @@
     "weather_normal_title": "【一般情况 / 其它天气（如 3 号台风信号、红雨）】",
     "weather_normal_point_1": "不设退改：除上述极端天气守则外，所有预约一经确认，一律不接受取消、改期或退款。",
     "directions_note_1": "港铁钻石山站",
-    "directions_note_2": "距离钻石山站 C2 出口步行约 7 分钟。",
+    "directions_note_2": "距离钻石山站 A2 出口约 500 米（建议路线）。",
     "directions_note_3": "亦可乘搭 11B、11C、11D、11X、22M、23M、26M、28、29M、42C、61X、62X、69C、74X、83X、89、213X、258D、259D 等巴士或小巴至大有街附近下车。",
-    "directions_note_4": "建议泊车于「荷李活广场」或「启德 The Spectacle」，预先购买泊车券可享折扣。",
+    "directions_note_4": "建议泊车于新科技广场停车场（威信停车场）。",
     "hero_title": "两个包厢，一种感觉",
     "hero_subtitle": "Space Infinity 与 Space Eternity，同样宽敞，同样专注。",
-    "og_alt": "SPACE8 · 中八台球 · 香港新蒲岗",
+    "og_alt": "SPACE8 · 中八桌球 · 香港新蒲岗",
     "hero": {
       "body_bold": "独立球室，无多余干扰。",
       "body_rest": "一张桌、一局球、一段只属于你们的时间，扫码开门，灯光为你亮起。",
@@ -2194,7 +2194,7 @@
       }
     ],
     "space_title": "空间全开，由你主场",
-    "space_subtitle": "自助入场，无烟环境，专为台球而设",
+    "space_subtitle": "自助入场，无烟环境，专为桌球而设",
     "stat_label": "Space Pilot 智能管家",
     "stat_label_text": "AI 赛制推荐与即时计分系统",
     "stat_main": "敬请期待",
@@ -2409,12 +2409,12 @@
   "homeSlogan": {
     "eyebrow": "SPACE8",
     "title": "属于你的主场",
-    "subtitle": "自助无烟智能中式台球室，无多余干扰。"
+    "subtitle": "自助无烟智能中式桌球室，无多余干扰。"
   },
   "homeVenue": {
     "eyebrow": "SPACE8 · 包厢体验",
-    "title": "每个细节，都让你专注于台球。",
-    "subtitle": "每个细节，都让你专注于台球。",
+    "title": "每个细节，都让你专注于桌球。",
+    "subtitle": "每个细节，都让你专注于桌球。",
     "categories": {
       "equipment": "设备",
       "ambience": "氛围",
@@ -2422,19 +2422,19 @@
       "entry": "入场",
       "amenities": "配套"
     },
-    "intro": "每个细节，都让你专注于台球。",
+    "intro": "每个细节，都让你专注于桌球。",
     "pagination_label": "场地设施分页",
     "pagination_item": "前往第 {n} 项",
     "viewDetails": "查看详情",
     "close": "关闭",
     "items": [
       {
-        "title": "精选星牌台球桌",
-        "body": "全场采用星牌专业台球桌，确保最佳手感。"
+        "title": "精选星牌球桌",
+        "body": "全场采用星牌专业球桌，确保最佳手感。"
       },
       {
         "title": "特别装修，特调灯光和氛围",
-        "body": "经过特别调校。减少干扰，营造专心的氛围。聚光灯下，只有台球。"
+        "body": "经过特别调校。减少干扰，营造专心的氛围。聚光灯下，只有桌球。"
       },
       {
         "title": "引入 AI 智能对战管家",
@@ -2472,7 +2472,7 @@
   },
   "homeFocus": {
     "eyebrow": "专注于每一球",
-    "title": "零打扰，全专注，打造专属台球空间。",
+    "title": "零打扰，全专注，打造专属桌球空间。",
     "items": [
       {
         "title": "独立空间",
@@ -2494,7 +2494,7 @@
     "part1_heading": "专业球台，认真对待",
     "part1_highlight": "专业球台",
     "part1_after": "，认真对待",
-    "part1_footer": "精选星牌台球台，特调比赛氛围",
+    "part1_footer": "精选星牌球台，特调比赛氛围",
     "part2_kicker": "快捷",
     "part2_heading": "扫码即入，简单直接",
     "part2_highlight": "扫码即入",
@@ -2785,8 +2785,8 @@
     "title": "支持中心",
     "subtitle": "查找常见问题的解答",
     "meta": {
-      "title": "帮助中心｜SPACE8 香港新蒲岗中式台球室",
-      "description": "SPACE8 香港新蒲岗自助中式台球室帮助中心：常见问题、预订指南、会员信息及场地使用规则。"
+      "title": "帮助中心｜SPACE8 香港新蒲岗中式桌球室",
+      "description": "SPACE8 香港新蒲岗自助中式桌球室帮助中心：常见问题、预订指南、会员信息及场地使用规则。"
     },
     "hero": {
       "title": "您好，有什么可以协助您？",
@@ -2953,7 +2953,7 @@
         "badge": "人人同享",
         "title": "优越会员",
         "subtitle": "记录每一场属于你的球场故事。",
-        "popup": "新登记用户自动加入优越会员，解锁 Space Pilot 完整功能，自动累积个人总胜场，人人享有同等优越权益，开启你的专属台球之旅！"
+        "popup": "新登记用户自动加入优越会员，解锁 Space Pilot 完整功能，自动累积个人总胜场，人人享有同等优越权益，开启你的专属桌球之旅！"
       },
       "1": {
         "title": "100 积分，注册即送",
@@ -3188,9 +3188,9 @@
   "homeDirections": {
     "address": "新蒲岗大有街 32 号泰力工业中心",
     "directions": [
-      "距离 MTR 钻石山站 C2 出口约 7 分钟步行",
-      "可乘坐以下巴士：11B、11C、11D、11X、22M、23M、26M、28、29M、42C、61X、62X、69C、74X、83X、89、213X、258D、259D",
-      "停车位于好莱坞广场或 The Spectacle（支持网上预订停车券）",
+      "港铁钻石山站 A2 出口或启德站 Airside C 出口步行约 8–10 分钟",
+      "距离钻石山站 A2 出口 500 米（建议路线）",
+      "亦可乘搭巴士或小巴至大有街附近下车",
       "建议泊车：新科技广场停车场（威信停车场）"
     ],
     "cta_book": "立即预订"
@@ -3761,20 +3761,20 @@
       "tagline": "香港新蒲岗自助中式桌球会所"
     },
     "home": {
-      "title": "SPACE8｜香港中式八球台球室｜新蒲岗自助无烟独立球室",
+      "title": "SPACE8｜香港中式八球桌球室｜新蒲岗自助无烟独立球室",
       "description": "SPACE8 是香港新蒲岗自助无烟中式八球独立球室，全预约制，网上预订、QR码自助入场。邻近钻石山及启德港铁站，九龙区中式八球爱好者主场。",
       "keywords": [
         "中式八球",
         "中八",
-        "中式台球",
+        "中式桌球",
         "香港中式八球",
-        "新蒲岗台球",
-        "钻石山台球",
-        "九龙台球",
-        "自助台球",
-        "无烟台球室"
+        "新蒲岗桌球",
+        "钻石山桌球",
+        "九龙桌球",
+        "自助桌球",
+        "无烟桌球室"
       ],
-      "og_description": "香港中式八球台球室 · 新蒲岗自助无烟独立球室 · 全预约制"
+      "og_description": "香港中式八球桌球室 · 新蒲岗自助无烟独立球室 · 全预约制"
     },
     "venue": {
       "title": "场地介绍｜SPACE8 香港新蒲岗中式八球室",
@@ -3785,8 +3785,8 @@
       "description": "SPACE8 是香港新蒲岗的自助无烟中式八球独立球室，全预约制，网上预订、QR码自助入场，全程不需人手协助。近钻石山、启德地铁站。"
     },
     "faq": {
-      "title": "常见问题｜SPACE8 香港新蒲岗中式台球室",
-      "description": "SPACE8 香港新蒲岗自助中式台球室常见问题：预订、会员、场地使用规则及更多信息。"
+      "title": "常见问题｜SPACE8 香港新蒲岗中式桌球室",
+      "description": "SPACE8 香港新蒲岗自助中式桌球室常见问题：预订、会员、场地使用规则及更多信息。"
     },
     "credits": {
       "title": "制作团队｜SPACE8 无烟中式八球室",
@@ -3802,7 +3802,7 @@
       "description": "SPACE8 正在升级付款系统。"
     },
     "coming_soon": {
-      "title": "SPACE8｜香港中式八球台球室｜新蒲岗自助无烟独立球室",
+      "title": "SPACE8｜香港中式八球桌球室｜新蒲岗自助无烟独立球室",
       "description": "SPACE8 是香港新蒲岗自助无烟中式八球独立球室，全预约制，网上预订、QR码自助入场。邻近钻石山及启德港铁站，九龙区中式八球爱好者主场。"
     },
     "json_ld": {
@@ -4503,13 +4503,13 @@
     "restored_not_you": "如非您本人登录，请立即联系我们。"
   },
   "imageAlts": {
-    "hero_poster": "SPACE8 中式桌球台球袋与黑八球",
+    "hero_poster": "SPACE8 中式桌球桌球袋与黑八球",
     "qr_scanner": "SPACE8 墙上的二维码扫描入场器",
     "booking_interface": "手机网上预订介面选择时段插图",
     "qr_entry_system": "手机扫描二维码自助入场插图",
     "member_rewards": "SPACE8 会员积分与奖励插图",
     "space_pilot_scoreboard_ipad": "AI 智能对战管家 iPad 计分画面",
-    "table_closeup_balls": "星牌桌球台球袋与台面上的球",
+    "table_closeup_balls": "星牌桌球桌球袋与台面上的球",
     "table_closeup_felt": "星牌中式桌球台台边与台布特写",
     "infinity_room_panorama": "Infinity 房中式桌球台全景",
     "eternity_room_panorama": "Eternity 房中式桌球台全景",
@@ -4522,7 +4522,7 @@
     "infinity_lounge": "Infinity 球室沙发扶手椅休息区",
     "eternity_lounge": "Eternity 球室休息区黑色沙发",
     "eternity_bar": "Eternity 球室吧台及黑色吧台凳",
-    "xingpai_pocket": "星牌桌球台球袋与比赛用球近照",
+    "xingpai_pocket": "星牌桌球桌球袋与比赛用球近照",
     "aramith_balls": "Aramith 比赛球及球盒",
     "triangle_chalk": "托盘上的两块 Triangle 巧粉",
     "cue_rack_cues": "SPACE8 球杆架及专业球杆近照",
@@ -4550,7 +4550,7 @@
     "rv_infinity_lounge": "Space Infinity 球室休息区，设有沙发、扶手椅及边桌",
     "rv_eternity_sofa": "Space Eternity 球室休息区的黑色沙发",
     "rv_eternity_bar": "Space Eternity 球室吧台及两张黑色吧台凳",
-    "rv_xingpai_pocket": "星牌 XING PAI 桌球台球袋近照，台面放有比赛用球",
+    "rv_xingpai_pocket": "星牌 XING PAI 桌球桌球袋近照，台面放有比赛用球",
     "rv_aramith_balls": "Super Aramith Pro TV Pro-Cup 比赛球及球盒，放在绿色台布上",
     "rv_triangle_chalk": "两块 Triangle 巧粉放在托盘上",
     "rv_cue_rack": "SPACE8 专属球杆架及专业球杆近照",
@@ -4601,7 +4601,7 @@
     "faqTitle": "常见问题",
     "faqLegal": "查看 Space Pilot 数据收集声明",
     "faq1q": "什么是 Space Pilot？",
-    "faq1a": "Space Pilot 是 SPACE8 独家的智能台球计分系统。挂在墙上的 iPad 实时计分、记录赛果，赛后自动整理成你的战绩，并保存到会员页。",
+    "faq1a": "Space Pilot 是 SPACE8 独家的智能桌球计分系统。挂在墙上的 iPad 实时计分、记录赛果，赛后自动整理成你的战绩，并保存到会员页。",
     "faq2q": "现在谁可以使用？",
     "faq2a": "Space Pilot 将于 2026 年 12 月 15 日正式推出。推出前为 Beta 测试，仅开放给少量玩家。",
     "faq2aLaunched": "Space Pilot 现已正式推出，所有 SPACE8 会员免费使用。",
