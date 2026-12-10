@@ -4768,5 +4768,27 @@
   "kpayMaintenanceMeta": {
     "title": "SPACE8｜新付款，新篇章",
     "description": "SPACE8 正在升级付款系统。"
+  },
+  "pilot404": {
+    "scan": "扫描会员码",
+    "new_match": "新对战",
+    "race_to": "先到",
+    "start": "开始",
+    "back": "返回",
+    "win": "胜出",
+    "racks": "局",
+    "undo": "撤销上一局",
+    "end": "结束",
+    "match_log": "对战记录",
+    "won_rack": "赢了一局",
+    "winner": "胜方",
+    "beat": "击败",
+    "next_match": "下一场",
+    "done": "完成",
+    "title": "SPACE PILOT",
+    "tagline": "场内每间房的 iPad 计分系统，在这里试玩一场。",
+    "game": "八球",
+    "player_a": "陈大文",
+    "player_b": "林小美"
   }
 }
