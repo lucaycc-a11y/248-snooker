@@ -58,7 +58,7 @@ function FlipClock({ time }: { time: string }) {
           style={{ ...GLASS_SURFACE, left: DIGIT_LEFT[i] }}
         >
           <span className="absolute left-[9px] right-[9px] top-1/2 h-[3px] bg-black/40" />
-          <span className="relative -translate-y-[12px] [text-shadow:0_8px_18px_rgba(0,0,0,0.25)]">{char}</span>
+          <span className="relative translate-y-[11px] [text-shadow:0_8px_18px_rgba(0,0,0,0.25)]">{char}</span>
         </span>
       ))}
       {[340, 422].map((top) => (
