@@ -84,7 +84,7 @@ export function EasterEgg404({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 110, damping: 17 }}
         >
-          <PilotPlayer labels={labels} text={player} inlineRotate className="min-h-0 flex-1" />
+          <PilotPlayer labels={labels} text={player} fill className="min-h-0 flex-1" />
         </motion.div>
         <nav className="flex gap-3">
           <a href={`${base}/book`} data-cms-key="404.cta_book" className={BOOK}>{page.cta_book}</a>

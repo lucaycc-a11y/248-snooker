@@ -15,12 +15,15 @@ export const dynamic = 'force-dynamic'
 const BASE = 'https://space8.com.hk'
 const PATH = '/spacepilot/scoreboard'
 const STEPS = [1, 2, 3] as const
-const FAQ = [1, 2, 3, 4, 5, 6, 7] as const
+const FAQ = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const
+const RULES = [1, 2, 3, 4, 5] as const
+const USES = [1, 2, 3, 4] as const
+const SHARE_IMAGE = '/pilot-intro/scoreboard-share.jpg'
 
 const KEYWORDS: Record<string, string[]> = {
-  'zh-HK': ['網上桌球計分板', '桌球計分板', '免費桌球計分器', '中八計分', '桌球計分', '網上計分板', '手機桌球計分', '黑8計分', '搶局計分', '香港桌球', '新蒲崗桌球', 'SPACE8'],
-  'zh-CN': ['在线台球计分板', '台球计分板', '免费台球计分器', '中八计分', '台球计分', '在线计分板', '手机台球计分', '黑8计分', '抢局计分', '香港台球', 'SPACE8'],
-  en: ['online pool scoreboard', 'free pool scoreboard', '8-ball score keeper', 'billiards score counter', 'online scoreboard', 'pool score tracker', 'race to 5 scoreboard', 'Chinese eight-ball scoring', 'Hong Kong pool', 'SPACE8'],
+  'zh-HK': ['網上桌球計分板', '桌球計分板', '免費桌球計分器', '中八計分', '桌球計分', '網上計分板', '手機桌球計分', '黑8計分', '搶局計分', '香港桌球', '新蒲崗桌球', '中八規則', '黑8規則', '桌球比賽計分', '電子計分板', '免下載計分器', '自助桌球室', 'SPACE8'],
+  'zh-CN': ['在线台球计分板', '台球计分板', '免费台球计分器', '中八计分', '台球计分', '在线计分板', '手机台球计分', '黑8计分', '抢局计分', '香港台球', '中八规则', '黑8规则', '台球比赛计分', '电子计分板', '免下载计分器', '自助台球室', 'SPACE8'],
+  en: ['online pool scoreboard', 'free pool scoreboard', '8-ball score keeper', 'billiards score counter', 'online scoreboard', 'pool score tracker', 'race to 5 scoreboard', 'Chinese eight-ball scoring', 'Hong Kong pool', '8-ball rules', 'pool match scorer', 'digital scoreboard', 'no download score keeper', 'billiards scoreboard app', 'SPACE8'],
 }
 
 type Params = { params: Promise<{ locale: string }> }
@@ -36,8 +39,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description,
     keywords: KEYWORDS[locale] ?? KEYWORDS['zh-HK'],
     alternates: pageAlternates(locale, PATH),
-    openGraph: { title, description, url, siteName: 'Space8', type: 'website' },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, url, siteName: 'Space8', type: 'website', images: [{ url: `${BASE}${SHARE_IMAGE}`, width: 1200, height: 630, alt: t('h1') }] },
+    twitter: { card: 'summary_large_image', title, description, images: [`${BASE}${SHARE_IMAGE}`] },
     robots: SPACEPILOT_PUBLIC ? { index: true, follow: true } : { index: false, follow: false },
   }
 }
@@ -72,6 +75,7 @@ export default async function ScoreboardPage({ params }: Params) {
         browserRequirements: 'Requires JavaScript',
         inLanguage: locale,
         isAccessibleForFree: true,
+        screenshot: `${BASE}${SHARE_IMAGE}`,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'HKD' },
         provider: { '@type': 'SportsActivityLocation', name: 'SPACE8', url: BASE },
       },
@@ -125,6 +129,28 @@ export default async function ScoreboardPage({ params }: Params) {
           <h2 id="about-heading" data-cms-key="pilotBoard.about_title" className="text-2xl font-bold sm:text-3xl">{t('about_title')}</h2>
           <p data-cms-key="pilotBoard.about_body1" className="mt-5 leading-relaxed text-white/70">{t('about_body1')}</p>
           <p data-cms-key="pilotBoard.about_body2" className="mt-4 leading-relaxed text-white/70">{t('about_body2')}</p>
+        </section>
+
+        <section aria-labelledby="rules-heading" className="mx-auto mt-20 max-w-3xl text-left">
+          <h2 id="rules-heading" data-cms-key="pilotBoard.rules_title" className="text-2xl font-bold sm:text-3xl">{t('rules_title')}</h2>
+          <ul className="mt-5 list-disc space-y-3 pl-5 leading-relaxed text-white/70">
+            {RULES.map((n) => (
+              <li key={n} data-cms-key={`pilotBoard.rule${n}`}>{t(`rule${n}`)}</li>
+            ))}
+          </ul>
+          <p data-cms-key="pilotBoard.rules_note" className="mt-4 text-sm text-white/45">{t('rules_note')}</p>
+        </section>
+
+        <section aria-labelledby="uses-heading" className="mt-20">
+          <h2 id="uses-heading" data-cms-key="pilotBoard.uses_title" className="text-2xl font-bold sm:text-3xl">{t('uses_title')}</h2>
+          <div className="mt-8 grid gap-4 text-left sm:grid-cols-2">
+            {USES.map((n) => (
+              <article key={n} className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                <h3 data-cms-key={`pilotBoard.use${n}`} className="text-lg font-bold">{t(`use${n}`)}</h3>
+                <p data-cms-key={`pilotBoard.use${n}_body`} className="mt-2 text-sm leading-relaxed text-white/60">{t(`use${n}_body`)}</p>
+              </article>
+            ))}
+          </div>
         </section>
 
         <RoomFeatures locale={locale} />

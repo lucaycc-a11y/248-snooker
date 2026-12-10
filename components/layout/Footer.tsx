@@ -8,6 +8,7 @@ import { Logo } from '@/components/brand'
 import { SITE_CONTACT } from '@/lib/site/contact'
 import { MAPS_URL } from '@/lib/site/nap'
 import { GUIDES_PUBLIC } from '@/lib/guides/config'
+import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
 import { useIsAdmin } from '@/lib/feature/use-is-admin'
 
 const WHATSAPP_URL = SITE_CONTACT.whatsappUrl
@@ -25,6 +26,7 @@ export default function Footer() {
     ...(GUIDES_PUBLIC || isAdmin ? [{ label: t('nav.blog'), href: '/blog' }] : []),
     { label: t('nav.membership'), href: '/membership' },
     { label: t('nav.faq'), href: '/faq' },
+    ...(SPACEPILOT_PUBLIC ? [{ label: t('footer.scoreboard'), href: '/spacepilot/scoreboard' }] : []),
     { label: t('footer.legal'), href: '/legal' },
     { label: t('footer.privacy'), href: '/privacy' },
   ]

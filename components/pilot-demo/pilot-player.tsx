@@ -11,17 +11,17 @@ const BUTTON = 'flex min-h-11 items-center gap-2 rounded-full border border-whit
 
 /**
  * The demo scoreboard with its "not the real version" label and a full-screen mode.
- * `inlineRotate` turns the iPad on an upright phone before full screen; without it a tap opens full screen.
+ * The iPad stays upright on the page. `fill` takes the parent's height and stays playable; without it a phone tap opens full screen.
  */
 export function PilotPlayer({
   labels,
   text,
-  inlineRotate = false,
+  fill = false,
   className = '',
 }: {
   labels: PilotDemoLabels
   text: PilotPlayerText
-  inlineRotate?: boolean
+  fill?: boolean
   className?: string
 }) {
   const [full, setFull] = useState(false)
@@ -76,9 +76,9 @@ export function PilotPlayer({
         </button>
       </div>
 
-      <div className={`relative flex w-full flex-col ${full || inlineRotate ? 'min-h-0 flex-1' : 'aspect-[1241/884]'}`}>
-        <PilotDemo labels={labels} rotate={full || inlineRotate} />
-        {!full && !inlineRotate && (
+      <div className={`relative flex w-full flex-col ${full || fill ? 'min-h-0 flex-1' : 'aspect-[1241/884]'}`}>
+        <PilotDemo labels={labels} rotate={full} />
+        {!full && !fill && (
           // Too small to play on a phone, so the whole iPad opens full screen.
           <button type="button" onClick={enter} className="absolute inset-0 flex items-center justify-center bg-black/30 sm:hidden">
             <span data-cms-key="pilotTry.tap" className="rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-black shadow-lg">{text.tap}</span>
