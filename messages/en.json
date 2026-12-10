@@ -4770,6 +4770,8 @@
     "description": "SPACE8 is upgrading its payment system."
   },
   "pilot404": {
+    "lang": "中",
+    "room_only": "Only in the room version",
     "rename": "Tap a name to change it",
     "hint": "Lost? Play a game first",
     "scan": "SCAN YOUR MEMBER CODE",

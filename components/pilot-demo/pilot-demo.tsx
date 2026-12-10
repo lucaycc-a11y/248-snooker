@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowRight, Check, Clock, Flag, Pencil, Play, ScanLine, Undo2 } from 'lucide-react'
+import { ArrowRight, Check, Clock, Flag, Pencil, Play, ScanQrCode, Undo2 } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Logo } from '@/components/brand/Logo'
 import type { PilotDemoLabels } from './label-keys'
@@ -33,18 +33,18 @@ const CONFETTI = Array.from({ length: 42 }, (_, i) => ({
 const initials = (name: string) => name.split(' ').map((w) => w[0]).join('').slice(0, 2)
 
 // Left edges of the four digit cards on the 1180px screen; the colon sits between the pairs.
-const DIGIT_LEFT = [58, 310, 638, 890]
-// Liquid glass: a clear body, a faint bevelled rim and a deep shadow.
-const SHEEN = 'linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.025) 36%, rgba(255,255,255,0) 66%, rgba(255,255,255,0.05) 100%)'
+const DIGIT_LEFT = [48, 309, 627, 888]
+// Liquid glass as the room iPad draws it: a faint fill that brightens downwards and a hairline rim.
+const SHEEN = 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.085) 55%, rgba(255,255,255,0.12) 100%)'
 const RIM =
-  'inset 2px 2px 1px -1.5px rgba(255,255,255,0.4), inset -2px -2px 1px -1.5px rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.10), inset 0 0 28px rgba(255,255,255,0.04), 0 24px 44px -14px rgba(0,0,0,0.6)'
+  'inset 0 0 0 1px rgba(255,255,255,0.09), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1.5px 0 rgba(255,255,255,0.16), 0 18px 44px rgba(0,0,0,0.28)'
 const GLASS_SURFACE: CSSProperties = {
   background: SHEEN,
   backdropFilter: 'blur(14px) saturate(140%)',
   WebkitBackdropFilter: 'blur(14px) saturate(140%)',
   boxShadow: RIM,
 }
-const GREEN_GLASS: CSSProperties = { ...GLASS_SURFACE, background: `${SHEEN}, rgba(88,172,18,0.9)` }
+const GREEN_GLASS: CSSProperties = { ...GLASS_SURFACE, background: 'rgba(90,140,46,0.96)' }
 
 function FlipClock({ time }: { time: string }) {
   return (
@@ -54,17 +54,16 @@ function FlipClock({ time }: { time: string }) {
         <span
           key={i}
           aria-hidden
-          className="absolute top-[245px] flex h-[330px] w-[232px] items-center justify-center rounded-[36px] text-[190px] leading-none"
+          className="absolute top-[230px] flex h-[323px] w-[244px] items-center justify-center rounded-[34px] text-[234px] leading-none"
           style={{ ...GLASS_SURFACE, left: DIGIT_LEFT[i] }}
         >
-          <span className="absolute left-3 right-3 top-1/2 h-[3px] bg-black/40" />
-          <span className="relative">{char}</span>
+          <span className="absolute left-[9px] right-[9px] top-1/2 h-[3px] bg-black/40" />
+          <span className="relative -translate-y-[12px] [text-shadow:0_8px_18px_rgba(0,0,0,0.25)]">{char}</span>
         </span>
       ))}
-      <span aria-hidden className="absolute left-[578px] top-1/2 flex -translate-y-1/2 flex-col gap-14">
-        <span className="h-6 w-6 rounded-full bg-white/25" />
-        <span className="h-6 w-6 rounded-full bg-white/25" />
-      </span>
+      {[340, 422].map((top) => (
+        <span key={top} aria-hidden className="absolute left-[579px] h-[22px] w-[22px] rounded-full bg-white/10" style={{ top, boxShadow: RIM }} />
+      ))}
     </>
   )
 }
@@ -100,6 +99,14 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
   // Typed names live only until the page is closed.
   const [typed, setTyped] = useState<Record<Side, string>>({ a: '', b: '' })
   const time = useClock()
+  // Language switching lives in the room app only; tapping it says so.
+  const [notice, setNotice] = useState(false)
+  useEffect(() => {
+    if (!notice) return
+    const id = setTimeout(() => setNotice(false), 2200)
+    return () => clearTimeout(id)
+  }, [notice])
+  const roomOnly = () => setNotice(true)
   const reduceMotion = useReducedMotion()
 
   useEffect(() => {
@@ -166,8 +173,8 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
             <span data-cms-key="pilot404.game">
               {screen === 'match' ? `${labels.game} - ${labels.race_to} ${raceTo}` : screen === 'winner' ? labels.game : ''}
             </span>
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <Logo variant="full" theme="dark" size={48} />
+            <span className={`absolute left-1/2 top-1/2 -translate-x-1/2 ${screen === 'idle' ? 'translate-y-[calc(-50%+54px)]' : '-translate-y-1/2'}`}>
+              <Logo variant="full" theme="dark" size={screen === 'idle' ? 73 : 48} />
             </span>
             <span className="flex items-center gap-4">
               {screen !== 'idle' && (
@@ -188,20 +195,28 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
           {screen === 'idle' && (
             <>
               <FlipClock time={time} />
+              <button type="button" onClick={roomOnly} style={{ ...GLASS_SURFACE, background: 'rgba(0,40,8,0.55)' }} className="absolute right-[25px] top-[9px] h-9 w-[55px] rounded-full text-[15px]">
+                {labels.lang}
+              </button>
               <motion.button
                 type="button"
                 data-cms-key="pilot404.scan"
                 onClick={() => setScreen('setup')}
                 style={GREEN_GLASS}
-                className={`${PRIMARY} absolute left-[210px] top-[656px] flex h-[112px] w-[760px] items-center justify-center text-3xl tracking-widest`}
-                animate={reduceMotion ? undefined : { scale: [1, 1.035, 1] }}
+                className={`${PRIMARY} !rounded-[24px] absolute left-[296px] top-[646px] flex h-[77px] w-[588px] items-center justify-center gap-4 text-[23px] tracking-[0.12em]`}
+                animate={reduceMotion ? undefined : { scale: [1, 1.02, 1] }}
                 transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               >
-                <span className="flex items-center gap-6">
-                  <ScanLine size={44} />
-                  {labels.scan}
+                <span aria-hidden className="flex h-[41px] w-[41px] items-center justify-center rounded-[11px] bg-white/10">
+                  <ScanQrCode size={26} />
                 </span>
+                {labels.scan}
               </motion.button>
+              {notice ? (
+                <p role="status" data-cms-key="pilot404.room_only" className="absolute left-1/2 top-[158px] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/80 px-7 py-3 text-lg">
+                  {labels.room_only}
+                </p>
+              ) : null}
             </>
           )}
 

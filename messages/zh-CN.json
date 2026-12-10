@@ -4770,6 +4770,8 @@
     "description": "SPACE8 正在升级付款系统。"
   },
   "pilot404": {
+    "lang": "EN",
+    "room_only": "场内版本才有这个功能",
     "rename": "点名字即可修改",
     "hint": "迷路了？先打一局",
     "scan": "扫描会员码",
