@@ -1,11 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Logo } from '@/components/brand/Logo'
 import type { PilotDemoLabels, PilotPlayerText } from '@/components/pilot-demo/label-keys'
-import { PilotPlayer } from '@/components/pilot-demo/pilot-player'
+
+// Loaded only once the ball is potted: not-found code ships alongside every page.
+const PilotPlayer = dynamic(() => import('@/components/pilot-demo/pilot-player').then((m) => m.PilotPlayer), { ssr: false })
 
 type PageText = Record<'code' | 'subtitle' | 'description' | 'cta_book' | 'cta_home', string>
 
@@ -51,11 +54,14 @@ export function EasterEgg404({
   labels,
   player,
   intro,
+  base,
 }: {
   page: PageText
   labels: PilotDemoLabels
   player: PilotPlayerText
   intro: Record<'title' | 'tagline' | 'hint', string>
+  /** Locale path prefix for the links, '' for the default locale. */
+  base: string
 }) {
   // 'leaving' pots the 8-ball, then zooms the 404 away before the iPad comes in.
   const [stage, setStage] = useState<'404' | 'leaving' | 'open'>('404')
@@ -81,8 +87,8 @@ export function EasterEgg404({
           <PilotPlayer labels={labels} text={player} inlineRotate className="min-h-0 flex-1" />
         </motion.div>
         <nav className="flex gap-3">
-          <a href="/book" data-cms-key="404.cta_book" className={BOOK}>{page.cta_book}</a>
-          <a href="/" data-cms-key="404.cta_home" className={HOME}>{page.cta_home}</a>
+          <a href={`${base}/book`} data-cms-key="404.cta_book" className={BOOK}>{page.cta_book}</a>
+          <a href={base || '/'} data-cms-key="404.cta_home" className={HOME}>{page.cta_home}</a>
         </nav>
       </main>
     )
@@ -132,8 +138,8 @@ export function EasterEgg404({
         <p data-cms-key="404.subtitle" className="mt-5 text-balance text-lg leading-relaxed text-white/80 sm:text-xl">{page.subtitle}</p>
         <p data-cms-key="404.description" className="mt-2 max-w-md text-sm leading-relaxed text-white/60 sm:text-base">{page.description}</p>
         <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-          <a href="/book" data-cms-key="404.cta_book" className={BOOK}>{page.cta_book}</a>
-          <a href="/" data-cms-key="404.cta_home" className={HOME}>{page.cta_home}</a>
+          <a href={`${base}/book`} data-cms-key="404.cta_book" className={BOOK}>{page.cta_book}</a>
+          <a href={base || '/'} data-cms-key="404.cta_home" className={HOME}>{page.cta_home}</a>
         </div>
       </motion.section>
     </main>
