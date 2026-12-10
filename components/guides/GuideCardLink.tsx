@@ -6,7 +6,7 @@ type Props = { card: GuideCard; badge?: string; priority?: boolean }
 export default function GuideCardLink({ card, badge, priority = false }: Props) {
   return (
     <Link
-      href={`/guides/${card.slug}`}
+      href={`/blog/${card.slug}`}
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] transition-colors hover:border-white/25 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25d366]"
     >
       {card.heroSrc ? (

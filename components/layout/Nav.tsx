@@ -28,7 +28,6 @@ const navItems = [
   { href: '/book', key: 'book' },
   { href: '/venue', key: 'venue' },
   { href: '/about', key: 'about' },
-  { href: '/blog', key: 'blog' },
   { href: '/membership', key: 'membership' },
 ] as const
 
@@ -69,10 +68,10 @@ export default function Nav() {
   const withPilot: ReadonlyArray<{ href: string; key: string }> = SPACEPILOT_PUBLIC || isAdmin
     ? [...navItems.filter((i) => i.key !== 'membership'), pilotItem, ...navItems.filter((i) => i.key === 'membership')]
     : navItems
-  // Guides sit right after Blog; admin-only until GUIDES_PUBLIC is switched on.
-  const guidesItem = { href: '/guides', key: 'guides' } as const
+  // Blog sits right after About; admin-only until GUIDES_PUBLIC is switched on.
+  const blogItem = { href: '/blog', key: 'blog' } as const
   const links: ReadonlyArray<{ href: string; key: string }> = GUIDES_PUBLIC || isAdmin
-    ? withPilot.flatMap((i) => (i.key === 'blog' ? [i, guidesItem] : [i]))
+    ? withPilot.flatMap((i) => (i.key === 'about' ? [i, blogItem] : [i]))
     : withPilot
 
   // Locale-aware returnUrl for OAuth redirects (re-attaches locale prefix for non-default locales)

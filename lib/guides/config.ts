@@ -1,4 +1,4 @@
-// Single switch for the Guides section (/guides, /guides/[slug]).
+// Single switch for the Guides section (/guides, /blog/[slug]).
 // false = admin-only: pages 404 for everyone else, are noindex, and stay out of the sitemap and nav.
 // true  = public: indexable, listed in the sitemap, shown in the nav and footer.
 export const GUIDES_PUBLIC = false
