@@ -4736,7 +4736,11 @@
     "hide_confirm": "Hide from your record? Opponents are not affected; you can restore it anytime.",
     "void": "Void",
     "void_confirm": "Void this match? It will be removed from everyone's record.",
-    "restore_hidden": "Restore hidden matches ({count})"
+    "restore_hidden": "Restore hidden matches ({count})",
+    "racks_line": "8-ball racks: {total} played, {wins} won, {rate}% win rate.",
+    "racks_capped": "(Racks count the latest 100 matches only.)",
+    "legend_matches": "Match win rate",
+    "legend_racks": "Rack win rate (8-ball)"
   },
   "memberPhoneBanner": {
     "text": "Booking requires a phone number verified by OTP. Please add yours.",

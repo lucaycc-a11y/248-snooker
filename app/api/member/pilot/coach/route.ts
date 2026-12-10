@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { MATCH_LIMIT } from '@/lib/member/pilot-racks'
 import { looseRpc, parseInsights, parseMatches, parseStats } from '@/lib/member/pilot-rpc'
 import { buildCoach, MIN_MATCHES_FOR_COACH, type CoachResult } from '@/lib/pilot/coach'
 
@@ -23,7 +24,7 @@ export async function GET() {
   const [statsRes, insightsRes, matchesRes] = await Promise.all([
     rpc('pilot_my_stats'),
     rpc('pilot_my_insights'),
-    rpc('pilot_my_matches', { p_limit: 30 }),
+    rpc('pilot_my_matches', { p_limit: MATCH_LIMIT }),
   ])
   if (statsRes.error || matchesRes.error) {
     console.error('[member/pilot/coach] rpc failed', statsRes.error?.message, matchesRes.error?.message)

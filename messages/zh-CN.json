@@ -4736,7 +4736,11 @@
     "hide_confirm": "从你的记录隐藏？对手不受影响，可随时还原。",
     "void": "作废",
     "void_confirm": "作废此场？将从所有人的记录移除。",
-    "restore_hidden": "还原已隐藏的对战（{count}）"
+    "restore_hidden": "还原已隐藏的对战（{count}）",
+    "racks_line": "中八局数：共 {total} 局，赢 {wins} 局，局胜率 {rate}%。",
+    "racks_capped": "（局数只计最近 100 场）",
+    "legend_matches": "场胜率",
+    "legend_racks": "局胜率（中八）"
   },
   "memberPhoneBanner": {
     "text": "预约需要先完成手机 OTP 验证，请补充你的手机号码。",

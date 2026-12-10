@@ -1,4 +1,5 @@
 import { mimoChat } from '@/lib/ai/mimo'
+import { rackStats } from '@/lib/member/pilot-racks'
 import type { PilotInsights, PilotMatch, PilotStats } from '@/lib/member/pilot-rpc'
 
 // AI 戰績分析 for the member Space Pilot page: a short written summary plus up to three tips.
@@ -24,6 +25,12 @@ function clean(v: unknown, max: number): string {
   return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''
 }
 
+/** This year's 8-ball racks, or null when there are none to talk about. */
+function racksOf(i: CoachInput) {
+  const racks = rackStats(i.matches, i.insights?.year ?? new Date().getFullYear())
+  return racks.total.won + racks.total.lost > 0 ? racks : null
+}
+
 /** Plain facts the AI may use. No names. */
 export function coachFacts(i: CoachInput): Record<string, unknown> {
   const finished = i.matches.filter((m) => m.finished)
@@ -31,7 +38,12 @@ export function coachFacts(i: CoachInput): Record<string, unknown> {
   const recentWins = recent.filter((m) => m.won).length
   const closeLosses = recent.filter((m) => !m.won && Math.abs(m.myScore - m.oppScore) <= 1).length
   const monthly = (i.insights?.monthly ?? []).slice(-6).map((m) => ({ 月份: m.month, 場數: m.matches, 勝率: m.winRate }))
+  const racks = racksOf(i)
   return {
+    今年中八局數: racks
+      ? { 總局數: racks.total.won + racks.total.lost, 勝局: racks.total.won, 負局: racks.total.lost, 局勝率: racks.total.winRate, 只計最近一百場: racks.capped }
+      : null,
+    近月局勝率: racks?.monthly.slice(-6).map((m) => ({ 月份: m.month, 勝局: m.won, 負局: m.lost, 局勝率: m.winRate })) ?? [],
     總場數: i.stats.matches,
     總勝場: i.stats.wins,
     總勝率: i.stats.winRate,
@@ -55,16 +67,19 @@ export function rulesCoach(i: CoachInput): Pick<CoachResult, 'summary' | 'tips'>
   else tips.push('勝率仍有提升空間，建議多練習穩定的基本功與走位。')
   if (recent.length >= 3 && recentWins <= 1) tips.push('近期連續落敗，不妨休息片刻、放鬆後再比賽。')
   if (stats.longestStreak >= 3) tips.push(`你曾取得 ${stats.longestStreak} 連勝，嘗試回想當時的節奏。`)
+  const racks = racksOf(i)
+  const rackLine = racks ? `今年中八勝 ${racks.total.won} 局、負 ${racks.total.lost} 局，局勝率 ${racks.total.winRate}%。` : ''
   return {
-    summary: `累計 ${stats.matches} 場，勝 ${stats.wins} 場，勝率 ${stats.winRate}%；最近 ${recent.length} 場中勝 ${recentWins} 場。`,
+    summary: `累計 ${stats.matches} 場，勝 ${stats.wins} 場，勝率 ${stats.winRate}%；最近 ${recent.length} 場中勝 ${recentWins} 場。${rackLine}`,
     tips: tips.slice(0, 3),
   }
 }
 
 const SYSTEM =
   '你是香港自助桌球室 SPACE8 的戰績分析助手。根據提供的統計數字，用繁體中文書面語為球手寫一段戰績總結及最多三項實用建議。' +
+  '總結須同時分析場數（比賽勝負）及局數（今年中八勝局與負局）；沒有局數資料時不要提及局數。' +
   '語氣友善、具體、鼓勵為主。只可使用提供的數字，不可虛構對手姓名、比分或球技細節；數據不足時請坦白說明。' +
-  '只輸出 JSON：{"summary":"最多 80 字","tips":["每項最多 40 字，最多 3 項"]}'
+  '只輸出 JSON：{"summary":"最多 100 字","tips":["每項最多 40 字，最多 3 項"]}'
 
 export function parseCoachJson(text: string): { summary: string; tips: string[] } | null {
   const start = text.indexOf('{')
@@ -78,7 +93,7 @@ export function parseCoachJson(text: string): { summary: string; tips: string[] 
   }
   if (typeof raw !== 'object' || raw === null) return null
   const o = raw as Record<string, unknown>
-  const summary = clean(o.summary, 120)
+  const summary = clean(o.summary, 160)
   if (!summary) return null
   const tips = Array.isArray(o.tips) ? o.tips.map((t) => clean(t, 60)).filter((t) => t !== '').slice(0, 3) : []
   return { summary, tips }

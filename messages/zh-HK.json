@@ -3902,7 +3902,11 @@
     "hide_confirm": "從你的紀錄隱藏？對手不受影響，可隨時還原。",
     "void": "作廢",
     "void_confirm": "作廢此場？將從所有人的紀錄移除。",
-    "restore_hidden": "還原已隱藏的對戰（{count}）"
+    "restore_hidden": "還原已隱藏的對戰（{count}）",
+    "racks_line": "中八局數：共 {total} 局，贏 {wins} 局，局勝率 {rate}%。",
+    "racks_capped": "（局數只計最近 100 場）",
+    "legend_matches": "場勝率",
+    "legend_racks": "局勝率（中八）"
   },
   "memberPhoneBanner": {
     "text": "預約需要先完成手機 OTP 驗證，請補充你的手機號碼。",
