@@ -87,8 +87,8 @@ export default function Nav() {
     en: 'EN',
   }
 
-  // Only show language switcher if more than one locale is enabled
-  const showLanguageSwitcher = ENABLED_LOCALES.length > 1
+  // Language switching is admin-only for now.
+  const showLanguageSwitcher = isAdmin && ENABLED_LOCALES.length > 1
 
   const toggleLocale = () => {
     if (!showLanguageSwitcher) return

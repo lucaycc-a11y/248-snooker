@@ -5,6 +5,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { localePath } from "@/lib/i18n/locale-path";
+import { useIsAdmin } from "@/lib/feature/use-is-admin";
 import { tierLabel } from "@/lib/member/tierDisplay";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -629,6 +630,7 @@ function DashboardHeader({ displayName, notifOpen, setNotifOpen, notifications, 
   const t = useTranslations("memberPage");
   const locale = useLocale();
   const router = useRouter();
+  const isAdmin = useIsAdmin();
 
   const LOCALES = ["zh-HK", "zh-CN", "en"] as const;
   const LABELS: Record<string, string> = { "zh-HK": tx("memberDashboard.lang_label_zh_hk"), "zh-CN": tx("memberDashboard.lang_label_zh_cn"), en: "EN" };
@@ -695,26 +697,28 @@ function DashboardHeader({ displayName, notifOpen, setNotifOpen, notifications, 
             </span>
           )}
         </button>
-        <button
-          type="button"
-          onClick={cycleLocale}
-          aria-label="Switch language"
-          style={{
-            color: INK,
-            fontSize: "13px",
-            fontWeight: 500,
-            background: "rgba(255,255,255,0.05)",
-            backdropFilter: "blur(24px) saturate(180%)",
-            WebkitBackdropFilter: "blur(24px) saturate(180%)",
-            border: `1px solid ${HAIRLINE}`,
-            borderRadius: "999px",
-            padding: "8px 14px",
-            cursor: "pointer",
-            minHeight: 36,
-          }}
-        >
-          {LABELS[locale] ?? locale}
-        </button>
+        {isAdmin ? (
+          <button
+            type="button"
+            onClick={cycleLocale}
+            aria-label="Switch language"
+            style={{
+              color: INK,
+              fontSize: "13px",
+              fontWeight: 500,
+              background: "rgba(255,255,255,0.05)",
+              backdropFilter: "blur(24px) saturate(180%)",
+              WebkitBackdropFilter: "blur(24px) saturate(180%)",
+              border: `1px solid ${HAIRLINE}`,
+              borderRadius: "999px",
+              padding: "8px 14px",
+              cursor: "pointer",
+              minHeight: 36,
+            }}
+          >
+            {LABELS[locale] ?? locale}
+          </button>
+        ) : null}
       </div>
 
       {/* Notification dropdown */}

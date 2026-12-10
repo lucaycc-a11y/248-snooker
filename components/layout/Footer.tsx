@@ -384,7 +384,7 @@ export default function Footer() {
               ))}
             </div>
           </div>
-          {showDemo ? (
+          {isAdmin ? (
             <div className="footer-link-group">
               <span className="footer-link-group-label" data-cms-key="footer.language">{t('footer.language')}</span>
               <div className="footer-links-row">

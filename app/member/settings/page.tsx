@@ -1,5 +1,6 @@
 'use client'
 
+import { useIsAdmin } from '@/lib/feature/use-is-admin'
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
@@ -31,6 +32,7 @@ export default function SettingsPage() {
   })
 
   const [locale, setLocale] = useState('zh-HK')
+  const isAdmin = useIsAdmin()
 
   useEffect(() => {
     loadProfile()
@@ -157,17 +159,19 @@ export default function SettingsPage() {
                 checked={notifPrefs.offers}
                 onChange={() => handleNotifToggle('offers')}
               />
-              <div className="border-t border-white/10 pt-4">
-                <label className="text-sm text-white/50">{tx("memberSettings.language")}</label>
-                <select
-                  value={locale}
-                  onChange={(e) => handleLocaleChange(e.target.value)}
-                  className="mt-2 w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white focus:border-[#22c55e] focus:outline-none"
-                >
-                  <option value="zh-HK">{tx("memberSettings.language_zh_hk")}</option>
-                  <option value="en">English</option>
-                </select>
-              </div>
+              {isAdmin ? (
+                <div className="border-t border-white/10 pt-4">
+                  <label className="text-sm text-white/50">{tx("memberSettings.language")}</label>
+                  <select
+                    value={locale}
+                    onChange={(e) => handleLocaleChange(e.target.value)}
+                    className="mt-2 w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white focus:border-[#22c55e] focus:outline-none"
+                  >
+                    <option value="zh-HK">{tx("memberSettings.language_zh_hk")}</option>
+                    <option value="en">English</option>
+                  </select>
+                </div>
+              ) : null}
             </div>
           </section>
 
