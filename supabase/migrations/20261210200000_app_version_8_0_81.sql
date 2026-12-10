@@ -1,6 +1,6 @@
 INSERT INTO public.app_versions (version, released_at, adds, changes, removes) VALUES (
   '8.0.81', '2099-01-01T00:00:00Z',
   ARRAY[]::text[],
-  ARRAY['簡體中文「如何前往」用字改為香港慣用名稱（港鐵、荷李活廣場、泊車券）', '英文版商場名稱改為 Plaza Hollywood'],
+  ARRAY['簡體中文及英文首頁「如何前往」內容改為跟繁體中文一致（A2 出口、約 500 米、巴士或小巴、泊車建議）', '簡體中文「地鐵站、停車位」改為「港鐵站、泊車位」', '英文版商場名稱改為 Plaza Hollywood'],
   ARRAY[]::text[]
 ) ON CONFLICT (version) DO NOTHING;
