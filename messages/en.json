@@ -4792,5 +4792,19 @@
     "game": "8-BALL",
     "player_a": "ALEX CHAN",
     "player_b": "CHLOE LAM"
+  },
+  "pilotTry": {
+    "badge": "Demo, not the real version",
+    "full": "Full screen",
+    "exit": "Exit full screen",
+    "rotate": "Turn your phone sideways",
+    "tap": "Tap to try it full screen",
+    "title": "Try the pool scoreboard online",
+    "intro": "No download, no sign-in. Try Space Pilot free in your browser: name the players, pick the race and keep score. This is a simplified demo, not the version in our rooms.",
+    "real_title": "The version in our rooms does more",
+    "real1": "8-ball and 9-ball formats",
+    "real2": "Team matches, round-robin and MVP",
+    "real3": "Scan your member code and your results are saved",
+    "real4": "Win rate, progress and AI match analysis"
   }
 }

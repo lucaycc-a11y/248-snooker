@@ -4,12 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Clock, Flag, Pencil, Play, ScanLine, Undo2 } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Logo } from '@/components/brand/Logo'
-
-export type Pilot404Labels = Record<
-  | 'scan' | 'new_match' | 'race_to' | 'start' | 'back' | 'player_a' | 'player_b' | 'win' | 'racks' | 'game'
-  | 'undo' | 'end' | 'match_log' | 'won_rack' | 'winner' | 'beat' | 'next_match' | 'done' | 'rename',
-  string
->
+import type { PilotDemoLabels } from './label-keys'
+import { useScreenGlass } from './use-screen-glass'
 
 type Side = 'a' | 'b'
 type Screen = 'idle' | 'setup' | 'match' | 'winner'
@@ -37,23 +33,32 @@ const CONFETTI = Array.from({ length: 42 }, (_, i) => ({
 
 const initials = (name: string) => name.split(' ').map((w) => w[0]).join('').slice(0, 2)
 
+// Left edges of the four digit cards on the 1180px screen; the colon sits between the pairs.
+const DIGIT_LEFT = [58, 310, 638, 890]
+const glass = (radius: number) => ({ 'data-glass': true, 'data-config': JSON.stringify({ cornerRadius: radius }) })
+
+// Each card is a direct child of the screen, which the glass effect requires.
 function FlipClock({ time }: { time: string }) {
   return (
-    <div className="flex items-center justify-center gap-5" role="timer" aria-label={time}>
-      {time.split('').map((char, i) =>
-        char === ':' ? (
-          <span key={i} aria-hidden className="flex flex-col gap-14 px-4">
-            <span className="h-6 w-6 rounded-full bg-white/25" />
-            <span className="h-6 w-6 rounded-full bg-white/25" />
-          </span>
-        ) : (
-          <span key={i} aria-hidden className="relative flex h-[330px] w-[232px] items-center justify-center rounded-[36px] border border-white/10 bg-white/10 text-[190px] leading-none">
-            <span className="absolute left-3 right-3 top-1/2 h-[3px] bg-black/40" />
-            <span className="relative">{char}</span>
-          </span>
-        ),
-      )}
-    </div>
+    <>
+      <span role="timer" className="sr-only">{time}</span>
+      {time.replace(':', '').split('').map((char, i) => (
+        <span
+          key={i}
+          aria-hidden
+          {...glass(36)}
+          className="absolute top-[245px] z-[1] flex h-[330px] w-[232px] items-center justify-center rounded-[36px] border border-white/10 bg-white/10 text-[190px] leading-none"
+          style={{ left: DIGIT_LEFT[i] }}
+        >
+          <span className="absolute left-3 right-3 top-1/2 h-[3px] bg-black/40" />
+          <span className="relative">{char}</span>
+        </span>
+      ))}
+      <span aria-hidden className="absolute left-[578px] top-1/2 flex -translate-y-1/2 flex-col gap-14">
+        <span className="h-6 w-6 rounded-full bg-white/25" />
+        <span className="h-6 w-6 rounded-full bg-white/25" />
+      </span>
+    </>
   )
 }
 
@@ -79,7 +84,7 @@ function useClock(): string {
   return time
 }
 
-export function Pilot404({ labels }: { labels: Pilot404Labels }) {
+export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState({ scale: 0, rotated: false })
   const [screen, setScreen] = useState<Screen>('idle')
@@ -89,6 +94,8 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
   const [typed, setTyped] = useState<Record<Side, string>>({ a: '', b: '' })
   const time = useClock()
   const reduceMotion = useReducedMotion()
+  const screenRef = useRef<HTMLDivElement>(null)
+  const backdropRef = useScreenGlass(screenRef, screen)
 
   useEffect(() => {
     const stage = stageRef.current
@@ -100,7 +107,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
       if (w === lastWidth && stage.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) return
       lastWidth = w
       // On a phone held upright, turn the iPad sideways so the buttons stay tappable.
-      const rotated = w < 640 && h > w
+      const rotated = rotate && w < 640 && h > w
       const scale = rotated
         ? Math.min(w / FRAME.height, h / FRAME.width)
         : Math.min(w / FRAME.width, h / FRAME.height, MAX_SCALE)
@@ -110,7 +117,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
     const observer = new ResizeObserver(update)
     observer.observe(stage)
     return () => observer.disconnect()
-  }, [])
+  }, [rotate])
 
   const score = (side: Side) => racks.filter((r) => r === side).length
   const defaultName = (side: Side) => (side === 'a' ? labels.player_a : labels.player_b)
@@ -129,7 +136,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
   }
 
   return (
-    <div ref={stageRef} className="relative min-h-0 w-full flex-1 sm:max-h-[min(calc((100vw-2rem)*0.712),1193px)] [font-family:'Good_Times',sans-serif]">
+    <div ref={stageRef} className="relative min-h-0 w-full flex-1 [font-family:'Good_Times',sans-serif]">
       <div
         className="absolute left-1/2 top-1/2"
         style={{
@@ -140,6 +147,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
         }}
       >
         <div
+          ref={screenRef}
           className="absolute flex origin-top-left flex-col overflow-hidden p-9"
           style={{
             left: SCREEN.left,
@@ -150,7 +158,8 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
             background: AMBIENT,
           }}
         >
-          <header className="relative flex h-14 shrink-0 items-center justify-between text-xl tracking-widest">
+          <canvas ref={backdropRef} aria-hidden width={CANVAS.width} height={CANVAS.height} className="absolute left-0 top-0" />
+          <header className="relative z-[1] flex h-14 shrink-0 items-center justify-between text-xl tracking-widest">
             <span data-cms-key="pilot404.game">
               {screen === 'match' ? `${labels.game} - ${labels.race_to} ${raceTo}` : screen === 'winner' ? labels.game : ''}
             </span>
@@ -174,28 +183,31 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
           </header>
 
           {screen === 'idle' && (
-            <div className="flex flex-1 flex-col items-center justify-end pb-6">
-              {/* Centred on the whole screen, not the space left between logo and button. */}
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <FlipClock time={time} />
-              </div>
+            <>
+              <FlipClock time={time} />
               <motion.button
                 type="button"
                 data-cms-key="pilot404.scan"
                 onClick={() => setScreen('setup')}
-                className={`${PRIMARY} flex w-[760px] items-center justify-center gap-6 py-8 text-3xl tracking-widest`}
+                {...glass(44)}
+                className={`${PRIMARY} absolute left-[210px] top-[656px] z-[1] flex h-[112px] w-[760px] items-center justify-center text-3xl tracking-widest`}
                 animate={reduceMotion ? undefined : { scale: [1, 1.035, 1] }}
                 transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               >
-                <ScanLine size={44} />
-                {labels.scan}
+                {/* Green tint above the glass layer. */}
+                <span aria-hidden className="absolute inset-0 rounded-[44px] bg-[#5a9a22]/65" />
+                <span className="relative flex items-center gap-6">
+                  <ScanLine size={44} />
+                  {labels.scan}
+                </span>
               </motion.button>
-            </div>
+            </>
           )}
 
           {screen === 'setup' && (
             <motion.div
-              className="m-auto flex w-[760px] flex-col gap-8 rounded-[48px] border border-white/15 bg-white/10 p-12"
+              {...glass(48)}
+              className="relative z-[1] m-auto flex w-[760px] flex-col gap-8 rounded-[48px] border border-white/15 bg-white/10 p-12"
               initial={reduceMotion ? false : { y: 60, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 260, damping: 26 }}
@@ -218,7 +230,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
                       maxLength={10}
                       autoComplete="off"
                       enterKeyHint="done"
-                      className="w-full min-w-0 border-b-2 border-white/25 bg-transparent py-2 text-2xl outline-none placeholder:text-white focus:border-white focus:placeholder:text-white/30"
+                      className="w-full min-w-0 select-text [-webkit-user-select:text] border-b-2 border-white/25 bg-transparent py-2 text-2xl outline-none placeholder:text-white focus:border-white focus:placeholder:text-white/30"
                     />
                     <Pencil aria-hidden size={22} className="shrink-0 text-white/60" />
                   </div>
@@ -242,7 +254,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
 
           {screen === 'match' && (
             <>
-              <div className="relative mt-6 grid min-h-0 flex-1 grid-cols-2 gap-24">
+              <div className="relative z-[1] mt-6 grid min-h-0 flex-1 grid-cols-2 gap-24">
                 <span aria-hidden className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-4xl text-white/80">VS</span>
                 {(['a', 'b'] as const).map((side) => (
                   <button
@@ -268,7 +280,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
                   </button>
                 ))}
               </div>
-              <div className="mt-6 flex h-40 shrink-0 gap-6 rounded-[36px] border border-[#b070ff]/25 bg-[#8a2be2]/35 p-5">
+              <div className="relative z-[1] mt-6 flex h-40 shrink-0 gap-6 rounded-[36px] border border-[#b070ff]/25 bg-[#8a2be2]/35 p-5">
                 <button type="button" data-cms-key="pilot404.undo" disabled={racks.length === 0} onClick={() => setRacks(racks.slice(0, -1))} className={`${GLASS} flex w-64 items-center justify-center gap-3 !bg-[#9a28d8]/70 text-lg`}>
                   <Undo2 size={24} />
                   {labels.undo}
@@ -287,7 +299,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
           )}
 
           {screen === 'winner' && (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3">
+            <div className="relative z-[1] flex flex-1 flex-col items-center justify-center gap-3">
               {!reduceMotion && (
                 <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
                   {CONFETTI.map((c, i) => (
