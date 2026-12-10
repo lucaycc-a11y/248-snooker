@@ -4768,5 +4768,24 @@
   "kpayMaintenanceMeta": {
     "title": "SPACE8 | A new way to pay",
     "description": "SPACE8 is upgrading its payment system."
+  },
+  "pilot404": {
+    "scan": "SCAN YOUR MEMBER CODE",
+    "new_match": "NEW MATCH",
+    "race_to": "RACE TO",
+    "start": "START",
+    "back": "BACK",
+    "red": "RED",
+    "blue": "BLUE",
+    "win": "WIN",
+    "racks": "RACKS",
+    "undo": "UNDO LAST",
+    "end": "END",
+    "match_log": "MATCH LOG",
+    "won_rack": "WON A RACK",
+    "winner": "WINNER",
+    "beat": "BEAT",
+    "next_match": "NEXT MATCH",
+    "done": "DONE"
   }
 }

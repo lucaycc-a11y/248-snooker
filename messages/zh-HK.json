@@ -4140,5 +4140,24 @@
   "kpayMaintenanceMeta": {
     "title": "SPACE8｜新付款，新篇章",
     "description": "SPACE8 正在升級付款系統。"
+  },
+  "pilot404": {
+    "scan": "掃描會員碼",
+    "new_match": "新對戰",
+    "race_to": "先到",
+    "start": "開始",
+    "back": "返回",
+    "red": "紅方",
+    "blue": "藍方",
+    "win": "勝出",
+    "racks": "局",
+    "undo": "撤銷上一局",
+    "end": "結束",
+    "match_log": "對戰紀錄",
+    "won_rack": "贏咗一局",
+    "winner": "勝方",
+    "beat": "擊敗",
+    "next_match": "下一場",
+    "done": "完成"
   }
 }
