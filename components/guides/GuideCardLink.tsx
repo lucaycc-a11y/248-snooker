@@ -12,7 +12,7 @@ export default function GuideCardLink({ card, badge, priority = false }: Props) 
       <div className="relative aspect-[16/9] overflow-hidden bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/blog-assets/cover/${card.topic}.svg`}
+          src={`/blog-assets/cover/${card.slug}.svg`}
           alt=""
           width={640}
           height={360}
