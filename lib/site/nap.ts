@@ -24,12 +24,27 @@ export const ADDRESS = {
   /** Display string for Chinese surfaces (footer, contact, about). Matches
    *  messages/zh-HK.json `footer.address`. */
   displayZh: '香港新蒲崗大有街 32 號泰力工業中心 3 樓 05 室',
+  /** PUBLIC address (footer, contact, home 如何前往, FAQ, meta, JSON-LD): building
+   *  level only. Never show floor/unit publicly — only after booking/login. */
+  /** Floor + unit, shown only after booking / login. */
+  unitZh: '3 樓 05 室',
+  unitEn: 'Unit 05, 3/F',
+  publicZh: '新蒲崗大有街 32 號泰力工業中心',
+  publicEn: 'Laurels Industrial Centre, 32 Tai Yau Street, San Po Kong, Hong Kong',
+  /** JSON-LD streetAddress: building level, no floor/unit. */
+  streetAddressPublicZh: '大有街32號泰力工業中心',
+  streetAddressPublicEn: 'Laurels Industrial Centre, 32 Tai Yau Street',
+  /** Venue page (場地) only: building level, no floor/unit. */
+  venuePageZh: '新蒲崗大有街 32 號泰力工業中心',
+  venuePageEn: 'Laurels Industrial Centre, 32 Tai Yau Street, San Po Kong, Hong Kong',
+  /** FULL address incl. floor/unit — transactional emails and logged-in
+   *  member pages ONLY (member card area, booking confirmation). */
   /** Display string for English surfaces (transactional emails). */
   displayEn: 'Room 05, 3/f, Laurels Industrial Centre, Tai Yau Street 32, San Po Kong, Hong Kong',
 } as const
 
-// Venue geo — same coordinates the footer map marker uses
-// (components/layout/FooterMap.tsx SPACE8_COORDS). Not stored in `config`;
+// Venue geo (Google Business Profile pin).
+// Not stored in `config`;
 // re-verify against the Google Business Profile pin before editing.
 export const GEO = { lat: 22.3372097, lng: 114.1973068 } as const
 

@@ -9,10 +9,11 @@ import {
   Lock,
   ShieldCheck,
   AlertTriangle,
+  CigaretteOff,
   Clock,
 } from "lucide-react"
 import { tokens } from "@/app/styles/tokens"
-import { isSlotStillBookable, slotStartInHongKong } from "@/lib/booking/slot-cutoff"
+import { isSlotStillBookable, slotStartInHongKong, setClientSlotCutoffMinutes } from "@/lib/booking/slot-cutoff"
 import { formatHkd } from "@/lib/member-format"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -27,6 +28,7 @@ import StripeCheckoutPayment from "@/components/checkout/StripeCheckoutPayment"
 import StripeElementsWrapper from "@/components/checkout/StripeElementsWrapper"
 import KPayPayment from "@/components/checkout/KPayPayment"
 import { readKPayPersistedState, clearKPayPersistedState } from "@/components/checkout/KPayPayment"
+import InAppBrowserNotice from "@/components/checkout/InAppBrowserNotice"
 import PaymentMethodList from "@/components/checkout/PaymentMethodList"
 import AdminGatewayPanel from "@/components/checkout/AdminGatewayPanel"
 import AdminKPayErrorBoundary from "@/components/checkout/AdminKPayErrorBoundary"
@@ -34,20 +36,25 @@ import type { PaymentMethodId } from "@/components/checkout/PaymentMethodList"
 import { kpaySelectionFor, kpayPaymentMethodFor } from "@/lib/payments/methods"
 import type { KPayMethod, KPayMode } from "@/components/checkout/KPayPayment"
 import { paymentMethodLabel } from "@/components/checkout/PaymentMethodList"
+import PaymentXEntry from "@/components/paymentx/PaymentXEntry"
 import PromoCodeInput, { type PromoResult } from "@/components/checkout/PromoCodeInput"
 import CheckoutWalletRow, { type WalletResult } from "@/components/checkout/CheckoutWalletRow"
 import { creditToApply } from "@/lib/checkout/credit-rule"
 import { checkoutErrorText } from "@/lib/checkout/error-text"
 import { TicketCard } from "@/components/booking/TicketCard"
-import { TicketPrinter, TicketActions } from "@/components/checkout/TicketPrinter"
+import { TicketPrinter } from "@/components/checkout/TicketPrinter"
 import { getTableName, TABLE_NAMES } from "@/lib/booking/constants"
 import { createClient } from "@/lib/supabase/client"
 import { useAvailabilityCache } from "@/lib/booking/useAvailabilityCache"
 import { useMonthAvailability } from "@/lib/booking/useMonthAvailability"
-import { useOrderConfirmationPolling, type OrderHoldState } from "@/lib/booking/useOrderConfirmationPolling"
+import { useOrderConfirmationPolling, type OrderHoldState, type PaymentReference } from "@/lib/booking/useOrderConfirmationPolling"
 import { PaymentRecoveryScreen, type PaymentRecoveryReason } from "@/components/checkout/PaymentRecoveryScreen"
+import { PaymentReferencePanel } from "@/components/checkout/PaymentReferencePanel"
+import { submitGatewayForm, takeGatewayHandoff } from "@/lib/checkout/gateway-handoff"
+import { buildSupportMessage } from "@/lib/checkout/support-whatsapp"
 import { quoteBlockTotal, quoteBlockDetail, quoteBlockMinPoints } from "@/lib/pricing"
 import { DEFAULT_PERIODS, pricingRatesToPeriods, type PricingPeriod } from "@/lib/data/pricing"
+import ComboNudge from "@/components/pricing/ComboNudge"
 import { estimateEarnPoints } from "@/lib/points/estimate"
 import { formatPhoneDisplay } from "@/lib/phone-format"
 import { useHaptic } from "@/lib/useHaptic"
@@ -60,10 +67,19 @@ import { getLegalDocument } from "@/content/legal"
 // @ts-ignore
 import confetti from "canvas-confetti"
 
-function BookingPrice({ amount }: { amount: number }) {
+function BookingPrice({ amount, struck }: { amount: number; struck?: boolean }) {
+  // `struck` keeps the wrapper a plain inline box and draws the line on it
+  // directly: an inline-flex atom blocks ancestor text-decoration (the <s>
+  // line) from reaching the text in some engines (Safari / mobile WebKit).
   return (
-    <span style={{ display: "inline-flex", alignItems: "baseline", gap: "0.12em", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-      <span style={{ fontFamily: tokens.font.sans }}>HK$</span>
+    <span
+      style={
+        struck
+          ? { whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", textDecorationLine: "line-through" }
+          : { display: "inline-flex", alignItems: "baseline", gap: "0.12em", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }
+      }
+    >
+      <span style={{ fontFamily: tokens.font.sans, ...(struck ? { marginRight: "0.12em" } : {}) }}>HK$</span>
       <span style={{ fontFamily: tokens.font.display }}>{amount}</span>
     </span>
   )
@@ -1333,6 +1349,12 @@ function Calendar({
 }
 
 /* ─────────────────────────  Drum Roll Wheel (iOS)  ───────────────────────── */
+/** The same periods with the 連訂 combo fields stripped — prices a block at the
+ *  pre-combo rate so the total can show the struck-through "original". */
+function withoutComboRates(periods: PricingPeriod[]): PricingPeriod[] {
+  return periods.map((p) => ({ id: p.id, rate: p.rate, start: p.start, end: p.end, days: p.days }))
+}
+
 /* ─────────────────────────  Summary Card (Desktop)  ───────────────────────── */
 function SummaryCard({
   selectedDate,
@@ -1362,8 +1384,12 @@ function SummaryCard({
   const endHour = single ? single.startHour + single.duration : 0
   const crossDay = endHour >= 24
 
-  // Multi-hour discount removed — no savings calculation
-  const totalSaved = 0
+  // 連訂 saving: what these runs cost at the pre-combo rates — shown as a
+  // struck-through "original" under the hero total.
+  const totalSaved = Math.max(
+    0,
+    runs.reduce((sum, r) => sum + quoteBlockTotal(r.date, r.startHour, r.duration, withoutComboRates(periods)), 0) - total,
+  )
 
   return (
     <Card
@@ -1448,10 +1474,21 @@ function SummaryCard({
             marginBottom: 24,
           }}
         />
-        {/* Apple-style "was / now / you save": strike the pre-discount total
-            above the hero price whenever the 2h+ rate kicked in. */}
+        {/* Apple-style "was / now": the pre-連訂 total struck through beneath
+            the hero price whenever the combo rate kicked in. */}
+        <div
+          style={{
+            fontFamily: tokens.font.sans,
+            fontSize: 48,
+            textAlign: "center",
+            marginBottom: ready && totalSaved > 0 ? 2 : 28,
+            color: tokens.colors.link,
+          }}
+        >
+          {ready && <BookingPrice amount={total} />}
+        </div>
         {ready && totalSaved > 0 && (
-          <div style={{ textAlign: "center", marginBottom: 6 }}>
+          <div style={{ textAlign: "center", marginBottom: 24 }}>
             <s
               style={{
                 fontSize: 22,
@@ -1459,33 +1496,8 @@ function SummaryCard({
                 fontVariantNumeric: "tabular-nums",
               }}
             >
-              <BookingPrice amount={total + totalSaved} />
+              <BookingPrice amount={total + totalSaved} struck />
             </s>
-          </div>
-        )}
-        <div
-          style={{
-            fontFamily: tokens.font.sans,
-            fontSize: 48,
-            textAlign: "center",
-            marginBottom: ready && totalSaved > 0 ? 10 : 28,
-            color: tokens.colors.link,
-          }}
-        >
-          {ready && <BookingPrice amount={total} />}
-        </div>
-        {ready && totalSaved > 0 && (
-          <div
-            data-cms-key="book.total_saved"
-            style={{
-              textAlign: "center",
-              fontSize: 12,
-              fontWeight: 600,
-              color: tokens.colors.textFaint,
-              marginBottom: 22,
-            }}
-          >
-            {t("total_saved", { saved: totalSaved })}
           </div>
         )}
         <Button
@@ -1708,6 +1720,7 @@ function Screen1({
             >
               {t("multi_slot_hint")}
             </div>
+            <ComboNudge periods={periods} />
             <DualTableGrid
               selectedDate={selectedDate}
               daySlots={daySlots}
@@ -1889,6 +1902,14 @@ function Screen3({
   pricingReady: boolean
 }) {
   const t = useTranslations("book")
+  const tCombo = useTranslations("combo")
+  // Set by /extend (iPad QR): shows the extension guide instead of the generic 連訂 upsell.
+  const [isExtension, setIsExtension] = useState(false)
+  useEffect(() => {
+    try {
+      setIsExtension(sessionStorage.getItem("pilotExtend") === "1")
+    } catch {}
+  }, [])
   const locale = useLocale()
 
   // Part 5: Slot removal confirmation dialog
@@ -1958,12 +1979,40 @@ function Screen3({
   // mount (minting a booking + PaymentIntent), then vanish once the check
   // returned. Hold the gateway until the check settles.
   const [adminChecked, setAdminChecked] = useState(false)
+  // Payment system for THIS visitor (admin-selected per account, else the public system):
+  // kpay | stripe | paymentx. null until /api/payment/system answers; the build-time env
+  // default applies meanwhile, so nothing changes if the lookup fails.
+  const [paySystem, setPaySystem] = useState<"kpay" | "stripe" | "paymentx" | null>(null)
+  const [paySystemLoaded, setPaySystemLoaded] = useState(false)
   useEffect(() => {
-    if (isAdmin && !adminDevUi && adminGateway === null) {
-      setAdminGateway("kpay")
+    let cancelled = false
+    void (async () => {
+      try {
+        const res = await fetch("/api/payment/system", { cache: "no-store" })
+        if (!res.ok) return
+        const json: unknown = await res.json()
+        const v = json && typeof json === "object" ? (json as { system?: unknown }).system : null
+        if (!cancelled && (v === "kpay" || v === "stripe" || v === "paymentx")) setPaySystem(v)
+      } catch {
+        /* keep the env default */
+      } finally {
+        if (!cancelled) setPaySystemLoaded(true)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  const isStripeSystem = paySystem ? paySystem === "stripe" : process.env.NEXT_PUBLIC_PAYMENT_PROVIDER === "stripe"
+  const isPaymentXSystem = paySystem === "paymentx"
+  useEffect(() => {
+    if (isAdmin && !adminDevUi && adminGateway === null && paySystemLoaded) {
+      // An admin whose payment system is PaymentX gets the public checkout, which renders the
+      // PaymentX "confirm price, go to KPay" step, not the admin KPay method picker.
+      setAdminGateway(paySystem === "paymentx" ? "stripe" : "kpay")
       setTestMode(false)
     }
-  }, [isAdmin, adminDevUi, adminGateway])
+  }, [isAdmin, adminDevUi, adminGateway, paySystem, paySystemLoaded])
   const showPublicGateway = adminChecked && (!isAdmin || adminGateway === "stripe")
   const [testConfirming, setTestConfirming] = useState(false)
   const [testError, setTestError] = useState<string | null>(null)
@@ -2147,7 +2196,12 @@ function Screen3({
 
   // Client-side pricing calculation that includes wallet
   const subtotal = blocks.reduce((sum, b) => sum + quoteBlockTotal(b.date, b.startHour, b.duration, periods), 0)
-  const totalSaved = 0
+  // 連訂 saving vs the pre-combo rates — struck through beneath the total.
+  const totalSaved = Math.max(
+    0,
+    blocks.reduce((sum, b) => sum + quoteBlockTotal(b.date, b.startHour, b.duration, withoutComboRates(periods)), 0) - subtotal,
+  )
+  const comboMinHours = periods.find((p) => p.comboMinHours != null)?.comboMinHours
   // Recompute the promo discount from the current subtotal: the amount stored at apply
   // time goes stale when slots are added/removed. Same rule as the server (percentage
   // rounded, capped by max_discount; fixed capped by subtotal).
@@ -2422,6 +2476,77 @@ function Screen3({
             })}
           </div>
 
+          {/* 連訂 upsell — only when a block missed the combo threshold: ask,
+              don't price. Back to slot picking to extend it. */}
+          {isExtension && (
+            <div
+              style={{
+                padding: "14px 16px",
+                marginBottom: 14,
+                border: `1px solid ${tokens.colors.border}`,
+                borderRadius: tokens.radius.input,
+                background: tokens.colors.brandDim,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, color: tokens.colors.text, marginBottom: 8 }}>
+                <Clock size={16} style={{ color: tokens.colors.link, flexShrink: 0 }} />
+                <span data-cms-key="combo.extend_guide_title">{tCombo("extend_guide_title")}</span>
+              </div>
+              <ol style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6, fontSize: 13, lineHeight: 1.5, color: tokens.colors.text }}>
+                <li data-cms-key="combo.extend_guide_1">{tCombo("extend_guide_1")}</li>
+                <li data-cms-key="combo.extend_guide_2">{tCombo("extend_guide_2")}</li>
+                <li data-cms-key="combo.extend_guide_3">{tCombo("extend_guide_3")}</li>
+                <li data-cms-key="combo.extend_guide_4">{tCombo("extend_guide_4")}</li>
+              </ol>
+            </div>
+          )}
+
+          {!isExtension && comboMinHours != null && blocks.some((b) => b.duration < comboMinHours) && (
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "10px 14px",
+                padding: "12px 14px",
+                marginBottom: 14,
+                border: `1px solid ${tokens.colors.border}`,
+                borderRadius: tokens.radius.input,
+                background: tokens.colors.brandDim,
+              }}
+            >
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, color: tokens.colors.text }}>
+                <Clock size={15} style={{ color: tokens.colors.link, flexShrink: 0 }} />
+                <span data-cms-key="combo.extend_prompt">{tCombo("extend_prompt", { hours: comboMinHours })}</span>
+              </span>
+              {onBackToSlots && (
+                <button
+                  type="button"
+                  onClick={onBackToSlots}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    minHeight: 44,
+                    padding: "0 14px",
+                    borderRadius: tokens.radius.pill,
+                    border: `1px solid ${tokens.colors.border}`,
+                    background: "none",
+                    color: tokens.colors.link,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <ChevronLeft size={15} />
+                  <span data-cms-key="book.back_to_slots">{t("back_to_slots")}</span>
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Contact info */}
           {profile && (profile.name || profile.email || profile.phone) && (
             <div
@@ -2472,16 +2597,10 @@ function Screen3({
                 {!pricingReady ? (
                   <span style={{ background: '#333', height: 20, width: 60, display: 'inline-block', borderRadius: 4 }} />
                 ) : (
-                  <BookingPrice amount={subtotal + totalSaved} />
+                  <BookingPrice amount={subtotal} />
                 )}
               </span>
             </div>
-            {totalSaved > 0 && (
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: tokens.colors.textMuted, marginBottom: 12 }}>
-                <span data-cms-key="book.pay.discount">{t("discount_label")}</span>
-                <span style={{ color: "#fff", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>−<BookingPrice amount={totalSaved} /></span>
-              </div>
-            )}
 
             {/* Once a payment has been requested, the amount is fixed: the KPay
                 order was created for this total. Gray out promo + wallet so
@@ -2591,6 +2710,14 @@ function Screen3({
                 </span>
               </span>
             </div>
+            {/* Pre-連訂 total struck through under the hero when combo applies. */}
+            {totalSaved > 0 && (
+              <div style={{ textAlign: "right", marginTop: 4 }}>
+                <s style={{ fontSize: 16, color: tokens.colors.textFaint, fontVariantNumeric: "tabular-nums" }}>
+                  <BookingPrice amount={total + totalSaved} struck />
+                </s>
+              </div>
+            )}
           </div>
 
           {/* Trust strip — names the provider that will actually handle the
@@ -2603,7 +2730,7 @@ function Screen3({
                     that will actually handle the charge. */}
                 {!adminChecked
                   ? ""
-                  : adminKpayMode || (process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || "kpay") !== "stripe"
+                  : adminKpayMode || !isStripeSystem
                     ? t("kpay_secure")
                     : t("stripe_secure")}
               </span>
@@ -2615,7 +2742,7 @@ function Screen3({
         <div className="checkout-payment">
           <div style={{ marginBottom: 24 }}>
             <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{t("payment_title")}</div>
-            <div style={{ fontSize: 13, color: tokens.colors.textMuted }}>{t("payment_subtitle") || "Choose your payment method"}</div>
+            <div style={{ fontSize: 13, color: tokens.colors.textMuted }}>{isPaymentXSystem ? "確認金額後，前往 KPay 付款頁選擇付款方式" : (t("payment_subtitle") || "Choose your payment method")}</div>
           </div>
 
           {/* Admin Test Mode banner. Hidden in admin KPay mode so the bypass
@@ -2728,7 +2855,7 @@ function Screen3({
               )}
               {showPublicGateway && (
               <div>
-              {process.env.NEXT_PUBLIC_PAYMENT_PROVIDER === 'stripe' ? (
+              {isStripeSystem ? (
                 /* ── Stripe: Direct to Payment Element (skip PaymentMethodList) ── */
                 <StripePayment
                   blocks={blocks.map((b) => ({
@@ -2785,14 +2912,17 @@ function Screen3({
                 />
               ) : !confirmed ? (
                 /* ── KPay: Stage 1 - PaymentMethodList ── */
+                <>
+                {!isPaymentXSystem && (
                 <PaymentMethodList
+                  forceKpay={!isStripeSystem}
                   selected={paymentMethod}
                   onSelect={(method) => {
                     setPaymentError(null)
                     setPaymentMethod(method)
                     scrollIntoViewIfNeeded(payCtaRef)
 
-                    const provider = process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || 'kpay'
+                    const provider = isStripeSystem ? 'stripe' : 'kpay'
 
                     if (provider === 'kpay') {
                       const kpayMethods: KPayMethod[] = ['card', 'fps', 'payme', 'octopus', 'alipay', 'alipayhk', 'wechat', 'unionpay_qp']
@@ -2803,6 +2933,23 @@ function Screen3({
                     }
                   }}
                 />
+                )}
+                {/* PaymentX — renders only when this account's payment system is PaymentX */}
+                <PaymentXEntry
+                  blocks={blocks.map((b) => ({
+                    date: b.date,
+                    startHour: b.startHour,
+                    duration: b.duration,
+                    tableNumber: b.tableNumber as 1 | 2,
+                  }))}
+                  useWallet={walletAppliedAmount > 0}
+                  promoCode={promoCode?.code ?? null}
+                  agreedToTerms={agreedToTerms}
+                  onTermsRequired={flagTermsRequired}
+                  primary={isPaymentXSystem}
+                  total={total}
+                />
+                </>
               ) : paymentMethod !== null && (['card', 'fps', 'payme', 'octopus', 'alipay', 'alipayhk', 'wechat', 'unionpay_qp'] as const).includes(paymentMethod as any) ? (
                 /* ── KPay: Stage 2 - Payment ── */
                 <>
@@ -3215,6 +3362,46 @@ function Screen3({
               marginBottom: 16,
             }}
           >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                paddingBottom: 12,
+                marginBottom: 12,
+                borderBottom: `1px solid ${tokens.colors.border}`,
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 36,
+                  height: 36,
+                  flexShrink: 0,
+                  borderRadius: "50%",
+                  border: `1.5px solid ${tokens.colors.danger}`,
+                  color: tokens.colors.danger,
+                  display: "grid",
+                  placeItems: "center",
+                }}
+              >
+                <CigaretteOff size={20} strokeWidth={1.75} />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <div
+                  data-cms-key="book.no_smoking_title"
+                  style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.92)", lineHeight: 1.4 }}
+                >
+                  {t("no_smoking_title")}
+                </div>
+                <div
+                  data-cms-key="book.no_smoking_desc"
+                  style={{ fontSize: 12, color: tokens.colors.textMuted, lineHeight: 1.5, marginTop: 2 }}
+                >
+                  {t("no_smoking_desc")}
+                </div>
+              </div>
+            </div>
             <button
               type="button"
               // Locked only once agreed AND payment started, so it cannot be
@@ -3261,7 +3448,7 @@ function Screen3({
                 data-cms-key="book.terms_agree"
                 style={{ fontSize: 12, color: "rgba(255,255,255,0.72)", lineHeight: 1.5 }}
               >
-                {t("terms_agree_prefix")}{" "}
+                {isPaymentXSystem ? "前往付款即表示你同意 SPACE8 的" : t("terms_agree_prefix")}{" "}
                 <a
                   href="/legal"
                   target="_blank"
@@ -3419,7 +3606,7 @@ function Screen3({
           Stripe: This CTA is KPay-specific (it triggers the 2-stage KPay flow).
           Stripe users skip directly to Payment Element, so hide this button.
           Admin KPay mode re-enables it — the original KPay flow needs it. */}
-      {!testMode && !confirmed && (adminKpayMode || process.env.NEXT_PUBLIC_PAYMENT_PROVIDER !== 'stripe') && (
+      {!testMode && !confirmed && (adminKpayMode || !isStripeSystem) && !isPaymentXSystem && (
         <div ref={payCtaRef} className="pay-cta">
           <div className="pay-cta-inner">
             <button
@@ -3624,6 +3811,7 @@ function buildOrderTicket(bookings: ConfirmedBooking[]): OrderTicket | null {
  * Renders one consolidated order ticket with all merged room lines.
  */
 function Screen4({ orderTicket }: { orderTicket: OrderTicket | null }) {
+  // v8.0.2 (admin-only while test): payment page drops 加入日曆/分享.
   const t = useTranslations("book")
   const t_ticket = useTranslations("ticket")
   const locale = useLocale()
@@ -3699,17 +3887,6 @@ function Screen4({ orderTicket }: { orderTicket: OrderTicket | null }) {
             </div>
           }
         />
-        {/* Calendar / share now sit below the ticket. position+zIndex lift them above
-            .ticket-printer-scene, whose -96px bottom margin overlaps this slot and
-            (being a positioned, isolated layer) swallows clicks otherwise. */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          style={{ position: "relative", zIndex: 1, marginTop: 72, marginBottom: 16 }}
-        >
-          <TicketActions orderTicket={orderTicket} locale={locale} />
-        </motion.div>
       </div>
     </div>
   )
@@ -3752,7 +3929,24 @@ function ConfirmingPayment({
   onRetry,
   onBackToSlots,
   onCancelBooking,
+  bookingId,
+  freeze,
+  review,
+  reference,
+  stateCode,
+  authRequired,
+  limitedSuccess,
 }: {
+  bookingId: string
+  limitedSuccess: string | null
+  /** Status API answered 401: no session in this browser, so the payment state is unknown. */
+  authRequired: boolean
+  /** Payment-freeze rollout applies (admins until PAYMENT_FREEZE_PUBLIC=true). */
+  freeze: boolean
+  /** Paid, but the booking needs a person (slot taken). */
+  review: boolean
+  reference: PaymentReference | null
+  stateCode: string | null
   reason: PaymentRecoveryReason | null
   hold: OrderHoldState
   retrying: boolean
@@ -3769,19 +3963,66 @@ function ConfirmingPayment({
   // the spinner for the full poll timeout. Leaving never cancels the booking here
   // (a payment may still be in flight), the hold simply expires on its own.
   const [showEscape, setShowEscape] = useState(false)
+  // Rollout customers wait for KPay's final answer (2 s before a non-destructive way
+  // back is offered; polling continues underneath and swaps in the ticket if paid); everyone else keeps the previous 3 s behaviour.
+  const escapeDelayMs = freeze ? 2000 : 3000
   useEffect(() => {
     if (reason) return
-    const timer = setTimeout(() => setShowEscape(true), 3000)
+    const timer = setTimeout(() => setShowEscape(true), escapeDelayMs)
     return () => clearTimeout(timer)
-  }, [reason])
+  }, [reason, escapeDelayMs])
 
   // KPay gives no cancel signal on return, so a still-pending order after 3 s is
   // shown as "payment not received". Polling continues underneath: if the payment
   // lands, the parent swaps this screen for the ticket.
-  const shownReason: PaymentRecoveryReason | null = reason ?? (showEscape ? "not_received" : null)
+  const shownReason: PaymentRecoveryReason | null = authRequired ? null : reason ?? (!freeze && showEscape ? "not_received" : null)
+
+  if (limitedSuccess !== null) {
+    return (
+      <div className="screen-content" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "calc(100dvh - 80px)", textAlign: "center", gap: 12, padding: "24px 20px" }}>
+        <p style={{ fontSize: 18, fontWeight: 700, color: tokens.colors.text }}>{t("kpay_success")}</p>
+        <p style={{ fontSize: 14, color: tokens.colors.textMuted, maxWidth: 360 }}>{t("kpay_success_desc")}</p>
+        {limitedSuccess ? <p style={{ fontSize: 12, color: tokens.colors.textFaint }}>{limitedSuccess}</p> : null}
+        <a
+          href={`/login?returnUrl=${encodeURIComponent("/member")}`}
+          style={{ marginTop: 8, minHeight: 44, display: "inline-flex", alignItems: "center", padding: "0 20px", borderRadius: 12, background: tokens.colors.brand, color: "#000", fontSize: 15, fontWeight: 700, textDecoration: "none" }}
+        >
+          {t("confirm_login_cta")}
+        </a>
+      </div>
+    )
+  }
+
+  if (authRequired) {
+    return (
+      <div className="screen-content" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "calc(100dvh - 80px)", textAlign: "center", gap: 12, padding: "24px 20px" }}>
+        <p style={{ fontSize: 18, fontWeight: 700, color: tokens.colors.text }}>{t("confirm_login_title")}</p>
+        <p style={{ fontSize: 14, color: tokens.colors.textMuted, maxWidth: 360 }}>{t("confirm_login_desc")}</p>
+        <a
+          href={`/login?returnUrl=${encodeURIComponent(`/book?bookingId=${bookingId}&redirect_status=returned`)}`}
+          style={{ marginTop: 8, minHeight: 44, display: "inline-flex", alignItems: "center", padding: "0 20px", borderRadius: 12, background: tokens.colors.brand, color: "#000", fontSize: 15, fontWeight: 700, textDecoration: "none" }}
+        >
+          {t("confirm_login_cta")}
+        </a>
+      </div>
+    )
+  }
+
+  if (review) {
+    return (
+      <div className="screen-content" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "calc(100dvh - 80px)", textAlign: "center", gap: 12, padding: "24px 20px" }}>
+        <p style={{ fontSize: 18, fontWeight: 700, color: tokens.colors.text }}>{t("review_title")}</p>
+        <p style={{ fontSize: 14, color: tokens.colors.textMuted, maxWidth: 360 }}>{t("review_desc")}</p>
+        <div style={{ width: "100%", maxWidth: 380 }}>
+          <PaymentReferencePanel reference={reference} stateCode={stateCode} bookingId={bookingId} />
+        </div>
+      </div>
+    )
+  }
 
   if (shownReason) {
     return (
+      <>
       <PaymentRecoveryScreen
         reason={shownReason}
         holdActive={hold.active}
@@ -3792,6 +4033,11 @@ function ConfirmingPayment({
         onBackToSlots={shownReason === "not_received" ? onCancelBooking : onBackToSlots}
         supportPhone={t("support_phone")}
         supportEmail={t("support_email")}
+        supportMessage={buildSupportMessage(t("payref_whatsapp_msg"), {
+          code: reference?.code ?? bookingId.slice(0, 8),
+          order: reference?.orderTail ?? "-",
+          state: `${stateCode ?? "-"}/${shownReason}`,
+        })}
         labels={{
           title: t("recovery_title"),
           reasonFailed: t("recovery_reason_failed"),
@@ -3811,6 +4057,12 @@ function ConfirmingPayment({
           supportEmail: t("recovery_support_email"),
         }}
       />
+      {freeze ? (
+        <div style={{ maxWidth: 380, margin: "0 auto", padding: "0 20px 24px" }}>
+          <PaymentReferencePanel reference={reference} stateCode={stateCode} bookingId={bookingId} />
+        </div>
+      ) : null}
+      </>
     )
   }
 
@@ -3828,14 +4080,28 @@ function ConfirmingPayment({
         padding: "24px 20px",
       }}
     >
-      <LoadingGif label={tCommon("loading")} />
-      <p data-cms-key="book.pay.confirming" style={{ fontSize: 16, color: tokens.colors.text }}>
-        {t("confirming")}
-      </p>
+      {freeze && showEscape ? (
+        <>
+          <p style={{ fontSize: 18, fontWeight: 700, color: tokens.colors.text }}>{t("confirm_not_yet_title")}</p>
+          <p style={{ fontSize: 14, color: tokens.colors.textMuted, maxWidth: 340 }}>{t("confirm_not_yet_desc")}</p>
+        </>
+      ) : (
+        <>
+          <LoadingGif label={tCommon("loading")} />
+          <p data-cms-key="book.pay.confirming" style={{ fontSize: 16, color: tokens.colors.text }}>
+            {t("confirming")}
+          </p>
+        </>
+      )}
+      {freeze && !showEscape ? (
+        <p style={{ fontSize: 13, color: tokens.colors.textMuted, maxWidth: 340 }}>{t("confirm_waiting_note")}</p>
+      ) : null}
       {showEscape && (
         <button
           type="button"
-          onClick={onBackToSlots}
+          onClick={freeze
+            ? () => { window.location.href = `/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=methods` }
+            : onBackToSlots}
           style={{
             minHeight: 44,
             padding: "0 20px",
@@ -3846,9 +4112,14 @@ function ConfirmingPayment({
             cursor: "pointer",
           }}
         >
-          {t("recovery_back_to_slots")}
+          {freeze ? t("confirm_back_to_methods") : t("recovery_back_to_slots")}
         </button>
       )}
+      {freeze ? (
+        <div style={{ width: "100%", maxWidth: 380 }}>
+          <PaymentReferencePanel reference={reference} stateCode={stateCode} bookingId={bookingId} />
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -3867,11 +4138,24 @@ function ConfirmingPaymentContainer({
   reason,
   hold,
   onBackToSlots,
+  freeze,
+  review,
+  reference,
+  stateCode,
+  authRequired,
+  limitedSuccess,
 }: {
   bookingId: string
+  authRequired: boolean
+  /** Booking code when the payment is confirmed but only a no-login token answered; null otherwise. */
+  limitedSuccess: string | null
   reason: PaymentRecoveryReason | null
   hold: OrderHoldState
   onBackToSlots: () => void
+  freeze: boolean
+  review: boolean
+  reference: PaymentReference | null
+  stateCode: string | null
 }) {
   const [retrying, setRetrying] = useState(false)
   const [retryError, setRetryError] = useState<string | null>(null)
@@ -3926,12 +4210,21 @@ function ConfirmingPaymentContainer({
       }
     } catch {}
     try {
-      await fetch("/api/checkout/cancel", {
+      const cancelRes = await fetch("/api/checkout/cancel", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ bookingId }),
         keepalive: true,
       })
+      if (cancelRes.status === 409) {
+        // The order was paid after all: never send the customer back to the slots. Reload so
+        // the status poll confirms the booking.
+        const payload: unknown = await cancelRes.json().catch(() => null)
+        if (payload && typeof payload === "object" && (payload as Record<string, unknown>).error === "payment_received") {
+          window.location.reload()
+          return
+        }
+      }
     } catch {}
     onBackToSlots()
   }, [bookingId, onBackToSlots])
@@ -3945,6 +4238,13 @@ function ConfirmingPaymentContainer({
       onRetry={handleRetry}
       onBackToSlots={onBackToSlots}
       onCancelBooking={handleCancelBooking}
+      bookingId={bookingId}
+      freeze={freeze}
+      review={review}
+      reference={reference}
+      stateCode={stateCode}
+      authRequired={authRequired}
+      limitedSuccess={limitedSuccess}
     />
   )
 }
@@ -3959,6 +4259,40 @@ export default function BookPage() {
   const t = useTranslations("book")
   const router = useRouter()
   const [screen, setScreen] = useState(0)
+
+  // A customer who paid at KPay and then closed the browser / app comes back to a bare /book,
+  // with no sessionStorage to resume from. If the server knows of a checkout still in flight (a
+  // KPay order opened in the last 45 min, or a booking confirmed in the last 15 min), open the
+  // payment status screen for it instead of an empty slot picker. At most once per booking per
+  // browser session, so choosing "back to payment methods" never loops.
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("bookingId") || params.get("redirect_status") || params.get("payment_intent")) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch("/api/checkout/active", { cache: "no-store" })
+        if (!res.ok || cancelled) return
+        const json: unknown = await res.json().catch(() => null)
+        const active = json && typeof json === "object" ? (json as { active?: { bookingId?: unknown } | null }).active : null
+        const id = active && typeof active.bookingId === "string" ? active.bookingId : null
+        if (!id) return
+        const seenKey = `activeCheckoutOpened:${id}`
+        try {
+          if (sessionStorage.getItem(seenKey)) return
+          sessionStorage.setItem(seenKey, "1")
+        } catch {
+          return
+        }
+        if (cancelled) return
+        window.location.replace(`/book?bookingId=${encodeURIComponent(id)}&redirect_status=returned`)
+      } catch {
+        // best effort: the normal slot picker stays usable
+      }
+    })()
+    return () => { cancelled = true }
+  }, [])
 
   // Step labels from i18n so the progress bar matches the page locale
   const STEPS = [
@@ -4212,6 +4546,7 @@ export default function BookPage() {
     if (confirmedBooking && typeof window !== "undefined") {
       try {
         sessionStorage.removeItem("bookingSelection")
+        sessionStorage.removeItem("pilotExtend")
         sessionStorage.removeItem("pendingBooking")
         clearKPayPersistedState()
       } catch {}
@@ -4284,6 +4619,19 @@ export default function BookPage() {
       return
     }
 
+    // Confirm-page-first handoff: the payment page navigated here instead of opening the
+    // gateway itself. Open it from this page so the history entry the customer comes back
+    // to (Back / the gateway return link) is this read-only status screen, never the
+    // payment-method picker. The stash is consumed once, so a refresh cannot replay it.
+    const handoff = redirectStatus === "returned" ? takeGatewayHandoff(bId) : null
+    if (handoff) {
+      if (handoff.kind === "form-post") {
+        submitGatewayForm(handoff.payInfo)
+      } else {
+        window.location.href = handoff.payInfo
+      }
+    }
+
     // A KPay return is deliberately neutral: only the authenticated status
     // endpoint can decide whether payment failed or the booking was confirmed.
     // The provider return is handled by the status poll below. Clear the
@@ -4301,6 +4649,8 @@ export default function BookPage() {
   // payload so Screen4 can reuse the established ticket/printer animation.
   useEffect(() => {
     if (!confirmBookingId || confirmResult.status !== "success") return
+    // Signed-token answer (no session): the full ticket cannot be loaded; a short success screen is shown instead.
+    if (confirmResult.limited) return
     let cancelled = false
     const loadConfirmation = async () => {
       try {
@@ -4316,7 +4666,7 @@ export default function BookPage() {
     }
     void loadConfirmation()
     return () => { cancelled = true }
-  }, [confirmBookingId, confirmResult.status])
+  }, [confirmBookingId, confirmResult.status, confirmResult.limited])
 
   useEffect(() => {
     const { status } = confirmResult
@@ -4385,6 +4735,23 @@ export default function BookPage() {
   useEffect(() => {
     let cancelled = false
     ;(async () => {
+      // Session-aware: periods include 連訂 rates (and the 20-min cutoff) only
+      // when pricing v2 applies to this viewer. Falls back to the public
+      // pricing_rates row, then DEFAULT_PERIODS, exactly as before.
+      try {
+        const res = await fetch("/api/pricing/periods", { cache: "no-store" })
+        if (res.ok) {
+          const json = (await res.json()) as { periods?: PricingPeriod[]; cutoffMinutes?: number }
+          if (!cancelled && Array.isArray(json.periods) && json.periods.length > 0) {
+            setPeriods(json.periods)
+            if (typeof json.cutoffMinutes === "number") setClientSlotCutoffMinutes(json.cutoffMinutes)
+            setPricingReady(true)
+            return
+          }
+        }
+      } catch {
+        // fall through to the public config row
+      }
       const supabase = createClient()
       const { data, error } = await supabase
         .from("config")
@@ -4396,7 +4763,6 @@ export default function BookPage() {
         setPeriods(pricingRatesToPeriods(rates))
         setPricingReady(true)
       } else if (!cancelled) {
-        // Fallback is being used
         if (!pricingFallbackWarningLogged.current) {
           console.warn('[booking] pricing_rates not found or invalid, using DEFAULT_PERIODS')
           pricingFallbackWarningLogged.current = true
@@ -4520,6 +4886,11 @@ export default function BookPage() {
         {/* Screen content — overflow-x:clip hides the horizontal wizard slide
             without creating a scroll container (which would trap position:sticky). */}
         <div style={{ position: "relative", overflowX: "clip", flex: 1 }}>
+          {screen <= 2 && !confirmBookingId ? (
+            <div style={{ padding: "0 16px" }}>
+              <InAppBrowserNotice />
+            </div>
+          ) : null}
           <AnimatePresence mode="wait" custom={direction.current} initial={false}>
             {screen === 0 && (
               <motion.div
@@ -4638,6 +5009,12 @@ export default function BookPage() {
                     bookingId={confirmBookingId}
                     reason={confirmRecoveryReason}
                     hold={confirmResult.hold}
+                    freeze={confirmResult.freeze}
+                    review={confirmResult.status === "payment_review"}
+                    reference={confirmResult.ref}
+                    stateCode={confirmResult.stateCode}
+                    authRequired={confirmResult.authRequired}
+                    limitedSuccess={confirmResult.status === "success" && confirmResult.limited ? (confirmResult.code ?? "") : null}
                     onBackToSlots={() => {
                       clearKPayPersistedState()
                       setKpayResumeData(null)

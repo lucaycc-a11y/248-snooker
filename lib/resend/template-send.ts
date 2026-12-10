@@ -7,10 +7,18 @@ import { getStripe } from '@/lib/stripe/server'
 import {
   bookingConfirmationTemplate,
   bookingConfirmationQrImageHtml,
+  bookingConfirmationMemberCardHtml,
+  BOOKING_QR_HEADING,
+  BOOKING_MEMBER_CARD_HEADING,
+  MEMBER_CARD_QR_TILE_RE,
   bookingConfirmationQrUnavailableHtml,
+  bookingConfirmationWalletButtonHtml,
 } from './templates/booking-confirmation'
+import { isWalletEnabled } from '@/lib/wallet/apple-gate'
 import { SITE_CONTACT } from '@/lib/site/contact'
 import { ADDRESS, MAPS_URL } from '@/lib/site/nap'
+import { isAdminUserId } from '@/lib/feature/v802'
+import { venueAddressBlockNewHtml, arrivalPhotosHtmlNew } from './templates/booking-confirmation'
 
 /* ── Constants ────────────────────────────────────────────────────────────── */
 
@@ -265,6 +273,9 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
   // PNG sent as an inline (cid:) attachment. Gmail strips data: URIs and inline SVG,
   // and the payload must never appear in a public URL. On failure the email still
   // sends with a text fallback instead of a broken <img>, and the error is logged.
+  // Membership-card layout is admin-only for now; everyone else keeps the plain QR block.
+  const isAdminRecipient = await isAdminUserId(booking.user_id)
+  let useMemberCard = false
   let attachments: InlineAttachment[] = []
   let qrImageHtml: string
   try {
@@ -281,7 +292,12 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
       contentType: 'image/png',
       inlineContentId: QR_CONTENT_ID,
     }]
-    qrImageHtml = bookingConfirmationQrImageHtml(QR_CONTENT_ID)
+    if (isAdminRecipient) {
+      useMemberCard = true
+      qrImageHtml = bookingConfirmationMemberCardHtml({ name: customerName, memberCode: qrContent, cid: QR_CONTENT_ID })
+    } else {
+      qrImageHtml = bookingConfirmationQrImageHtml(QR_CONTENT_ID)
+    }
   } catch (qrErr) {
     const message = qrErr instanceof Error ? qrErr.message : String(qrErr)
     console.error('[template-send] QR PNG generation failed, sending without QR', { bookingId, error: message })
@@ -289,11 +305,22 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     qrImageHtml = bookingConfirmationQrUnavailableHtml
   }
 
+  // Apple Wallet button: only for super admins and members on the wallet beta list.
+  const walletButtonHtml = (await isWalletEnabled(booking.user_id))
+    ? bookingConfirmationWalletButtonHtml(
+        'https://space8.com.hk/api/wallet/apple-pass',
+        'https://space8.com.hk/wallet/add-to-apple-wallet-zh-hk.png',
+      )
+    : ''
+
   // Booking detail URL — link to member dashboard
   const bookingDetailUrl = `https://space8.com.hk/member`
 
   // Member access deep-link — open the access guide tab directly.
   const memberEntryUrl = `https://space8.com.hk/member?tab=access`
+
+  const venueAddressBlockHtml = venueAddressBlockNewHtml(ADDRESS.venuePageZh, ADDRESS.unitZh, VENUE_ADDRESS)
+  const arrivalPhotosHtml = arrivalPhotosHtmlNew
 
   // WhatsApp number
   const whatsappNumber = await getWhatsAppNumber()
@@ -302,7 +329,7 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
   const currentYear = String(new Date().getFullYear())
 
   // ── Load template and substitute ───────────────────────────────────────────
-  const html = renderTemplate('booking-confirmation.html', {
+  let html = renderTemplate('booking-confirmation.html', {
     '{{customerName}}': customerName,
     '{{customerEmail}}': customerEmail,
     '{{venueDisplayName}}': venueDisplayName,
@@ -313,6 +340,7 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     '{{bookingReference}}': booking.booking_reference ?? '',
     '{{humanCode}}': booking.human_code ?? '',
     '{{qrImageHtml}}': qrImageHtml,
+    '{{walletButtonHtml}}': walletButtonHtml,
     '{{totalPrice}}': String(totalPrice),
     '{{paymentMethod}}': paymentMethodDisplay,
     '{{paymentMethodIconHtml}}': paymentMethodIconHtml,
@@ -321,9 +349,14 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     '{{bookingDetailUrl}}': bookingDetailUrl,
     '{{memberEntryUrl}}': memberEntryUrl,
     '{{venueAddress}}': VENUE_ADDRESS,
+    '{{venueAddressBlockHtml}}': venueAddressBlockHtml,
+    '{{arrivalPhotosHtml}}': arrivalPhotosHtml,
     '{{googleMapsUrl}}': GOOGLE_MAPS_URL,
     '{{currentYear}}': currentYear,
   })
+
+  // Admin-only membership card: swap the heading to match (first occurrence is the heading).
+  if (useMemberCard) html = html.replace(BOOKING_QR_HEADING, BOOKING_MEMBER_CARD_HEADING)
 
   const subject = `預約確認 · Space8 · ${bookingDate} ${startTime}–${endTime}`
 
@@ -331,6 +364,10 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
 }
 
 export async function sendBookingConfirmation(bookingId: string): Promise<{ emailId: string | null }> {
+  // Admin iOS push (deduped per booking, never throws) — runs for every confirmation path.
+  const { notifyNewBooking } = await import('@/lib/push/admin-notify')
+  await notifyNewBooking(bookingId)
+
   const rendered = await renderBookingConfirmationHtml(bookingId)
   const { subject, to, userId } = rendered
   let { html, attachments } = rendered
@@ -353,6 +390,8 @@ export async function sendBookingConfirmation(bookingId: string): Promise<{ emai
     console.error('[template-send] send with QR attachment failed, retrying without QR', { bookingId, error: firstError })
     await logQrFailure(userId, bookingId, `qr_attachment_failed: ${firstError}`)
     html = html.replace(bookingConfirmationQrImageHtml(QR_CONTENT_ID), bookingConfirmationQrUnavailableHtml)
+    // Membership-card variant: drop just the QR tile (the card itself still shows the member ID).
+    html = html.replace(MEMBER_CARD_QR_TILE_RE, '')
     attachments = []
     result = await resend.emails.send({ from, to, subject, html })
   }

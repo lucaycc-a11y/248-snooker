@@ -1,3 +1,4 @@
+import { mintReturnTokenFor } from '@/lib/payments/return-token'
 import { NextResponse } from 'next/server'
 import { randomUUID } from 'node:crypto'
 import type { Json } from '@/lib/supabase/database.types'
@@ -17,6 +18,8 @@ import {
 import { calculatePrice } from '@/lib/pricing'
 import { humanReadableCode } from '@/lib/qr/jwt'
 import { prepareCheckout, prepareFailureStatus, releaseCheckoutHolds } from '@/lib/checkout/prepare'
+import { releaseStaleCheckout } from '@/lib/checkout/release-stale'
+import { getAccountCheckoutLock } from '@/lib/checkout/supersede'
 import { parseRpc, isLockSlotResult, isLockSlotsResult } from '@/lib/supabase/rpc-parse'
 import { withSecurity } from '@/lib/security/api-wrapper'
 import { logSiteError } from '@/lib/errors/log'
@@ -420,6 +423,19 @@ async function handleAdminKpayCreate(req: Request) {
     // for the same wallet credits twice and fail with insufficient_credits.
     const reusedRows = blocks.length > 0 ? await findReusableBookings(service, adminUserId, blocks) : null
     if (reusedRows && reusedRows.length > 0) {
+      const reuseLock = await getAccountCheckoutLock(service, adminUserId, new URL(req.url).hostname, {
+        bookingId: String(reusedRows[0].id),
+        orderGroupId: typeof reusedRows[0].order_group_id === 'string' ? reusedRows[0].order_group_id : null,
+      })
+      if (reuseLock.paidBookingId) {
+        return NextResponse.json({ error: 'payment_received', bookingId: reuseLock.paidBookingId }, { status: 409 })
+      }
+      if (reuseLock.lockedBookingId) {
+        return NextResponse.json(
+          { error: 'checkout_locked', bookingId: reuseLock.lockedBookingId, lockedUntil: reuseLock.lockedUntil },
+          { status: 409 },
+        )
+      }
       let reusedSubtotal = 0
       let reusedCredit = 0
       let reusedPromo = 0
@@ -453,6 +469,19 @@ async function handleAdminKpayCreate(req: Request) {
       discount.kind =
         reusedCredit > 0 && reusedPromo > 0 ? 'both' : reusedCredit > 0 ? 'credits' : reusedPromo > 0 ? 'promo' : 'none'
     } else {
+    // Account lock (same rule as /api/checkout/create): another checkout of this account still has
+    // a payable KPay order, so a second one must not start and re-use its credit.
+    const accountLock = await getAccountCheckoutLock(service, adminUserId, new URL(req.url).hostname)
+    if (accountLock.paidBookingId) {
+      return NextResponse.json({ error: 'payment_received', bookingId: accountLock.paidBookingId }, { status: 409 })
+    }
+    if (accountLock.lockedBookingId) {
+      return NextResponse.json(
+        { error: 'checkout_locked', bookingId: accountLock.lockedBookingId, lockedUntil: accountLock.lockedUntil },
+        { status: 409 },
+      )
+    }
+
     // ── 5. Lock the real slot(s) ──────────────────────────────────────────
     const periods = await loadPeriods()
     const tier = await resolveTierForUser(adminUserId)
@@ -700,12 +729,33 @@ async function handleAdminKpayCreate(req: Request) {
           afterValue: mismatchAudit,
           ipAddress: ip,
         })
+        // An ADOPTED booking (not created by this request) survives the abort
+        // above, still carrying its old discount selection and any live provider
+        // order. Return its id so the client can release it through
+        // /api/checkout/cancel; otherwise every retry re-adopts the same locked
+        // booking and hits this mismatch forever.
+        const staleBookingId = createdBookingIds.length === 0 ? bookingIds[0] ?? null : null
+        // Release the stale booking here instead of relying on the browser to ask for it: a
+        // page that does not send the follow-up cancel (older cached JS, closed tab) would
+        // otherwise re-adopt the same locked booking on every attempt. A PAID order is never
+        // released. `released: true` tells the page it can create a fresh order straight away.
+        const staleReleased = staleBookingId
+          ? await releaseStaleCheckout(service, {
+              userId: adminUserId,
+              bookingId: staleBookingId,
+              hostname: new URL(req.url).hostname,
+              reason: 'price_changed_open_order_released',
+            })
+          : false
         return NextResponse.json(
           {
             error: 'price_changed',
             code: 'price_changed',
             total: bookingTotal,
             walletApplied: discount.creditDiscount,
+            released: staleReleased,
+            ...(staleBookingId ? { bookingId: staleBookingId } : {}),
+            ...(staleBookingId && orderGroupId ? { orderGroupId } : {}),
           },
           { status: 409 },
         )
@@ -752,6 +802,8 @@ async function handleAdminKpayCreate(req: Request) {
     const baseOutTradeNo = humanReadableCode(primaryBookingId)
     const outTradeNo = `${baseOutTradeNo}-A${Date.now().toString(36).toUpperCase()}`
     const idempotencyKey = `${primaryBookingId}:${Date.now()}`
+    // v4.2.0 (test): same no-login return token as the public checkout (flag + secret gated).
+    const returnToken = await mintReturnTokenFor(adminUserId, primaryBookingId)
 
     const { data: claimData, error: claimErr } = await service.rpc('claim_payment_attempt', {
       p_booking_id: primaryBookingId,
@@ -788,6 +840,7 @@ async function handleAdminKpayCreate(req: Request) {
         method: paymentMethod as PaymentMethod,
         mode,
         baseUrl: new URL(req.url).origin,
+        ...(returnToken ? { returnToken } : {}),
       })
     } catch (err) {
       const e = err as Error
@@ -830,7 +883,26 @@ async function handleAdminKpayCreate(req: Request) {
       return NextResponse.json({ error: friendlyError }, { status: 502 })
     }
 
-    // ── 10. Stamp the provider order onto the booking group ───────────────
+    // ── 10. Record the KPay order on the payment attempt ──────────────────
+    // Without this the attempt stays 'claimed' forever: the webhook's
+    // complete_payment_attempt only matches 'pending' rows with an order number,
+    // so a paid booking kept an open attempt and the reconcile cron treated it
+    // as "no order created". Same call the public route makes.
+    if (attemptId) {
+      const { error: finalizeErr } = await service.rpc('finalize_payment_attempt', {
+        p_attempt_id: attemptId,
+        p_provider_order_no: created.providerOrderNo,
+      })
+      if (finalizeErr) {
+        console.error('[payment-dev/kpay] finalize_payment_attempt failed', {
+          bookingId: primaryBookingId,
+          attemptId,
+          message: finalizeErr.message,
+        })
+      }
+    }
+
+    // ── 10b. Stamp the provider order onto the booking group ──────────────
     await service
       .from('bookings')
       .update({

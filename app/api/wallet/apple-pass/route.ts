@@ -1,112 +1,156 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { PKPass } from 'passkit-generator'
-import path from 'path'
+import { readFile, readdir } from 'node:fs/promises'
+import path from 'node:path'
+import { createClient } from '@/lib/supabase/server'
 import { getWalletMember, TIER_DISPLAY } from '@/lib/wallet/shared'
+import { buildPkpass, certIdentity, loadSigner } from '@/lib/wallet/pkpass'
+import { isWalletEnabled, isWalletSuperAdmin } from '@/lib/wallet/apple-gate'
+import { roomName } from '@/lib/member-format'
+import { ADDRESS } from '@/lib/site/nap'
 
+export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+type Booking = { start_time: string; end_time: string; table_number: number; status: string }
+
+const day = new Intl.DateTimeFormat('zh-HK', { timeZone: 'Asia/Hong_Kong', month: 'numeric', day: 'numeric' })
+const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Hong_Kong', hour: '2-digit', minute: '2-digit', hour12: false })
+const when = (b: Booking) =>
+  `${day.format(new Date(b.start_time))} ${clock.format(new Date(b.start_time))}–${clock.format(new Date(b.end_time))}`
+const line = (b: Booking) => `${when(b)} · ${roomName(b.table_number)}`
+
+async function loadBookings(userId: string): Promise<{ upcoming: Booking[]; past: Booking[] }> {
+  const supabase = await createClient()
+  const now = new Date().toISOString()
+  const base = () =>
+    supabase.from('bookings').select('start_time, end_time, table_number, status').eq('user_id', userId)
+  const [next, last] = await Promise.all([
+    base().eq('status', 'confirmed').gte('end_time', now).order('start_time', { ascending: true }).limit(2),
+    base().in('status', ['confirmed', 'completed']).lt('end_time', now).order('start_time', { ascending: false }).limit(1),
+  ])
+  if (next.error || last.error) console.error('[wallet/apple-pass] bookings:', next.error ?? last.error)
+  return { upcoming: (next.data ?? []) as Booking[], past: (last.data ?? []) as Booking[] }
+}
+
+async function templateFiles(tierId: string): Promise<Record<string, Buffer>> {
+  const root = path.join(process.cwd(), 'pass-templates', 'membership.pass')
+  const files: Record<string, Buffer> = {}
+  for (const name of await readdir(root)) {
+    if (name.endsWith('.png') && !name.startsWith('artwork-')) files[name] = await readFile(path.join(root, name))
+    if (name.endsWith('.lproj')) files[`${name}/pass.strings`] = await readFile(path.join(root, name, 'pass.strings'))
+  }
+  for (const [scale, suffix] of [['', ''], ['@2x', '@2x'], ['@3x', '@3x']]) {
+    const art = await readFile(path.join(root, `artwork-${tierId}${scale}.png`))
+    files[`artwork${suffix}.png`] = art
+    files[`background${suffix}.png`] = art
+  }
+  return files
+}
 
 /**
- * GET /api/wallet/apple-pass
+ * GET /api/wallet/apple-pass — signed .pkpass for the signed-in member.
+ * `?check=1` only reports whether the button should be shown.
  *
- * Generates a signed Apple Wallet pass (.pkpass) for the authenticated
- * member and streams it back as a download.  The pass is a `storeCard`
- * matching the Space8 brand (black bg, green accent, trilingual l10n).
- *
- * Env vars required:
- *   APPLE_TEAM_ID          – Apple Developer Team ID
- *   APPLE_PASS_TYPE_ID     – pass type identifier (e.g. pass.com.248.member)
- *   APPLE_PASS_CERT        – PEM (or p12) of the Apple Wallet certificate
- *   APPLE_PASS_CERT_PASSWORD – passphrase for the cert above
- *   APPLE_WWDR_CERT        – Apple WWDR certificate (PEM)
+ * Env: APPLE_PASS_CERT (PEM with certificate + private key), APPLE_PASS_CERT_PASSWORD,
+ * APPLE_WWDR_CERT, APPLE_TEAM_ID. APPLE_PASS_TYPE_ID is read from the certificate when unset.
  */
-export async function GET(_req: NextRequest) {
+export async function GET(req: NextRequest) {
   try {
-    // ── Auth + member data ────────────────────────────────────────────────
-    const member = await getWalletMember()
-    if (!member) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    const enabled = user ? await isWalletEnabled(user.id) : false
+    if (req.nextUrl.searchParams.get('check') === '1') {
+      return NextResponse.json({ enabled, admin: user ? await isWalletSuperAdmin(user.id) : false })
+    }
+    if (!user) {
+      // Opened from an email link: send the browser to sign in, then back here.
+      if (req.headers.get('accept')?.includes('text/html')) {
+        const login = new URL('/login', req.nextUrl.origin)
+        login.searchParams.set('returnUrl', '/api/wallet/apple-pass')
+        return NextResponse.redirect(login)
+      }
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    if (!enabled) return NextResponse.json({ error: 'Not available' }, { status: 403 })
 
-    // ── Certificates from env ─────────────────────────────────────────────
-    const teamId = process.env.APPLE_TEAM_ID
-    const passTypeId = process.env.APPLE_PASS_TYPE_ID ?? 'pass.com.248.member'
-    const signerCert = process.env.APPLE_PASS_CERT
-    const signerKeyPassphrase = process.env.APPLE_PASS_CERT_PASSWORD
-    const wwdr = process.env.APPLE_WWDR_CERT
+    const member = await getWalletMember()
+    if (!member?.memberCode) return NextResponse.json({ error: 'Member code not found' }, { status: 404 })
 
-    if (!teamId || !signerCert || !wwdr) {
-      console.error('[wallet/apple-pass] Missing required env vars (APPLE_TEAM_ID, APPLE_PASS_CERT, APPLE_WWDR_CERT)')
-      return NextResponse.json({ error: 'Server misconfiguration' }, { status: 500 })
+    const { APPLE_PASS_CERT, APPLE_WWDR_CERT, APPLE_PASS_CERT_PASSWORD } = process.env
+    if (!APPLE_PASS_CERT || !APPLE_WWDR_CERT) {
+      console.error('[wallet/apple-pass] Missing APPLE_PASS_CERT or APPLE_WWDR_CERT')
+      return NextResponse.json({ error: 'wallet_not_configured' }, { status: 500 })
+    }
+    let signer
+    try {
+      signer = loadSigner(APPLE_PASS_CERT, APPLE_WWDR_CERT, APPLE_PASS_CERT_PASSWORD)
+    } catch (err) {
+      console.error('[wallet/apple-pass] Certificate error:', err instanceof Error ? err.message : err)
+      return NextResponse.json({ error: 'wallet_cert_invalid' }, { status: 500 })
+    }
+    const identity = certIdentity(signer.cert)
+    const passTypeIdentifier = identity.passTypeId ?? process.env.APPLE_PASS_TYPE_ID
+    const teamIdentifier = identity.teamId ?? process.env.APPLE_TEAM_ID
+    if (!passTypeIdentifier || !teamIdentifier) {
+      return NextResponse.json({ error: 'wallet_not_configured' }, { status: 500 })
     }
 
-    // ── Build pass from folder model ──────────────────────────────────────
-    const modelPath = path.join(process.cwd(), 'pass-templates', 'membership.pass')
-
-    const pass = await PKPass.from(
-      {
-        model: modelPath,
-        certificates: {
-          wwdr,
-          signerCert,
-          signerKey: signerCert, // same cert file; passkit-generator uses signerKey separately
-          signerKeyPassphrase,
-        },
-      },
-      {
-        // Override template placeholders with live data
-        serialNumber: member.memberCode,
-        passTypeIdentifier: passTypeId,
-        teamIdentifier: teamId,
-        description: `SPACE8 Member — ${member.displayName}`,
-      },
-    )
-
-    // ── Populate fields ───────────────────────────────────────────────────
-    // Fields are FieldsArray instances (extends Array). Push items rather than
-    // reassign, because the type setter resets them.
-    const tierName = TIER_DISPLAY[member.tierId]?.en ?? member.tierId
-
-    pass.primaryFields.push(
-      { key: 'member', label: 'MEMBER_LABEL', value: member.displayName },
-    )
-
-    pass.secondaryFields.push(
-      { key: 'tier', label: 'TIER_LABEL', value: tierName },
+    const { upcoming, past } = await loadBookings(user.id)
+    const [next, after] = upcoming
+    const none = 'NONE_VALUE'
+    const header = [{ key: 'member', label: 'MEMBER_LABEL', value: member.displayName }]
+    const nextField = { key: 'next', label: 'NEXT_LABEL', value: next ? when(next) : none, changeMessage: '%@' }
+    const roomField = { key: 'room', label: 'ROOM_LABEL', value: next ? roomName(next.table_number) : '—' }
+    const afterField = { key: 'after', label: 'AFTER_LABEL', value: after ? when(after) : '—' }
+    const lastField = { key: 'last', label: 'LAST_LABEL', value: past[0] ? line(past[0]) : '—' }
+    const backFields = [
+      { key: 'upcoming', label: 'UPCOMING_LABEL', value: upcoming.length ? upcoming.map(line).join('\n') : none },
+      { key: 'recent', label: 'LAST_LABEL', value: past[0] ? line(past[0]) : none },
+      { key: 'code', label: 'CODE_LABEL', value: member.memberCode },
       { key: 'points', label: 'POINTS_LABEL', value: String(member.points) },
-    )
-
-    if (member.latestBooking) {
-      pass.auxiliaryFields.push({
-        key: 'latestBooking',
-        label: 'NEXT_BOOKING_LABEL',
-        value: `${member.latestBooking.date} ${member.latestBooking.startTime}`,
-      })
-    } else {
-      pass.auxiliaryFields.push({
-        key: 'latestBooking',
-        label: 'NEXT_BOOKING_LABEL',
-        value: 'NO_BOOKING_VALUE',
-      })
+      { key: 'address', label: 'ADDRESS_LABEL', value: `${ADDRESS.publicZh} ${ADDRESS.unitZh}` },
+      { key: 'website', label: 'WEBSITE_LABEL', value: 'https://space8.com.hk' },
+    ]
+    const barcode = {
+      format: 'PKBarcodeFormatQR',
+      message: member.memberCode,
+      messageEncoding: 'iso-8859-1',
+      altText: member.memberCode,
     }
 
-    // ── Barcode (QR) ──────────────────────────────────────────────────────
-    pass.setBarcodes(member.memberCode)
+    const passJson = {
+      formatVersion: 1,
+      passTypeIdentifier,
+      teamIdentifier,
+      serialNumber: member.memberCode,
+      organizationName: 'SPACE8',
+      description: 'SPACE8 Member Card',
+      backgroundColor: 'rgb(29,15,94)',
+      foregroundColor: 'rgb(255,255,255)',
+      labelColor: 'rgb(200,190,232)',
+      barcodes: [barcode],
+      // iOS 27+: full-bleed artwork. Older iOS falls back to `generic`.
+      posterGeneric: { headerFields: header, primaryFields: [nextField, roomField], backFields },
+      generic: {
+        headerFields: header,
+        primaryFields: [{ key: 'tier', label: 'TIER_LABEL', value: TIER_DISPLAY[member.tierId].zhHK }],
+        secondaryFields: [nextField, roomField],
+        auxiliaryFields: [afterField, lastField],
+        backFields,
+      },
+    }
 
-    // The `.lproj` pass.strings files were already loaded into the pass by
-    // addBuffer() during PKPass.from() (see PKPass.js addBuffer → localize),
-    // so field labels/values that match keys there ("MEMBER_LABEL",
-    // "NO_BOOKING_VALUE", …) resolve per the device language automatically.
-
-    // ── Export ────────────────────────────────────────────────────────────
-    const buffer = pass.getAsBuffer()
+    const files = await templateFiles(member.tierId)
+    files['pass.json'] = Buffer.from(JSON.stringify(passJson))
+    const buffer = buildPkpass(files, signer)
 
     return new NextResponse(new Uint8Array(buffer), {
       status: 200,
       headers: {
         'Content-Type': 'application/vnd.apple.pkpass',
-        'Content-Disposition': `attachment; filename="SPACE8_Member.pkpass"`,
+        'Content-Disposition': 'attachment; filename="SPACE8_Member.pkpass"',
         'Content-Length': String(buffer.length),
+        'Cache-Control': 'no-store',
       },
     })
   } catch (err) {

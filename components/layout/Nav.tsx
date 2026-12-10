@@ -1,5 +1,6 @@
 'use client'
 
+import { useIsAdmin } from '@/lib/feature/use-is-admin'
 import { useState, useEffect } from 'react'
 import type { CSSProperties } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -19,6 +20,8 @@ import { liquidGlass } from '@/lib/ui/liquid-glass'
 import { AuthModal } from '@/components/auth/AuthModal'
 import { createClient } from '@/lib/supabase/client'
 import { resolveNavThemeFromElement } from '@/lib/nav-theme'
+import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
+import { GUIDES_PUBLIC } from '@/lib/guides/config'
 
 const navItems = [
   { href: '/', key: 'home' },
@@ -59,6 +62,18 @@ export default function Nav() {
   const router = useRouter()
   const locale = useLocale()
   const t = useTranslations('nav')
+  const isAdmin = useIsAdmin()
+  // Space Pilot (beta) shows in the nav for everyone once SPACEPILOT_PUBLIC is on, else admin-only.
+  const pilotItem = { href: '/spacepilot', key: 'spacepilot' } as const
+  // Space Pilot sits just above Membership.
+  const withPilot: ReadonlyArray<{ href: string; key: string }> = SPACEPILOT_PUBLIC || isAdmin
+    ? [...navItems.filter((i) => i.key !== 'membership'), pilotItem, ...navItems.filter((i) => i.key === 'membership')]
+    : navItems
+  // Guides sit right after Blog; admin-only until GUIDES_PUBLIC is switched on.
+  const guidesItem = { href: '/guides', key: 'guides' } as const
+  const links: ReadonlyArray<{ href: string; key: string }> = GUIDES_PUBLIC || isAdmin
+    ? withPilot.flatMap((i) => (i.key === 'blog' ? [i, guidesItem] : [i]))
+    : withPilot
 
   // Locale-aware returnUrl for OAuth redirects (re-attaches locale prefix for non-default locales)
   const returnUrl = locale === DEFAULT_LOCALE ? pathname : `/${locale}${pathname}`
@@ -213,7 +228,7 @@ export default function Nav() {
   // no longer stays trapped in the dark mobile treatment.
   const effectiveTheme: NavTheme = menuOpen ? 'dark' : theme
   const linkColor = effectiveTheme === 'dark' ? '#FFFFFF' : '#1A1A1A'
-  const memberLabel = loggedIn ? t('member') : t('login')
+  const memberLabel = loggedIn ? t('my_account') : t('login')
 
   function MemberIcon({ size = 20 }: { size?: number }) {
     if (avatarUrl) {
@@ -221,7 +236,7 @@ export default function Nav() {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={avatarUrl}
-          alt={t('member')}
+          alt={t('my_account')}
           style={{
             width: size + 16,
             height: size + 16,
@@ -358,11 +373,11 @@ export default function Nav() {
             ...pillStyle(theme),
             display: 'none',
             alignItems: 'center',
-            gap: 24,
-            padding: '11px 26px',
+            gap: 16,
+            padding: '9px 20px',
           }}
         >
-          {navItems.map((item) => {
+          {links.map((item) => {
             const active = pathname === item.href
             return (
               <Link
@@ -370,7 +385,8 @@ export default function Nav() {
                 href={item.href}
                 data-cms-key={`nav.link.${item.key}`}
                 style={{
-                  fontSize: 14,
+                  ...(item.key === 'spacepilot' ? { fontFamily: "'Good Times', sans-serif", letterSpacing: '0.04em' } : {}),
+                  fontSize: item.key === 'spacepilot' ? 12 : 13,
                   fontWeight: 500,
                   color: active ? tokens.colors.brand : linkColor,
                   textDecoration: 'none',
@@ -612,13 +628,14 @@ export default function Nav() {
                 width: '100%',
               }}
             >
-              {navItems.map((item) => (
+              {links.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
                   data-cms-key={`nav.link.${item.key}`}
                   style={{
+                    ...(item.key === 'spacepilot' ? { fontFamily: "'Good Times', sans-serif", letterSpacing: '0.04em' } : {}),
                     fontSize: 30,
                     fontWeight: 600,
                     color: pathname === item.href ? tokens.colors.brand : tokens.colors.text,
@@ -647,7 +664,7 @@ export default function Nav() {
                   }}
                 >
                   <MemberIcon size={12} />
-                  {navText('member', 'Member')}
+                  {t('my_account')}
                 </PlainLink>
               )}
 

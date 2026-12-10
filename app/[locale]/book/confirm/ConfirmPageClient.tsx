@@ -6,6 +6,8 @@ import { useOrderConfirmationPolling } from "@/lib/booking/useOrderConfirmationP
 import { trackBookingConversion } from "@/lib/analytics/gtag"
 import { PaymentRecoveryScreen, type PaymentRecoveryReason } from "@/components/checkout/PaymentRecoveryScreen"
 import { LoadingGif } from "@/components/shared/LoadingGif"
+import { PaymentReferencePanel } from "@/components/checkout/PaymentReferencePanel"
+import { submitGatewayForm, takeGatewayHandoff } from "@/lib/checkout/gateway-handoff"
 import { tokens } from "@/app/styles/tokens"
 
 export type ConfirmBookingSummary = {
@@ -24,15 +26,41 @@ export default function ConfirmPageClient({ bookingId, summary = [] }: Props) {
   const [retrying, setRetrying] = useState(false)
   const [retryError, setRetryError] = useState<string | null>(null)
   const result = useOrderConfirmationPolling(bookingId)
-  const conversionFired = useRef(false)
-  // Someone who backs out of the gateway page lands here with nothing paid and
-  // would otherwise watch a spinner for the whole polling timeout. After 3s of
-  // not being confirmed, offer a way out that releases the slot.
-  const [showEscape, setShowEscape] = useState(false)
+  // Confirm-page-first handoff: the payment page navigated here instead of opening the
+  // gateway itself. Open the gateway from this page, so the history entry the customer
+  // returns to is this read-only page, never the payment-method picker.
+  const [handingOff, setHandingOff] = useState(false)
   useEffect(() => {
-    const timer = setTimeout(() => setShowEscape(true), 3000)
+    const handoff = takeGatewayHandoff(bookingId)
+    if (handoff) {
+      setHandingOff(true)
+      if (handoff.kind === "form-post") {
+        if (!submitGatewayForm(handoff.payInfo)) setHandingOff(false)
+      } else {
+        window.location.href = handoff.payInfo
+      }
+    }
+    // Coming back via the browser Back button can restore this page from the
+    // back/forward cache with the "going to payment" state still set.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setHandingOff(false)
+    }
+    window.addEventListener("pageshow", onPageShow)
+    return () => window.removeEventListener("pageshow", onPageShow)
+  }, [bookingId])
+  const conversionFired = useRef(false)
+  // Coming back from the gateway never cancels or fails anything by itself: this page
+  // only reads. KPay gives no "customer backed out" signal, and the order may still be
+  // paid, so the page keeps waiting for KPay's final answer. After 20 s a NON-destructive
+  // way back to the payment methods is offered (the booking, slot and holds stay as they
+  // are; a paid order is still confirmed in the background).
+  const [showEscape, setShowEscape] = useState(false)
+  // Customers outside the freeze rollout keep the previous 3 s escape.
+  const escapeDelayMs = result.freeze ? 20000 : 3000
+  useEffect(() => {
+    const timer = setTimeout(() => setShowEscape(true), escapeDelayMs)
     return () => clearTimeout(timer)
-  }, [])
+  }, [escapeDelayMs])
   const handleLeave = useCallback(async () => {
     // Never cancel a booking that has actually been paid: ask the server first.
     try {
@@ -105,13 +133,30 @@ export default function ConfirmPageClient({ bookingId, summary = [] }: Props) {
     }
   }, [bookingId, retrying, t])
 
-  // Back from the payment page with nothing paid: KPay gives no cancel signal, so
-  // after 3 s of "pending" offer the customer a clear choice instead of a spinner.
-  const shownReason: PaymentRecoveryReason | null =
-    reason ?? (showEscape && result.status !== "success" ? "not_received" : null)
+  // Rollout customers never see "not received" just because they came back; others keep it.
+  // No session in this browser (401): we cannot know the payment state, so never claim
+  // "not received" — ask the customer to sign in instead.
+  const shownReason: PaymentRecoveryReason | null = result.authRequired
+    ? null
+    : reason ?? (!result.freeze && showEscape && result.status !== "success" ? "not_received" : null)
+
+  if (result.authRequired) {
+    return (
+      <main style={styles.wrap}>
+        <section style={styles.card} role="status" aria-live="polite">
+          <h1 style={styles.title}>{t("confirm_login_title")}</h1>
+          <p style={styles.text}>{t("confirm_login_desc")}</p>
+          <a href={`/login?returnUrl=${encodeURIComponent(`/book?bookingId=${bookingId}&redirect_status=returned`)}`} style={styles.memberLink}>
+            {t("confirm_login_cta")}
+          </a>
+        </section>
+      </main>
+    )
+  }
 
   if (shownReason) {
     return (
+      <>
       <PaymentRecoveryScreen
         reason={shownReason}
         holdActive={result.hold.active}
@@ -149,6 +194,24 @@ export default function ConfirmPageClient({ bookingId, summary = [] }: Props) {
           supportEmail: t("recovery_support_email"),
         }}
       />
+      {result.freeze ? (
+        <div style={{ maxWidth: 380, margin: "0 auto", padding: "0 20px 24px" }}>
+          <PaymentReferencePanel reference={result.ref} stateCode={result.stateCode} bookingId={bookingId} />
+        </div>
+      ) : null}
+      </>
+    )
+  }
+
+  if (result.status === "payment_review") {
+    return (
+      <main style={styles.wrap}>
+        <section style={styles.card} role="status" aria-live="polite">
+          <h1 style={styles.title}>{t("review_title")}</h1>
+          <p style={styles.text}>{t("review_desc")}</p>
+          <PaymentReferencePanel reference={result.ref} stateCode={result.stateCode} bookingId={bookingId} />
+        </section>
+      </main>
     )
   }
 
@@ -186,21 +249,36 @@ export default function ConfirmPageClient({ bookingId, summary = [] }: Props) {
     )
   }
 
+  if (handingOff) {
+    return (
+      <main style={styles.wrap}>
+        <section style={styles.card} role="status" aria-live="polite">
+          <LoadingGif label={tCommon("loading")} />
+          <h1 style={styles.title}>{t("confirm_going_to_pay")}</h1>
+        </section>
+      </main>
+    )
+  }
+
   return (
     <main style={styles.wrap}>
       <section style={styles.card} role="status" aria-live="polite">
         <LoadingGif label={tCommon("loading")} />
         <h1 style={styles.title} data-cms-key="book.confirm.pending_title">{t("confirming")}</h1>
         <p style={styles.text} data-cms-key="book.confirm.pending_desc">{t("kpay_pending_confirmation_desc")}</p>
+        {result.freeze ? <p style={styles.text}>{t("confirm_waiting_note")}</p> : null}
         {showEscape && (
           <button
             type="button"
-            onClick={handleLeave}
+            onClick={result.freeze
+              ? () => { window.location.href = `/book?redirect_status=methods&bookingId=${encodeURIComponent(bookingId)}` }
+              : handleLeave}
             style={{ marginTop: 8, minHeight: 44, padding: "0 20px", borderRadius: 12, border: `1px solid ${tokens.colors.border}`, background: "transparent", color: tokens.colors.text, fontSize: 14, fontWeight: 600, cursor: "pointer" }}
           >
-            {t("recovery_back_to_slots")}
+            {result.freeze ? t("confirm_back_to_methods") : t("recovery_back_to_slots")}
           </button>
         )}
+        {result.freeze ? <PaymentReferencePanel reference={result.ref} stateCode={result.stateCode} bookingId={bookingId} /> : null}
       </section>
     </main>
   )

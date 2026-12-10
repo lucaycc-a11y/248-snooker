@@ -15,11 +15,91 @@ export const bookingConfirmationQrImageHtml = (cid: string) => `<table role="pre
                   Scan this QR code at the door for entry
                 </p>`
 
+/** Heading text above the QR block in the template. */
+export const BOOKING_QR_HEADING = '你的專屬會員QR code'
+export const BOOKING_MEMBER_CARD_HEADING = '你的專屬會員卡 Your Membership Card'
+
+const escapeHtml = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/** Markers around the QR tile so a failed-attachment retry can drop it cleanly. */
+export const MEMBER_CARD_QR_TILE_RE = /<!--qr-tile-->[\s\S]*?<!--\/qr-tile-->/g
+
+/**
+ * Membership-card block, substituted into {{qrImageHtml}} for admins only (while the
+ * new design is being tested). Same QR PNG (cid:) as the plain block. Table layout with
+ * a solid bgcolor fallback because many clients ignore CSS gradients.
+ */
+export const bookingConfirmationMemberCardHtml = (opts: { name: string; memberCode: string; cid: string }) => `<table role="presentation" align="center" width="340" cellpadding="0" cellspacing="0" border="0" bgcolor="#2f2466" style="margin:0 auto;width:340px;max-width:100%;border-radius:18px;background-color:#2f2466;background-image:linear-gradient(135deg,#4c2f8f 0%,#2a1f55 60%,#14401f 130%);">
+                  <tr>
+                    <td style="padding:18px 18px 16px;text-align:left;">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr><td colspan="2" style="color:#ffffff;font-size:12px;font-weight:700;letter-spacing:3px;padding-bottom:22px;">SPACE8</td></tr>
+                        <tr>
+                          <td valign="bottom" align="left">
+                            <div style="color:#ffffff;font-size:20px;font-weight:700;line-height:1.2;">${escapeHtml(opts.name)}</div>
+                            <div style="color:#ffffff;font-size:17px;font-weight:700;margin-top:6px;">優越會員</div>
+                            <div style="color:#c4b5fd;font-size:10px;letter-spacing:2px;margin-top:2px;">PREMIER</div>
+                            <div style="color:#c4b5fd;font-size:9px;margin-top:14px;">會員編號 Member ID</div>
+                            <div style="color:#ffffff;font-size:12px;font-family:monospace;letter-spacing:1px;margin-top:2px;">${escapeHtml(opts.memberCode)}</div>
+                          </td>
+                          <td valign="bottom" align="right" width="108">
+                            <!--qr-tile-->
+                            <table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:10px;">
+                              <tr><td bgcolor="#ffffff" style="padding:6px;background-color:#ffffff;border-radius:10px;">
+                                <img src="cid:${opts.cid}" alt="Member QR" width="92" height="92" style="display:block;width:92px;height:92px;border:0;" />
+                              </td></tr>
+                            </table>
+                            <!--/qr-tile-->
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+                <p style="color:#a3a3a3;font-size:13px;margin:12px 0 0;line-height:1.5;">
+                  到場時出示此會員卡或掃描 QR Code 即可開門入場<br/>
+                  Show this membership card or scan the QR code at the door for entry
+                </p>`
+
+/** Official "Add to Apple Wallet" badge (Apple's HK artwork). Opens the pass route, which asks the member to sign in first. */
+export const bookingConfirmationWalletButtonHtml = (passUrl: string, badgeUrl: string) => `<div style="text-align:center;margin-top:16px;">
+                  <a href="${passUrl}" style="display:inline-block;">
+                    <img src="${badgeUrl}" alt="加至 Apple銀包 Add to Apple Wallet" height="44" style="display:block;height:44px;width:auto;border:0;" />
+                  </a>
+                </div>`
+
 /** Shown instead of the QR when generation/attachment fails — never a broken <img>. */
 export const bookingConfirmationQrUnavailableHtml = `<p style="color:#a3a3a3;font-size:13px;margin:0;line-height:1.5;">
                   QR Code 暫時無法於電郵顯示，請前往會員頁查看<br/>
                   QR code unavailable in this email — please view it in your member page
                 </p>`
+
+/** v8.0.2 (admin-only while test): address split into building + big unit line. */
+export const venueAddressBlockNewHtml = (buildingZh: string, unitZh: string, addressEn: string) => `<p style="color:#ffffff;font-size:14px;margin:0 2px 2px 0;">
+                  ${buildingZh}
+                </p>
+                <p style="color:#ffffff;font-size:22px;font-weight:800;margin:0 0 6px;line-height:1.3;">
+                  ${unitZh}
+                </p>
+                <p style="color:#a3a3a3;font-size:12px;margin:0 0 10px;">
+                  ${addressEn}
+                </p>`
+
+/** Arrival guide photos (three step photos), shown after booking. */
+export const arrivalPhotosHtmlNew = `              <!-- Arrival guide photos (after booking only) -->
+              <div style="text-align:center;margin-bottom:20px;">
+                <p style="color:#a3a3a3;font-size:12px;margin:0 0 10px;">到達指引 How to find us</p>
+                <img src="https://space8.com.hk/images/venue-entrance/main-entrance.jpg" alt="1. 大廈正門 Main Entrance" width="360" style="display:block;width:100%;max-width:360px;height:auto;border-radius:12px;margin:0 auto 6px;border:0;" />
+                <p style="color:#ffffff;font-size:13px;font-weight:700;margin:0 0 2px;">1. 大廈正門 Main Entrance</p>
+                <p style="color:#a3a3a3;font-size:12px;line-height:1.5;margin:0 0 16px;">從大有街 32 號入口進入。<br/>Enter from 32 Tai Yau Street.</p>
+                <img src="https://space8.com.hk/images/venue-entrance/side-entrance.jpg" alt="2. 側門入口 Side Entrance" width="360" style="display:block;width:100%;max-width:360px;height:auto;border-radius:12px;margin:0 auto 6px;border:0;" />
+                <p style="color:#ffffff;font-size:13px;font-weight:700;margin:0 0 2px;">2. 側門入口 Side Entrance</p>
+                <p style="color:#a3a3a3;font-size:12px;line-height:1.5;margin:0 0 16px;">如有需要，可由側面入口進入。<br/>Use the side entrance if needed.</p>
+                <img src="https://space8.com.hk/images/venue-entrance/space8-door.jpg" alt="3. SPACE8 門口 SPACE8 Entrance" width="360" style="display:block;width:100%;max-width:360px;height:auto;border-radius:12px;margin:0 auto 6px;border:0;" />
+                <p style="color:#ffffff;font-size:13px;font-weight:700;margin:0 0 2px;">3. SPACE8 門口 SPACE8 Entrance</p>
+                <p style="color:#a3a3a3;font-size:12px;line-height:1.5;margin:0 0 0px;">3 樓 05 室，用會員 QR Code 開門。<br/>Unit 05, 3/F. Scan your member QR code to open the door.</p>
+              </div>`
 
 export const bookingConfirmationTemplate = `<!DOCTYPE html>
 <html lang="zh-HK">
@@ -62,6 +142,7 @@ export const bookingConfirmationTemplate = `<!DOCTYPE html>
                     前往會員頁查看 View in Member Page
                   </a>
                 </div>
+                {{walletButtonHtml}}
               </div>
 
               <!-- Room & Time -->
@@ -129,13 +210,13 @@ export const bookingConfirmationTemplate = `<!DOCTYPE html>
                 <p style="color:#a3a3a3;font-size:12px;margin:0 0 6px;">
                   場地地址 Venue Address
                 </p>
-                <p style="color:#ffffff;font-size:14px;margin:0 0 8px;">
-                  {{venueAddress}}
-                </p>
+                {{venueAddressBlockHtml}}
                 <a href="{{googleMapsUrl}}" style="color:#22c55e;font-size:13px;text-decoration:none;">
                   在 Google Maps 打開 Open in Google Maps →
                 </a>
               </div>
+
+              {{arrivalPhotosHtml}}
 
               <!-- WhatsApp Support -->
               <div style="background-color:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.2);border-radius:12px;padding:16px;margin-bottom:20px;text-align:center;">

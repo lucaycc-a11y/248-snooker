@@ -11,7 +11,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus } from 'lucide-react'
-import AdminQuickLinks from '@/components/admin/AdminQuickLinks'
 import BookingDrawer from '@/components/admin/BookingDrawer'
 import ManualBookingWizard from '@/components/admin/ManualBookingWizard'
 import type { AdminBookingRow } from '@/lib/data/getAdminBookings'
@@ -81,6 +80,11 @@ export default function BookingsPageClient({
       setSearch(initialSearch)
       setDebouncedSearch(initialSearch)
     }
+    const isoDate = /^\d{4}-\d{2}-\d{2}$/
+    const fromParam = params.get('dateFrom')
+    const toParam = params.get('dateTo')
+    if (fromParam && isoDate.test(fromParam)) setDateFrom(fromParam)
+    if (toParam && isoDate.test(toParam)) setDateTo(toParam)
     if (params.get('new') !== '1') return
     setShowWizard(true)
     params.delete('new')
@@ -108,7 +112,8 @@ export default function BookingsPageClient({
     try {
       const params = new URLSearchParams()
       params.set('page', String(page))
-      params.set('isTest', showTest ? 'true' : 'false')
+      // Default: real bookings only. Switch on = include test bookings (no filter).
+      if (!showTest) params.set('isTest', 'false')
       if (debouncedSearch) params.set('search', debouncedSearch)
       if (status !== 'all') params.set('status', status)
       if (dateFrom) params.set('dateFrom', dateFrom)
@@ -149,13 +154,11 @@ export default function BookingsPageClient({
       {/* ── Header: title/sub + test toggle + manual CTA ───────────── */}
       <div className="admin-page-head">
         <div>
-          <h2 style={{ margin: 0 }}>預約</h2>
           <p className="admin-sub" style={{ margin: 0 }}>
-            電話、會員編號、預約碼或參考編號
+            以電話、會員編號、預約碼或參考編號搜尋
           </p>
         </div>
         <div className="admin-row">
-          <AdminQuickLinks current="bookings" />
           <button
             type="button"
             role="switch"
@@ -166,10 +169,10 @@ export default function BookingsPageClient({
               setPage(1)
             }}
             data-cms-key="admin.bookings.show_test"
-            title="顯示測試預約"
+            title="包括測試預約"
           />
           <span className="admin-sub" data-cms-key="admin.bookings.show_test_label">
-            顯示測試預約
+            包括測試預約
           </span>
           <button
             type="button"
@@ -268,7 +271,7 @@ export default function BookingsPageClient({
                 >
                   <span className="admin-c-hc">
                     {/* Prototype `.c-hc`: short reference on top, `S8-…` below. */}
-                    <span className="mono">{b.bookingReference ?? b.humanCode ?? '—'}</span>
+                    <span className="mono">{b.humanCode ?? b.bookingReference ?? '—'}</span>
                     <br />
                     <span className="admin-cell-sub mono">{b.humanCode ?? '—'}</span>
                   </span>

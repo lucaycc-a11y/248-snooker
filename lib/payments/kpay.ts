@@ -51,6 +51,9 @@ type KPayApiResponse<T> = {
   data?: T
 }
 
+const QUERY_CACHE_TTL_MS = 1_500
+const QUERY_CACHE = new Map<string, { at: number; promise: Promise<OrderStatus> }>()
+
 // ── KPayProvider ──────────────────────────────────────────────
 
 export class KPayProvider implements PaymentProvider {
@@ -90,7 +93,8 @@ export class KPayProvider implements PaymentProvider {
   // ── createOrder ──────────────────────────────────────────────
 
   async createOrder(params: CreateOrderParams): Promise<CreateOrderResult> {
-    const { outTradeNo, bookingId, amount, method, remark, baseUrl, returnUrl } = params
+    const { outTradeNo, bookingId, amount, method, remark, baseUrl, returnUrl, returnToken } = params
+    const tokenQ = returnToken ? `&t=${encodeURIComponent(returnToken)}` : ''
     // WeChat H5 (/v1/qr/sales/h5/wxpay) is switched off: it needs KPay to
     // register our H5 domain in WeChat's backend first. WeChat always uses the
     // QR scan endpoint until that is done (remove this line to re-enable H5).
@@ -111,7 +115,7 @@ export class KPayProvider implements PaymentProvider {
     // 3DS. We create the order with CNP_SALES_GATEWAY, then build a signed
     // H5 URL that redirects the user to KPay's hosted checkout.
     if (method === 'card') {
-      return this.createCnpHostedOrder(outTradeNo, bookingId, amount, remark, baseUrl, returnUrl)
+      return this.createCnpHostedOrder(outTradeNo, bookingId, amount, remark, baseUrl, returnUrl, returnToken)
     }
 
     // ── Direct-connect methods (FPS / PayMe / Octopus / wallets) ──────────
@@ -122,7 +126,7 @@ export class KPayProvider implements PaymentProvider {
     // Do NOT call /v1/order/add first: that registers outTradeNo with KPay, and
     // the QR call then collides with it and fails "商戶訂單號已存在". That was a
     // self-collision inside one request, not a concurrent double-submit.
-    const directReturnUrl = returnUrl ?? `${baseUrl}/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=returned`
+    const directReturnUrl = returnUrl ?? `${baseUrl}/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=returned${tokenQ}`
     const institution = this.getPaymentInstitution(method)
     const qrEndpoint = this.getQrEndpoint(method, mode)
 
@@ -191,7 +195,9 @@ export class KPayProvider implements PaymentProvider {
     remark: string | undefined,
     baseUrl: string,
     returnUrl?: string,
+    returnToken?: string,
   ): Promise<CreateOrderResult> {
+    const tokenQ = returnToken ? `&t=${encodeURIComponent(returnToken)}` : ''
     // Step 1: create order with CNP_SALES_GATEWAY type
     const orderBody = {
       outTradeNo,
@@ -199,7 +205,7 @@ export class KPayProvider implements PaymentProvider {
       payAmount: amount.toFixed(2),
       payCurrency: 'HKD',
       notifyUrl: `${baseUrl}/api/webhooks/kpay`,
-      returnUrl: `${baseUrl}/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=returned`,
+      returnUrl: `${baseUrl}/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=returned${tokenQ}`,
       pageFeatureControls: ['HIDE_EMAIL_ADDRESS', 'HIDE_BILL_INFORMATION'],
       ...(remark ? { orderRemark: remark } : {}),
     }
@@ -252,7 +258,7 @@ export class KPayProvider implements PaymentProvider {
     // Step 2: build signed H5 redirect URL for KPay's hosted card page
     const timestamp = Date.now().toString()
     const nonceStr = generateNonce()
-    const returnUrlValue = returnUrl ?? `${baseUrl}/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=returned`
+    const returnUrlValue = returnUrl ?? `${baseUrl}/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=returned${tokenQ}`
     const h5Path = `/v1/h5?orderNo=${encodeURIComponent(orderNo)}&language=zh_HK&returnUrl=${encodeURIComponent(returnUrlValue)}&K-Merchant-Code=${encodeURIComponent(this.merchantCode)}&K-Nonce-Str=${encodeURIComponent(nonceStr)}&K-Timestamp=${encodeURIComponent(timestamp)}`
 
     const signText = buildSignText('GET', h5Path, timestamp, nonceStr, this.merchantCode, '')
@@ -280,33 +286,57 @@ export class KPayProvider implements PaymentProvider {
   // queries by orderNo — passing it as outTradeNo asks KPay to match our
   // merchant reference against their order id and always yields 30002.
   async queryOrder(providerOrderNo: string): Promise<OrderStatus> {
+    // The confirm page polls every 2 s per customer and the server also asks KPay when
+    // deciding cancel / release, so identical lookups often overlap. Share one in-flight
+    // request per order and reuse a non-final answer for 1.5 s. Paid / closed answers are
+    // never cached beyond the request that fetched them.
+    const key = `${this.baseUrl}|${providerOrderNo}`
+    const hit = QUERY_CACHE.get(key)
+    if (hit && Date.now() - hit.at < QUERY_CACHE_TTL_MS) return hit.promise
+
+    const promise = this.queryOrderUncached(providerOrderNo)
+    QUERY_CACHE.set(key, { at: Date.now(), promise })
+    promise.then(
+      (r) => {
+        if (r.status !== 'pending') QUERY_CACHE.delete(key)
+      },
+      () => QUERY_CACHE.delete(key),
+    )
+    if (QUERY_CACHE.size > 200) {
+      const cutoff = Date.now() - QUERY_CACHE_TTL_MS
+      for (const [k, v] of QUERY_CACHE) if (v.at < cutoff) QUERY_CACHE.delete(k)
+    }
+    return promise
+  }
+
+  private async queryOrderUncached(providerOrderNo: string): Promise<OrderStatus> {
     const url = `/v1/order/sales/result?orderNo=${encodeURIComponent(providerOrderNo)}`
-    console.log('[KPay] queryOrder:', '| method:', 'GET', '| url:', url)
 
-    const res = await this.apiGet<KPayApiResponse<{
-      orderNo: string
-      outTradeNo: string
-      result: string | number
-    }>>(url)
-
-    console.log('[KPay] queryOrder response:', JSON.stringify({
-      code: res.code,
-      message: res.message,
-      data: res.data ? {
-        orderNo: res.data.orderNo,
-        outTradeNo: res.data.outTradeNo,
-        result: res.data.result,
-      } : null,
-    }, null, 2))
+    // GET is idempotent, so one retry on a timeout / network error / 5xx is safe and keeps
+    // a single slow KPay response from turning into a "lookup failed" for the customer.
+    type QueryRes = KPayApiResponse<{ orderNo: string; outTradeNo: string; result: string | number }>
+    let res: QueryRes
+    try {
+      res = await this.apiGet<QueryRes>(url)
+    } catch (first) {
+      const msg = (first as Error).message
+      if (!/timeout|fetch failed|ECONN|ETIMEDOUT|HTTP 5\d\d|\(5\d\d\)/i.test(msg)) throw first
+      console.warn('[KPay] queryOrder retry after:', msg)
+      res = await this.apiGet<QueryRes>(url)
+    }
 
     if (res.code !== 10000) {
       throw new Error(`KPay 查詢失敗：${res.message ?? kpayErrorMessage(String(res.code))}`)
     }
 
     const result = res.data!.result
+    const status = this.mapKPayResult(result)
+    if (status !== 'pending') {
+      console.log('[KPay] queryOrder:', providerOrderNo, '->', String(result), status)
+    }
     return {
       providerOrderNo: res.data!.orderNo,
-      status: this.mapKPayResult(result),
+      status,
       rawStatus: String(result),
       failureCode: this.extractFailureCode(res),
       failureReason: this.extractFailureReason(res),

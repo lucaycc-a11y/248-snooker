@@ -2,6 +2,7 @@ import { getConfig, getConfigValue } from '@/lib/data/getConfig'
 import SettingsForm from '@/components/admin/SettingsForm'
 import AdminInviteManager from '@/components/admin/AdminInviteManager'
 import PaymentMethodToggles from '@/components/admin/PaymentMethodToggles'
+import PricingV2Toggle from '@/components/admin/PricingV2Toggle'
 import { pricingRatesToPeriods, type PricingRates } from '@/lib/data/pricing'
 
 // Auth already enforced by app/admin/layout.tsx (Phase 0). This page just
@@ -15,18 +16,7 @@ export default async function AdminSettingsPage() {
   const pricingRates = await getConfigValue<PricingRates>('pricing_rates', {})
 
   return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: '32px 16px' }}>
-      <h1
-        style={{
-          fontSize: 28,
-          fontWeight: 700,
-          color: 'var(--admin-text-primary)',
-          marginBottom: 24,
-        }}
-        data-cms-key="admin.settings.title"
-      >
-        價格與規則
-      </h1>
+    <div className="admin-stack">
       <SettingsForm
         site={{
           currency: config.currency,
@@ -40,12 +30,16 @@ export default async function AdminSettingsPage() {
       />
 
       <div style={{ marginTop: 48 }}>
+        <PricingV2Toggle />
+      </div>
+
+      <div style={{ marginTop: 48 }}>
         <PaymentMethodToggles />
       </div>
 
       <div style={{ marginTop: 48 }}>
         <AdminInviteManager />
       </div>
-    </main>
+    </div>
   )
 }

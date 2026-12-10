@@ -1,41 +1,40 @@
 'use client'
 
 /**
- * AdminShell — mirrors `space8-admin.html` one-for-one.
+ * AdminShell — liquid-glass admin frame.
  *
- * Structure (the prototype's "rapport" layer):
- *   · floating icon dock, fixed left, vertically centred, hard black pill
- *   · pill tabs in a static top bar next to the wordmark
- *   · big page title (36px / 28px on phone) + mono route chip
- *   · phone: floating pill bottom bar with the same five areas
+ *   · floating glass top bar: wordmark, pill nav (a dropdown per area listing
+ *     every page), labelled 新增預約 + 搜尋, role pill, theme toggle
+ *   · one page title (no route chip — pages must not repeat it)
+ *   · phone: floating glass bottom bar (首頁 預約 會員 收入 全部); 全部 opens
+ *     the full page list
  *
- * Only the five areas appear in navigation. Overflow routes stay mounted and
- * deep-linkable — they are just not offered here (Luca: "keep it simple").
+ * Navigation data lives in lib/admin/nav.ts — every mounted page is listed there.
  */
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
-  Calendar,
+  CalendarPlus,
+  Globe,
+  Home,
+  LayoutGrid,
   List,
   Moon,
-  Plus,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
-  Shield,
-  SlidersHorizontal,
   Sun,
   Users,
+  Wallet,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import {
-  ADMIN_AREAS,
-  areaForPath,
-  visibleItems,
-  type AdminArea,
-  type AdminAreaId,
-} from '@/lib/admin/nav'
+import { areaForPath, itemForPath, type AdminAreaId } from '@/lib/admin/nav'
+import AdminSidebar from './AdminSidebar'
+import AdminCommandMenu from './AdminCommandMenu'
+import BugReportDialog from './BugReportDialog'
 import { AdminToastProvider } from './ToastProvider'
 import { AdminProvider } from '@/lib/admin/AdminContext'
 import type { AdminData } from '@/lib/data/getAdmin'
@@ -44,31 +43,13 @@ import AdminRoleSelect, {
   type AdminRoleId,
 } from './AdminRoleSelect'
 
-/** Phone bottom bar — prototype NAV icons: today, list, users, site, shield. */
-const TAB_ICONS: Record<AdminAreaId, LucideIcon> = {
-  today: Calendar,
-  bookings: List,
-  members: Users,
-  site: SlidersHorizontal,
-  system: Shield,
-}
-
-/** Dock order matches the prototype: search, users, site, shield (no "today"). */
-const DOCK_ITEMS: { id: AdminAreaId; icon: LucideIcon; title: string }[] = [
-  { id: 'bookings', icon: Search, title: '搜尋預約' },
-  { id: 'members', icon: Users, title: '會員' },
-  { id: 'site', icon: SlidersHorizontal, title: '網站資料' },
-  { id: 'system', icon: Shield, title: '系統' },
+/** Phone bottom bar — four primary areas plus 全部 (opens the full page list). */
+const PHONE_TABS: { id: AdminAreaId; label: string; href: string; icon: LucideIcon }[] = [
+  { id: 'home', label: '首頁', href: '/admin', icon: Home },
+  { id: 'bookings', label: '預約', href: '/admin/bookings', icon: List },
+  { id: 'members', label: '會員', href: '/admin/members', icon: Users },
+  { id: 'money', label: '收入', href: '/admin/revenue', icon: Wallet },
 ]
-
-/**
- * Landing route for an area. Skips `superAdminOnly` leaves so a plain `admin`
- * never lands on a 403 — 網站資料 falls to /admin/maintenance, 系統 to /admin/audit.
- */
-function landingHref(area: AdminArea, isSuperAdmin: boolean): string {
-  const leaf = visibleItems(area.items, isSuperAdmin)[0] ?? area.items[0]
-  return (leaf?.href ?? area.href).split('?')[0]
-}
 
 type AdminShellProps = {
   children: React.ReactNode
@@ -88,6 +69,8 @@ type AdminShellProps = {
    * resolve an area from its own pathname. Production always omits this.
    */
   areaOverride?: AdminAreaId
+  /** Current app version for the header, e.g. "v8.0.1 (test)". */
+  versionLabel?: string
 }
 
 export function AdminShell({
@@ -95,16 +78,41 @@ export function AdminShell({
   admin,
   isSuperAdmin = false,
   areaOverride,
+  versionLabel,
 }: AdminShellProps) {
   const pathname = usePathname()
   const router = useRouter()
-  // `resolvedTheme`, not `theme`: the site provider is `attribute="class"` with
-  // `defaultTheme="system"`, so `theme` is literally `'system'` and never
-  // matches `=== 'dark'`. `resolvedTheme` is the theme CSS actually applied.
-  const { resolvedTheme, setTheme } = useTheme()
+  // `theme` is the stored choice ('light' | 'dark' | 'system'); only an explicit
+  // 'dark' turns the admin dark.
+  const { theme, setTheme } = useTheme()
   const [devRole, setDevRole] = useState<AdminRoleId | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [bugOpen, setBugOpen] = useState(false)
+  // Desktop sidebar can be hidden to give pages the full width. Remembered per browser;
+  // storage can throw (private window), so every access is guarded and the default is "shown".
+  const [navHidden, setNavHidden] = useState(false)
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem('admin-nav-hidden') === '1') setNavHidden(true)
+    } catch {
+      /* default: shown */
+    }
+  }, [])
+  const toggleNav = () => {
+    setNavHidden((prev) => {
+      const next = !prev
+      try {
+        window.localStorage.setItem('admin-nav-hidden', next ? '1' : '0')
+      } catch {
+        /* not persisted */
+      }
+      return next
+    })
+  }
 
-  const appliedTheme: 'dark' | 'light' = resolvedTheme === 'light' ? 'light' : 'dark'
+  // Admin defaults to light (27 Oct 2026). Dark only when the admin picked it
+  // with the toggle — the device's system setting is ignored here.
+  const appliedTheme: 'dark' | 'light' = theme === 'dark' ? 'dark' : 'light'
 
   /**
    * Bridge next-themes (`class` on `<html>`) to the admin skin, which the
@@ -121,6 +129,21 @@ export function AdminShell({
     setDevRole(readDevRoleOverride())
   }, [])
 
+  // ⌘K / Ctrl+K opens search everywhere. A page that already handles the
+  // shortcut (the bookings table focuses its own box) calls preventDefault
+  // first — child effects register before this one — so it is left alone.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setMenuOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   const effectiveSuperAdmin =
     process.env.NODE_ENV === 'development' && devRole !== null
       ? devRole === 'super_admin'
@@ -129,18 +152,12 @@ export function AdminShell({
   const rolePreviewEnabled = process.env.NODE_ENV === 'development'
 
   const activeArea = areaOverride ?? areaForPath(pathname ?? '/admin')
-  const active = ADMIN_AREAS.find((a) => a.id === activeArea) ?? ADMIN_AREAS[0]
-  // Title + route chip follow the *current* pathname, not the area landing.
-  // The area landing is only what the rail navigates to; on /admin/audit the
-  // area is 系統 (landing /admin/team), so using it made every non-landing
-  // leaf report the wrong URL. Overflow routes fall back to the area label.
-  const currentPath = (pathname ?? '').replace(/\/$/, '') || '/admin'
-  const currentLeaf = active.items.find((item) => {
-    const base = (item.match ?? item.href).split('?')[0]
-    return currentPath === base || currentPath.startsWith(`${base}/`)
-  })
-  const title = currentLeaf?.label ?? active.label
-  const route = areaOverride ? landingHref(active, effectiveSuperAdmin) : currentPath
+  // Title follows the current leaf (longest matching page), falling back to
+  // the area label. Dynamic detail routes (/bookings/[id]) resolve to their list.
+  const title = itemForPath(pathname ?? '/admin')?.label ?? '後台'
+
+  const userName = admin.displayName?.trim() || admin.email.split('@')[0]
+  const userInitial = userName.slice(0, 1).toUpperCase()
 
   const goNewBooking = () => {
     router.push('/admin/bookings?new=1')
@@ -151,151 +168,151 @@ export function AdminShell({
       {/* Every client component under the shell may call useAdmin() — mount
           the provider here, not per-page, so a new page can never forget it. */}
       <AdminProvider value={admin}>
-        <div className="admin-app admin-glow-bg">
-        {/* Floating icon dock (desktop / tablet landscape) */}
-        <aside className="admin-dock" aria-label="快捷操作">
-          <button
-            type="button"
-            className="primary"
-            onClick={goNewBooking}
-            title="手動新增預約"
-            aria-label="手動新增預約"
-            data-cms-key="admin.dock.new_booking"
-          >
-            <Plus size={20} aria-hidden />
-          </button>
-          <hr />
-          {DOCK_ITEMS.map((item) => {
-            const Icon = item.icon
-            return (
+        <div className="admin-app ad-app" data-nav={navHidden ? 'hidden' : 'shown'}>
+          <AdminSidebar
+            activeArea={activeArea}
+            isSuperAdmin={effectiveSuperAdmin}
+            onNewBooking={goNewBooking}
+            onReportBug={() => setBugOpen(true)}
+          />
+
+          <div className="ad-main">
+            <header className="ad-top">
               <button
-                key={item.id}
                 type="button"
-                onClick={() => {
-                  const area = ADMIN_AREAS.find((a) => a.id === item.id)
-                  router.push(area ? landingHref(area, effectiveSuperAdmin) : '/admin')
-                }}
-                title={item.title}
-                aria-label={item.title}
-                aria-current={activeArea === item.id ? 'page' : undefined}
-                data-cms-key={`admin.dock.${item.id}`}
+                className="ad-icon-btn ad-nav-toggle"
+                onClick={toggleNav}
+                aria-pressed={navHidden}
+                aria-label={navHidden ? '顯示側邊選單' : '隱藏側邊選單'}
+                title={navHidden ? '顯示側邊選單' : '隱藏側邊選單'}
+                data-cms-key="admin.nav.toggle_sidebar"
               >
-                <Icon size={20} aria-hidden />
+                {navHidden ? <PanelLeftOpen size={18} aria-hidden /> : <PanelLeftClose size={18} aria-hidden />}
               </button>
-            )
-          })}
-        </aside>
+              <Link href="/admin" className="ad-top-brand" aria-label="Space8 後台">
+                <span className="admin-logo admin-logo-mark" aria-hidden />
+              </Link>
+              <button
+                type="button"
+                className="ad-search"
+                onClick={() => setMenuOpen(true)}
+                aria-label="搜尋頁面、預約或會員"
+                data-cms-key="admin.nav.search"
+              >
+                <Search size={18} aria-hidden />
+                <span className="ad-search-ph">搜尋頁面、預約編號或會員</span>
+                <kbd className="ad-kbd">⌘K</kbd>
+              </button>
 
-        <div className="admin-main">
-          <header className="admin-top">
-            <Link
-              href="/admin"
-              className="admin-brand-word"
-              aria-label="Space8 後台"
-              data-cms-key="admin.nav.brand"
-            >
-              <span className="admin-logo admin-logo-wordmark" aria-hidden />
-            </Link>
-            <Link
-              href="/admin"
-              className="admin-brand-mark"
-              aria-label="Space8 後台"
-              data-cms-key="admin.nav.brand"
-            >
-              <span className="admin-logo admin-logo-mark" aria-hidden />
-            </Link>
-
-            <nav className="admin-tabs" aria-label="主選單">
-              {ADMIN_AREAS.map((area) => (
+              <div className="ad-top-right">
+                <a href="/" target="_blank" rel="noreferrer" className="ad-site-link" aria-label="開啟網站首頁（新分頁）" data-cms-key="admin.nav.site_home">
+                  <Globe size={18} aria-hidden />
+                  <span>網站首頁</span>
+                </a>
+                <a href="/book" target="_blank" rel="noreferrer" className="ad-site-link" aria-label="開啟預約頁（新分頁）" data-cms-key="admin.nav.site_book">
+                  <CalendarPlus size={18} aria-hidden />
+                  <span>預約頁</span>
+                </a>
+                {process.env.NODE_ENV === 'development' && (
+                  <span className="admin-chip demo" data-cms-key="admin.nav.demo_data">
+                    示例資料
+                  </span>
+                )}
                 <button
-                  key={area.id}
                   type="button"
-                  onClick={() => router.push(landingHref(area, effectiveSuperAdmin))}
-                  aria-current={activeArea === area.id ? 'page' : undefined}
-                  data-cms-key={area.cmsKey}
+                  onClick={() => setTheme(appliedTheme === 'dark' ? 'light' : 'dark')}
+                  className="ad-icon-btn"
+                  aria-label="切換深淺色"
+                  data-cms-key="admin.nav.theme"
                 >
-                  {area.label}
+                  <Sun className="admin-theme-icon-sun" size={18} aria-hidden />
+                  <Moon className="admin-theme-icon-moon" size={18} aria-hidden />
                 </button>
-              ))}
-            </nav>
+                <AdminRoleSelect
+                  role={effectiveRoleId}
+                  disabled={!rolePreviewEnabled}
+                  onRoleChange={rolePreviewEnabled ? (next) => setDevRole(next) : undefined}
+                />
+                <span className="ad-user">
+                  <span className="ad-user-av" aria-hidden>
+                    {admin.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- provider avatar, arbitrary host
+                      <img src={admin.avatarUrl} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                    ) : null}
+                    {userInitial}
+                  </span>
+                  <span className="ad-user-text">
+                    <b>{userName}</b>
+                    <small>{admin.email}</small>
+                  </span>
+                </span>
+              </div>
+            </header>
 
-            <div className="admin-spacer" />
+            <div className="ad-head">
+              <h1 className="admin-ptitle ad-title" data-cms-key="admin.page.title">
+                {title}
+              </h1>
+              {versionLabel ? (
+                <span
+                  data-cms-key="admin.page.version"
+                  style={{
+                    marginLeft: 10,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    padding: '2px 10px',
+                    borderRadius: 999,
+                    border: '1px solid var(--admin-border, rgba(128,128,128,0.35))',
+                    opacity: 0.8,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {versionLabel}
+                </span>
+              ) : null}
+            </div>
 
-            {/* The prototype marks its mock dataset with a dashed chip. Real
-                admin data is not a sample, so this only appears in dev. */}
-            {process.env.NODE_ENV === 'development' && (
-              <span className="admin-chip demo" data-cms-key="admin.nav.demo_data">
-                示例資料
-              </span>
-            )}
-
-            {/* Same pill select in every environment so the top bar matches the
-                prototype. Role preview (changing the value) is dev-only. */}
-            <AdminRoleSelect
-              role={effectiveRoleId}
-              disabled={!rolePreviewEnabled}
-              onRoleChange={
-                rolePreviewEnabled
-                  ? (next) => setDevRole(next)
-                  : undefined
-              }
-            />
-
-            <button
-              type="button"
-              onClick={() => setTheme(appliedTheme === 'dark' ? 'light' : 'dark')}
-              className="admin-icon-btn"
-              aria-label="切換深淺色"
-              data-cms-key="admin.nav.theme"
-              style={{
-                width: 44,
-                height: 44,
-                display: 'grid',
-                placeItems: 'center',
-                borderRadius: '50%',
-                border: '1px solid var(--admin-border-strong)',
-                background: 'var(--admin-bg-elevated)',
-                color: 'var(--admin-text-secondary)',
-              }}
-            >
-              {/* Prototype `themeIcon()`: light shows moon (go dark), dark shows
-                  sun (go light) — the icon is the action, not the current state.
-                  Both icons stay in the DOM and CSS picks one via `[data-theme]`:
-                  server and client markup must match, and `resolvedTheme` is
-                  undefined during SSR so a conditional SVG hydrates mismatched. */}
-              <Sun className="admin-theme-icon-sun" size={20} aria-hidden />
-              <Moon className="admin-theme-icon-moon" size={20} aria-hidden />
-            </button>
-          </header>
-
-          <div className="admin-thead">
-            <h1 className="admin-ptitle" data-cms-key="admin.page.title">
-              {title}
-            </h1>
-            <span className="admin-route">space8.com.hk{route}</span>
+            <main className="admin-page">{children}</main>
           </div>
-
-          <main className="admin-page">{children}</main>
-        </div>
 
         {/* Phone: floating pill bottom bar */}
         <nav className="admin-bnav" aria-label="主選單">
-          {ADMIN_AREAS.map((area) => {
-            const Icon = TAB_ICONS[area.id]
+          {PHONE_TABS.map((tab) => {
+            const Icon = tab.icon
             return (
               <button
-                key={area.id}
+                key={tab.id}
                 type="button"
-                onClick={() => router.push(landingHref(area, effectiveSuperAdmin))}
-                aria-current={activeArea === area.id ? 'page' : undefined}
-                data-cms-key={area.cmsKey}
+                onClick={() => router.push(tab.href)}
+                aria-current={activeArea === tab.id ? 'page' : undefined}
+                data-cms-key={`admin.nav.${tab.id}`}
               >
                 <Icon size={18} aria-hidden />
-                <span>{area.shortLabel}</span>
+                <span>{tab.label}</span>
               </button>
             )
           })}
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="全部頁面"
+            data-cms-key="admin.nav.all_pages"
+          >
+            <LayoutGrid size={18} aria-hidden />
+            <span>全部</span>
+          </button>
         </nav>
+
+        <AdminCommandMenu
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          isSuperAdmin={effectiveSuperAdmin}
+          onReportBug={() => {
+            setMenuOpen(false)
+            setBugOpen(true)
+          }}
+        />
+        <BugReportDialog open={bugOpen} onClose={() => setBugOpen(false)} />
         </div>
       </AdminProvider>
     </AdminToastProvider>

@@ -17,9 +17,11 @@ import { logSiteError } from '@/lib/errors/log'
 import { requireCompleteProfile } from '@/lib/auth/require-complete-profile'
 import { prepareCheckout, prepareFailureStatus } from '@/lib/checkout/prepare'
 import { isSlotStillBookable, isValidSlotStart, slotStartInHongKong } from '@/lib/booking/slot-cutoff'
+import { getBookingCutoffMinutes } from '@/lib/pricing-v2'
 import { checkAmountMatch, logAmountMismatch } from '@/lib/payments/reconciliation'
 import { getHostname } from '@/lib/env/hostname'
 import { isTestBooking } from '@/lib/env/test-booking'
+import { isAdminTestModeOn } from '@/lib/admin/testMode'
 import { withSecurity } from '@/lib/security/api-wrapper'
 import { requireActiveAdmin, getClientIp } from '@/lib/uat/admin-auth'
 import { writeAdminAudit } from '@/lib/admin/audit'
@@ -43,7 +45,7 @@ async function handleCreateIntent(req: Request) {
 
     const gate = await requireCompleteProfile(supabase, user.id)
     if (!gate.ok) {
-      return NextResponse.json({ error: gate.error }, { status: gate.status })
+      return NextResponse.json({ error: gate.error, detail: gate.detail }, { status: gate.status })
     }
 
     const allowed = await rateLimit('payment_intent', `user:${user.id}`, 20, 60)
@@ -106,6 +108,7 @@ async function handleCreateIntent(req: Request) {
         }
       }
     }
+    if (!isTest && (await isAdminTestModeOn(user.id))) isTest = true
     if (isTest) {
       console.log('[payment/create-intent] test booking — will be flagged is_test = true')
     }
@@ -152,7 +155,7 @@ async function handleCreateIntent(req: Request) {
       if (!isValidSlotStart(slot.date, startHour)) {
         return NextResponse.json({ error: 'Invalid slot' }, { status: 400 })
       }
-      if (!isSlotStillBookable(slotStartInHongKong(slot.date, startHour))) {
+      if (!isSlotStillBookable(slotStartInHongKong(slot.date, startHour), new Date(), await getBookingCutoffMinutes())) {
         return NextResponse.json({ error: 'Slot unavailable', reason: 'booking_cutoff' }, { status: 409 })
       }
       const { slotStart, slotEnd } = slotBounds(slot.date, startHour, slot.duration_hours)
@@ -266,7 +269,7 @@ async function handleCreateIntent(req: Request) {
             order_group_id: orderGroupId,
             payment_method: 'card',
             payment_provider: 'stripe',
-            ...(adminTestAudit ? { is_test: true } : {}),
+            ...(adminTestAudit || isTest ? { is_test: true } : {}),
           })
           .eq('id', bookingId)
       }
@@ -274,6 +277,8 @@ async function handleCreateIntent(req: Request) {
         return NextResponse.json({ error: 'Could not resolve booking' }, { status: 500 })
       }
 
+      // Test checkout: stamp the slot too, so it stays out of public availability.
+      if (isTest) await service.from('slots').update({ is_test: true }).eq('id', slot.id)
       bookingIds.push(bookingId)
       amountInCents += quote.amountInCents
       if (!primaryBookingId) primaryBookingId = bookingId

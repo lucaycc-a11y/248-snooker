@@ -12,10 +12,10 @@ const intlMiddleware = createMiddleware(routing)
 // Public routes that have localized ([locale]) variants. Everything else
 // (admin, auth, member, login, maintenance, api, static) is single-language
 // and must bypass the intl rewrite so it keeps resolving at the root.
-const LOCALIZED_ROOTS = ['book', 'pricing', 'about', 'faq', 'legal', 'terms', 'privacy', 'blog', 'venue', 'membership', 'value']
+const LOCALIZED_ROOTS = ['book', 'pricing', 'about', 'faq', 'legal', 'terms', 'privacy', 'blog', 'guides', 'venue', 'membership', 'value', 'spacepilot']
 
 // Routes that must never be rewritten by intl middleware.
-const BYPASS_PREFIXES = ['/api', '/auth', '/admin', '/member', '/login', '/reset-password', '/maintenance', '/coming-soon', '/style-guide-preview']
+const BYPASS_PREFIXES = ['/api', '/auth', '/admin', '/member', '/pay', '/login', '/reset-password', '/maintenance', '/coming-soon', '/style-guide-preview']
 
 // Routes the site gate never blocks: admin (needs to reach the toggle even
 // while gated), the API (the gate's own verify/waitlist endpoints live here,
@@ -127,6 +127,7 @@ async function checkPasswordGate(
     '/auth/login',
     '/login',
     '/auth/callback',
+    '/auth/app-handoff',
     '/auth/change-password',
     '/auth/change-phone',
     '/api/',

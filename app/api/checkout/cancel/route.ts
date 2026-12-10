@@ -3,6 +3,9 @@ import { createClient } from '@/lib/supabase/server'
 import { getServiceSupabase } from '@/lib/supabase/service'
 import { rateLimit } from '@/lib/rate-limit'
 import { withSecurity } from '@/lib/security/api-wrapper'
+import { getLiveKPayState } from '@/lib/payments/live-order'
+import { isPaymentFreezeActive } from '@/lib/payments/freeze-flag'
+import { logPaymentEvent } from '@/lib/payments/payment-events'
 
 export const runtime = 'nodejs'
 
@@ -24,8 +27,52 @@ async function handleCancel(req: Request) {
       ? (body as Record<string, unknown>).bookingId
       : null
     if (!isUuid(bookingId)) return NextResponse.json({ error: 'Invalid bookingId' }, { status: 400 })
+    // Set by the payment screen when the booking it adopted carries an outdated price: the
+    // customer is abandoning that checkout on purpose, so a still-open (unpaid) KPay order
+    // does not block the release. A PAID order is still refused. If the abandoned order is
+    // paid later, the webhook confirms it or parks it for review (never lost, never refunded).
+    const priceChangedRelease = (body as Record<string, unknown>).reason === 'price_changed'
 
-    const { data, error } = await getServiceSupabase().rpc('cancel_pending_booking', {
+    const service = getServiceSupabase()
+
+    // A KPay order that still exists is the source of truth. Releasing the booking,
+    // slot and credit/promo holds while the order can still be paid is how a customer
+    // ends up charged for a cancelled booking, so ask KPay first:
+    //   paid / pending / unknown -> refuse (the status API confirms a paid order)
+    //   closed / no order        -> safe to release
+    const { data: row } = await service
+      .from('bookings')
+      .select('id, status, provider_order_no, order_group_id')
+      .eq('id', bookingId)
+      .eq('user_id', user.id)
+      .maybeSingle()
+    const freeze = await isPaymentFreezeActive(user.id)
+    let released: 'closed_or_none' | 'released_open_order' | 'unchecked' = 'unchecked'
+    if (freeze && row && (row.status === 'pending' || row.status === 'payment_failed')) {
+      const live = await getLiveKPayState(row.provider_order_no, new URL(req.url).hostname)
+      // Only a PAID order blocks a customer-initiated cancel. An unpaid open order is released
+      // at once (the customer wants to book again); if it is paid later it is auto-confirmed.
+      const blocks = live === 'paid'
+      if (blocks) {
+        await logPaymentEvent({
+          bookingId,
+          orderGroupId: row.order_group_id,
+          providerOrderNo: row.provider_order_no,
+          event: 'cancel_refused',
+          source: 'user',
+          fromState: row.status,
+          reason: `kpay_${live}`,
+        })
+        return NextResponse.json(
+          { error: live === 'paid' ? 'payment_received' : 'payment_in_progress' },
+          { status: 409 },
+        )
+      }
+      released = 'closed_or_none'
+      if (live === 'pending' || live === 'unknown') released = 'released_open_order'
+    }
+
+    const { data, error } = await service.rpc('cancel_pending_booking', {
       p_booking_id: bookingId,
       p_user_id: user.id,
     })
@@ -42,6 +89,31 @@ async function handleCancel(req: Request) {
       return NextResponse.json({ error: reason }, { status })
     }
 
+    if (released === 'closed_or_none' || released === 'released_open_order') {
+      // KPay confirmed the order is closed (or never existed): close out the attempt too so it
+      // does not sit as "pending" in the payment log.
+      await service
+        .from('payment_attempts')
+        .update({ status: 'cancelled', failure_code: 'cancelled_by_user', updated_at: new Date().toISOString() })
+        .eq('booking_id', bookingId)
+        .in('status', ['claimed', 'pending'])
+    }
+
+    await logPaymentEvent({
+      bookingId,
+      orderGroupId: row?.order_group_id ?? null,
+      providerOrderNo: row?.provider_order_no ?? null,
+      event: 'cancelled_by_user',
+      source: 'user',
+      fromState: row?.status ?? null,
+      toState: 'cancelled',
+      reason:
+        released === 'closed_or_none'
+          ? 'kpay_closed_or_no_order'
+          : released === 'released_open_order'
+            ? (priceChangedRelease ? 'price_changed_open_order_released' : 'customer_released_open_order')
+            : 'kpay_not_checked',
+    })
     return NextResponse.json({ success: true, bookingId })
   } catch (error) {
     console.error('[checkout/cancel] error', { message: (error as Error).message })

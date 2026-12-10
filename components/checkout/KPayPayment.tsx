@@ -1,5 +1,7 @@
 "use client"
 
+import { PaymentSupportLink } from '@/components/checkout/PaymentSupportLink'
+import { fetchFreezeActive, stashGatewayHandoff, submitGatewayForm } from '@/lib/checkout/gateway-handoff'
 import { checkoutErrorText } from '@/lib/checkout/error-text'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -8,6 +10,13 @@ import { tokens } from '@/app/styles/tokens'
 import { isProductionEnv } from '@/lib/env/app-env'
 
 // ── Types ────────────────────────────────────────────────────────────────────
+
+// Same locale-prefix rule the create-order flow uses for the gateway return URL.
+function confirmPathFor(bookingId: string): string {
+  const localePrefix = window.location.pathname.match(/^\/(zh-HK|zh-CN|en|ja)(?=\/|$)/)?.[1]
+  // The real status screen lives on /book (the /book/confirm route only redirects here).
+  return `${localePrefix ? `/${localePrefix}` : ''}/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=returned`
+}
 
 export type KPayMethod = 'card' | 'fps' | 'payme' | 'octopus' | 'alipay' | 'alipayhk' | 'wechat' | 'unionpay_qp'
 
@@ -145,64 +154,6 @@ export function clearKPayPersistedState() {
   try { sessionStorage.removeItem(KPAY_SESSION_KEY) } catch {}
 }
 
-// ── Gateway form POST (Alipay H5) ────────────────────────────────────────────
-
-/**
- * Submit a JSON parameter map to a payment gateway as an HTML form submit.
- *
- * Alipay H5 returns its parameters as JSON rather than a URL; the gateway
- * expects them as form fields, with the target URL and HTTP method carried
- * INSIDE the JSON itself (`action` / `method`) — not assumed by us. Assigning
- * the JSON to location.href yields https://site/{"service":...}, which is
- * the bug this branch prevents.
- *
- * Returns false when payInfo cannot be parsed or carries no usable action,
- * so the caller can surface an error instead of leaving the user stalled.
- */
-function submitGatewayForm(payInfo: string): boolean {
-  let fields: Record<string, unknown>
-  try {
-    const parsed: unknown = JSON.parse(payInfo)
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return false
-    fields = parsed as Record<string, unknown>
-  } catch {
-    return false
-  }
-
-  const action = fields.action
-  console.log('[Alipay form-post] fields:', JSON.stringify(fields))
-  if (typeof action !== 'string' || !/^https:\/\//i.test(action)) return false
-
-  const form = document.createElement('form')
-  // Trust the gateway's own method field; default to POST only when it does
-  // not explicitly say GET (KPay's docs show payloads with either).
-  form.method = typeof fields.method === 'string' && fields.method.toUpperCase() === 'GET' ? 'GET' : 'POST'
-  form.action = action
-  form.style.display = 'none'
-
-  // `action`/`method` address the form — they are not fields the gateway
-  // expects back as form data.
-  let fieldCount = 0
-  for (const [key, value] of Object.entries(fields)) {
-    if (key === 'action' || key === 'method') continue
-    if (value === null || value === undefined) continue
-    if (typeof value === 'object') continue
-
-    const input = document.createElement('input')
-    input.type = 'hidden'
-    input.name = key
-    input.value = String(value)
-    form.appendChild(input)
-    fieldCount++
-  }
-
-  if (fieldCount === 0) return false
-
-  document.body.appendChild(form)
-  form.submit()
-  return true
-}
-
 // ── Method display names ─────────────────────────────────────────────────────
 
 const METHOD_NAMES: Record<KPayMethod, string> = {
@@ -309,10 +260,15 @@ export default function KPayPayment(props: Props) {
   const [failureReason, setFailureReason] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [actionBusy, setActionBusy] = useState(false)
+  const [lockedBookingId, setLockedBookingId] = useState<string | null>(null)
   const [elapsedSec, setElapsedSec] = useState(0)
 
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const creatingRef = useRef(false)
+  // One automatic recovery per payment screen when the server adopted a stale booking at an
+  // outdated price (e.g. wallet toggled after an earlier attempt). See createOrder.
+  const priceAutoRetriedRef = useRef(false)
+  const [autoRetryTick, setAutoRetryTick] = useState(0)
   const attemptRef = useRef(0)
   const pollStartRef = useRef(Date.now())
   const resumingRef = useRef(resuming)
@@ -385,7 +341,7 @@ export default function KPayPayment(props: Props) {
 
       if (!res.ok) {
         let message = labels.err_init ?? '付款初始化失敗，請重試。'
-        let errorType: 'unauthorized' | 'slot_unavailable' | 'price_changed' | 'generic' = 'generic'
+        let errorType: 'unauthorized' | 'slot_unavailable' | 'price_changed' | 'checkout_locked' | 'generic' = 'generic'
         try {
           const errBody = await res.json()
           const errorText = errBody.error || message
@@ -399,6 +355,48 @@ export default function KPayPayment(props: Props) {
           else if (errBody.code === 'price_changed' || errorText === 'price_changed') {
             message = labels.err_price_changed ?? '金額已更新，請返回選擇付款方式重新確認。'
             errorType = 'price_changed'
+            // The server hands back the stale booking it adopted so "back" can
+            // release it (leaveAndRelease -> /api/checkout/cancel). Without this
+            // the booking stays pending with its old discount selection and the
+            // next attempt re-adopts it and 409s again, forever.
+            // Automatic recovery (once): release the stale booking, drop it, and create a
+            // fresh order from the slots at the amount the customer is looking at, so they
+            // never have to see "amount updated" and go back themselves.
+            if (
+              !priceAutoRetriedRef.current &&
+              typeof errBody.bookingId === 'string' &&
+              blocks && blocks.length > 0
+            ) {
+              priceAutoRetriedRef.current = true
+              try {
+                // The server already released the stale booking (released: true) -> no second call.
+                const alreadyReleased = errBody.released === true
+                const cancelRes = alreadyReleased
+                  ? null
+                  : await fetch('/api/checkout/cancel', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ bookingId: errBody.bookingId, reason: 'price_changed' }),
+                    })
+                if (alreadyReleased || cancelRes?.ok) {
+                  setLocalBookingId(undefined)
+                  setLocalOrderGroupId(undefined)
+                  setAutoRetryTick((n) => n + 1)
+                  return
+                }
+              } catch {
+                // fall through to the manual "back" path below
+              }
+            }
+            if (typeof errBody.bookingId === 'string') setLocalBookingId(errBody.bookingId)
+            if (typeof errBody.orderGroupId === 'string') setLocalOrderGroupId(errBody.orderGroupId)
+          }
+          else if (errorText === 'checkout_locked' && typeof errBody.bookingId === 'string') {
+            // Another checkout of this account is mid-payment (other device/page): offer to
+            // switch to this device instead of a dead end.
+            message = checkoutErrorText('checkout_locked')
+            errorType = 'checkout_locked'
+            setLockedBookingId(errBody.bookingId)
           }
           else if (errorText.includes('Slot unavailable') ||
                    errorText.includes('Slot lock no longer valid') ||
@@ -415,7 +413,7 @@ export default function KPayPayment(props: Props) {
         setError(message)
         setState(errorType === 'unauthorized' ? 'unauthorized' as KPayState : 'failed')
         // Store error type for rendering appropriate CTA in the failed state screen
-        if (errorType === 'slot_unavailable' || errorType === 'price_changed') {
+        if (errorType === 'slot_unavailable' || errorType === 'price_changed' || errorType === 'checkout_locked') {
           setFailureReason(errorType)
         } else {
           setFailureReason(null)
@@ -424,6 +422,17 @@ export default function KPayPayment(props: Props) {
       }
 
       const json = await res.json()
+
+      // The server found an order that already exists for this booking and returned only its
+      // number (no payment link). There is nothing to open here: let the confirm page's status
+      // poll show the real state (paid -> ticket, open -> options to go back and pay again).
+      if (json.existing === true && !json.payInfo) {
+        const existingBookingId = String(json.bookingId ?? localBookingId ?? '')
+        if (existingBookingId) {
+          window.location.assign(confirmPathFor(existingBookingId))
+          return
+        }
+      }
 
       // Redirect responses must leave the page before committing pending UI
       // state; card/CNP Hosted must never briefly render the QR screen.
@@ -435,6 +444,24 @@ export default function KPayPayment(props: Props) {
         }
         if (json.bookingId || localBookingId) {
           const bookingId = String(json.bookingId ?? localBookingId)
+          // Confirm-page-first: go to /book/confirm and let THAT page open the gateway,
+          // so Back / the gateway's return link always lands on the confirm page.
+          if (await fetchFreezeActive()) {
+            try {
+              persistKPayState({
+                bookingId,
+                providerOrderNo: json.providerOrderNo,
+                method,
+                mode,
+                agreedToTerms: true,
+                savedAt: Date.now(),
+              })
+            } catch {}
+            if (stashGatewayHandoff({ bookingId, kind: 'redirect', payInfo: String(json.payInfo) })) {
+              window.location.assign(confirmPathFor(bookingId))
+              return
+            }
+          }
           const localePrefix = window.location.pathname.match(/^\/(zh-HK|zh-CN|en|ja)(?=\/|$)/)?.[1]
           const confirmUrl = `${window.location.origin}${localePrefix ? `/${localePrefix}` : ''}/book/confirm?bookingId=${encodeURIComponent(bookingId)}`
           window.history.replaceState({}, '', confirmUrl)
@@ -479,6 +506,10 @@ export default function KPayPayment(props: Props) {
       // as a form instead of assigned to location.href.
       if (json.kind === 'form-post') {
         const bookingId = String(json.bookingId ?? localBookingId)
+        if (await fetchFreezeActive() && stashGatewayHandoff({ bookingId, kind: 'form-post', payInfo: String(json.payInfo) })) {
+          window.location.assign(confirmPathFor(bookingId))
+          return
+        }
         const localePrefix = window.location.pathname.match(/^\/(zh-HK|zh-CN|en|ja)(?=\/|$)/)?.[1]
         const confirmUrl = `${window.location.origin}${localePrefix ? `/${localePrefix}` : ''}/book/confirm?bookingId=${encodeURIComponent(bookingId)}`
         window.history.replaceState({}, '', confirmUrl)
@@ -518,18 +549,24 @@ export default function KPayPayment(props: Props) {
         const message = payload && typeof payload === 'object' && !Array.isArray(payload)
           ? (payload as Record<string, unknown>).error
           : undefined
-        setError(typeof message === 'string' ? message : labels.cancelled_desc)
+        if (message === 'payment_received') {
+          window.location.href = confirmPathFor(localBookingId)
+          return
+        }
+        // Cancel did NOT happen: say so. (labels.cancelled_desc reads "booking cancelled, slot
+        // released", which would be false here.)
+        setError(typeof message === 'string' ? checkoutErrorText(message) : labels.failed_desc)
         return
       }
       attemptRef.current += 1
       if (countdownRef.current) clearInterval(countdownRef.current)
       setState('cancelled')
     } catch {
-      setError(labels.cancelled_desc)
+      setError(labels.failed_desc)
     } finally {
       setActionBusy(false)
     }
-  }, [actionBusy, labels.cancelled_desc, localBookingId, onBackToMethods])
+  }, [actionBusy, labels.failed_desc, localBookingId, onBackToMethods])
 
   // Leaving the QR / payment screen via "back" must not leave the booking pending:
   // a pending booking keeps the slot and the wallet credits held for ~10-15 minutes,
@@ -539,18 +576,43 @@ export default function KPayPayment(props: Props) {
   // a booking that has already been paid/confirmed is left alone by the server.
   const leaveAndRelease = useCallback(() => {
     if (actionBusy) return
-    if (localBookingId) {
-      attemptRef.current += 1 // drop any in-flight poll result for the abandoned attempt
-      if (countdownRef.current) clearInterval(countdownRef.current)
-      void fetch('/api/checkout/cancel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bookingId: localBookingId }),
-        keepalive: true,
-      }).catch(() => {})
+    if (!localBookingId) {
+      onBackToMethods()
+      return
     }
-    onBackToMethods()
-  }, [actionBusy, localBookingId, onBackToMethods])
+    attemptRef.current += 1 // drop any in-flight poll result for the abandoned attempt
+    if (countdownRef.current) clearInterval(countdownRef.current)
+    const bookingToRelease = localBookingId
+    setActionBusy(true)
+    // Wait at most ~1 s for the server's answer. Going back at once is the goal, but if the
+    // server says the order is already PAID the customer must land on the confirm page, not on
+    // the method picker (where they could pay a second time).
+    const release = fetch('/api/checkout/cancel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // A stale booking adopted at an outdated price must be releasable even while its
+      // old KPay order is still open, or every retry re-adopts it and hits the same mismatch.
+      body: JSON.stringify({
+        bookingId: bookingToRelease,
+        ...(failureReason === 'price_changed' ? { reason: 'price_changed' } : {}),
+      }),
+      keepalive: true,
+    })
+      .then(async (res) => {
+        if (res.status !== 409) return false
+        const payload: unknown = await res.json().catch(() => null)
+        return !!payload && typeof payload === 'object' && (payload as Record<string, unknown>).error === 'payment_received'
+      })
+      .catch(() => false)
+    void Promise.race([release, new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 1000))]).then((paid) => {
+      setActionBusy(false)
+      if (paid) {
+        window.location.href = confirmPathFor(bookingToRelease)
+        return
+      }
+      onBackToMethods()
+    })
+  }, [actionBusy, failureReason, localBookingId, onBackToMethods])
 
   const retryPayment = useCallback(async () => {
     if (actionBusy || !localBookingId) return
@@ -572,6 +634,17 @@ export default function KPayPayment(props: Props) {
         const message = payload && typeof payload === 'object' && !Array.isArray(payload)
           ? (payload as Record<string, unknown>).error
           : undefined
+        // KPay still has a live or paid order: never pretend the payment failed and
+        // never release anything. Paid -> the confirm page finishes it; in progress ->
+        // stay here with an honest message.
+        if (message === 'payment_received') {
+          window.location.href = confirmPathFor(localBookingId)
+          return
+        }
+        if (message === 'payment_in_progress') {
+          setError(checkoutErrorText(message))
+          return
+        }
         setError(typeof message === 'string' ? checkoutErrorText(message) : labels.failed_desc)
         setState('failed')
         return
@@ -615,6 +688,14 @@ export default function KPayPayment(props: Props) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agreedToTerms])
+
+  // Re-create the order after the automatic price_changed recovery above. Runs after the
+  // render that cleared localBookingId, so createOrder sees the fresh closure.
+  useEffect(() => {
+    if (autoRetryTick === 0) return
+    void createOrder()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRetryTick])
 
   // ── Resume payment after page refresh ─────────────────────────────────────
   // When the component mounts with resumeBookingId (persisted via sessionStorage),
@@ -994,6 +1075,36 @@ export default function KPayPayment(props: Props) {
     )
   }
 
+  // "Use this device instead": cancel the other checkout (slot and credit are released at once;
+  // a PAID order is refused by the server), then create the order here.
+  const takeOverCheckout = async () => {
+    if (!lockedBookingId || actionBusy) return
+    setActionBusy(true)
+    try {
+      const res = await fetch('/api/checkout/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingId: lockedBookingId }),
+      })
+      if (res.ok) {
+        setLockedBookingId(null)
+        setError(null)
+        setFailureReason(null)
+        setState('idle')
+        setAutoRetryTick((n) => n + 1)
+        return
+      }
+      const body: unknown = await res.json().catch(() => null)
+      const code = body && typeof body === 'object' ? (body as Record<string, unknown>).error : null
+      setError(typeof code === 'string' ? checkoutErrorText(code) : labels.failed_desc)
+      if (code === 'payment_received') setLockedBookingId(null)
+    } catch {
+      setError(labels.failed_desc)
+    } finally {
+      setActionBusy(false)
+    }
+  }
+
   if (state === 'failed') {
     // Part 3: Slot unavailability requires different CTA
     const isSlotUnavailable = failureReason === 'slot_unavailable'
@@ -1029,6 +1140,15 @@ export default function KPayPayment(props: Props) {
               {labels.back_to_methods}
             </button>
           </>
+        ) : failureReason === 'checkout_locked' && lockedBookingId ? (
+          <>
+            <button type="button" onClick={takeOverCheckout} disabled={actionBusy} style={styles.primaryButton}>
+              {actionBusy ? labels.processing : '改用此裝置付款（取消另一部裝置的付款）'}
+            </button>
+            <button type="button" onClick={onBackToMethods} disabled={actionBusy} style={styles.secondaryButton}>
+              {labels.back_to_methods}
+            </button>
+          </>
         ) : isPriceChanged ? (
           // Amount changed: a retry would hit the same mismatch — go back and re-confirm
           <>
@@ -1050,6 +1170,7 @@ export default function KPayPayment(props: Props) {
             </button>
           </>
         )}
+        <PaymentSupportLink bookingRef={localBookingId ?? '-'} providerOrderNo={providerOrderNo} stateCode="UI_FAILED" />
       </div>
     )
   }
@@ -1065,6 +1186,7 @@ export default function KPayPayment(props: Props) {
         <button type="button" onClick={onBackToMethods} style={styles.primaryButton}>
           {labels.back_to_methods}
         </button>
+        <PaymentSupportLink bookingRef={localBookingId ?? '-'} providerOrderNo={providerOrderNo} stateCode="UI_CANCELLED" />
       </div>
     )
   }
@@ -1091,6 +1213,7 @@ export default function KPayPayment(props: Props) {
         >
           {labels.cancel}
         </button>
+        <PaymentSupportLink bookingRef={localBookingId ?? '-'} providerOrderNo={providerOrderNo} stateCode="UI_EXPIRED" />
       </div>
     )
   }

@@ -1,5 +1,12 @@
 "MEMBER_LABEL" = "Member";
 "TIER_LABEL" = "Tier";
+"NEXT_LABEL" = "Next booking";
+"ROOM_LABEL" = "Room";
+"AFTER_LABEL" = "Then";
+"LAST_LABEL" = "Last booking";
+"UPCOMING_LABEL" = "Upcoming bookings";
+"CODE_LABEL" = "Member code";
 "POINTS_LABEL" = "Points";
-"NEXT_BOOKING_LABEL" = "Latest Booking";
-"NO_BOOKING_VALUE" = "No Booking Yet";
+"ADDRESS_LABEL" = "Address";
+"WEBSITE_LABEL" = "Website";
+"NONE_VALUE" = "No booking yet";

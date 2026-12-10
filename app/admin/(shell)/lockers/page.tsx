@@ -1,5 +1,7 @@
 'use client'
 
+import { Lock } from 'lucide-react'
+
 /**
  * Admin Locker Management — §11.6.
  *
@@ -244,16 +246,9 @@ export default function LockersPage() {
   const maintenanceCount = lockers.filter((l) => l.status === 'maintenance').length
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 md:px-6">
+    <div className="admin-stack">
       {/* ── Header ──────────────────────────────────────────── */}
       <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1
-          className="text-2xl font-bold"
-          style={{ color: 'var(--admin-text)' }}
-          data-cms-key="admin_lockers_title"
-        >
-          儲物櫃管理
-        </h1>
         <button
           type="button"
           onClick={openCreate}
@@ -340,7 +335,7 @@ export default function LockersPage() {
           className="flex flex-col items-center justify-center gap-3 rounded-2xl py-16"
           style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border)' }}
         >
-          <span className="text-3xl">🔒</span>
+          <Lock size={32} strokeWidth={1.6} aria-hidden style={{ color: 'var(--admin-text-tertiary)' }} />
           <p className="text-sm" style={{ color: 'var(--admin-text-muted)' }}>
             {filter === 'all' ? '尚未有儲物櫃。請點選「新增儲物櫃」建立。' : `沒有${STATUS_CONFIG[filter]?.label ?? filter}的儲物櫃。`}
           </p>
@@ -533,6 +528,6 @@ export default function LockersPage() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   )
 }

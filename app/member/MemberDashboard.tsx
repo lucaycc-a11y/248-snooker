@@ -26,8 +26,11 @@ import {
   Coins,
   Check,
   HelpCircle,
+  Trophy,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import PilotTab from "./PilotTab";
+import PilotIntro from "./PilotIntro";
 import { CHANGE_REQUEST_COOLDOWN } from "@/lib/auth/change-constants";
 import { BackButton } from "@/components/shared/BackButton";
 import { resolveTier, type Tier } from "@/lib/data/pricing";
@@ -42,6 +45,7 @@ import { QRCode } from "@/components/shared/QRCode";
 import { Logo } from "@/components/brand";
 import { HelpCentre } from "@/components/help/HelpCentre";
 import { MemberCardPremier } from "./components/MemberCardPremier";
+import { MemberVenueAddress } from "./components/MemberVenueAddress";
 
 // ── Landing-aligned palette: black + liquid glass, green/amber/purple tiers. ──
 const DEEP = "#0a0a0a"; // near-black base (QR modal)
@@ -80,7 +84,7 @@ const TIER_GLOW: Record<string, string> = {
 // Display names for tier IDs — see lib/member/tierDisplay.ts (single source
 // of truth). This module renders localized long-form names via tierLabel().
 
-type TabId = "overview" | "bookings" | "wallet" | "points" | "settings" | "access" | "help";
+type TabId = "overview" | "bookings" | "wallet" | "points" | "settings" | "access" | "help" | "pilot" | "pilotIntro";
 
 // Number of days after which a past booking moves to "History"
 const RECENT_DAYS = 30
@@ -166,10 +170,30 @@ export default function MemberDashboard({
   // Honour a ?tab= deep-link (e.g. the account menu's "Settings" → /member?tab=settings).
   const initialTab: TabId = ((): TabId => {
     const q = searchParams.get("tab");
-    if (q === "bookings" || q === "points" || q === "settings" || q === "access" || q === "help") return q;
+    if (q === "bookings" || q === "points" || q === "settings" || q === "access" || q === "help" || q === "pilot" || q === "pilotIntro") return q;
     return "overview";
   })();
   const [tab, setTab] = useState<TabId>(initialTab);
+  // Space Pilot intro tab is an admin-only preview: hidden until the API confirms admin.
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/member/check-admin", { cache: "no-store" });
+        if (!res.ok) return;
+        const json: unknown = await res.json().catch(() => null);
+        if (!cancelled && typeof json === "object" && json !== null && (json as Record<string, unknown>).isAdmin === true) {
+          setIsAdmin(true);
+        }
+      } catch {
+        /* stay hidden */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [fadeVisible, setFadeVisible] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
   const [qrBooking, setQrBooking] = useState<MemberBooking | null>(null);
@@ -320,6 +344,7 @@ export default function MemberDashboard({
               birthday_set: false,
             }}
           />
+          <MemberVenueAddress />
         </motion.div>
 
         <div className="member-dashboard-hero-side">
@@ -434,6 +459,8 @@ export default function MemberDashboard({
             { id: "points" as TabId, key: "tab_points", icon: <Coins size={15} strokeWidth={2} /> },
             { id: "settings" as TabId, key: "tab_settings", icon: <Settings2 size={15} strokeWidth={2} /> },
             { id: "access" as TabId, key: "tab_access", icon: <QrCodeIcon size={15} strokeWidth={2} /> },
+            { id: "pilot" as TabId, key: "tab_pilot", icon: <Trophy size={15} strokeWidth={2} /> },
+            ...(isAdmin ? [{ id: "pilotIntro" as TabId, key: "tab_pilot_intro", icon: <Sparkles size={15} strokeWidth={2} /> }] : []),
             { id: "help" as TabId, key: "tab_help", icon: <HelpCircle size={15} strokeWidth={2} /> },
           ]).map((tabItem) => {
             const active = tab === tabItem.id;
@@ -458,7 +485,7 @@ export default function MemberDashboard({
                 }}
               >
                 {tabItem.icon}
-                <span style={{ marginLeft: 6 }}>{t(tabItem.key)}</span>
+                <span style={{ marginLeft: 6, ...(tabItem.id === "pilot" ? { fontFamily: "'Good Times', sans-serif", letterSpacing: "0.04em" } : {}) }}>{t(tabItem.key)}</span>
                 {active && (
                   <motion.span
                     layoutId="member-tab-underline"
@@ -564,6 +591,8 @@ export default function MemberDashboard({
               {tab === "access" && (
                 <MemberQrGuide memberCode={user.member_code} qrDataUrl={memberQrDataUrl} />
               )}
+              {tab === "pilot" && <PilotTab />}
+              {tab === "pilotIntro" && isAdmin && <PilotIntro />}
               {tab === "help" && (
                 <HelpCentre locale={locale as "zh-HK" | "zh-CN" | "en"} />
               )}
@@ -890,22 +919,13 @@ function OverviewTab({
   const t = useTranslations('memberPage');
   const locale = useLocale();
   const router = useRouter();
-  const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [unreadCount, setUnreadCount] = useState<number | null>(null);
 
-  // Fetch wallet balance and unread count
+  // Fetch unread count
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [walletRes, inboxRes] = await Promise.all([
-          fetch('/api/member/wallet'),
-          fetch('/api/member/inbox/unread-count'),
-        ]);
-
-        if (walletRes.ok) {
-          const data: import('@/lib/member-contracts').WalletApiResponse = await walletRes.json();
-          setWalletBalance(data.balance ?? 0);
-        }
+        const inboxRes = await fetch('/api/member/inbox/unread-count');
 
         if (inboxRes.ok) {
           const data = await inboxRes.json();
@@ -935,16 +955,10 @@ function OverviewTab({
           onClick={() => router.push('/faq')}
         />
         <QuickActionTile
-          icon={
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="6" width="18" height="12" rx="2"/>
-              <path d="M3 10h18"/>
-            </svg>
-          }
-          title="Wallet"
-          subtitle="錢包"
-          badge={walletBalance !== null ? `HK$${walletBalance.toLocaleString()}` : undefined}
-          onClick={() => router.push('/member/wallet')}
+          icon={<Trophy size={20} strokeWidth={2} />}
+          title="Space Pilot"
+          subtitle="戰績與錄影"
+          onClick={() => onSwitchTab('pilot')}
         />
         <QuickActionTile
           icon={
@@ -1029,40 +1043,10 @@ function OverviewTab({
         })()}
       </div>
 
-      {/* 暫時停用，等 Apple PEM 格式問題同 Google service account 設定好返先重開，相關 prompt：wallet-pass-refined-prompt.md */}
-      {false && (
-        <div style={{
-        border: `1px solid ${BORDER}`, borderRadius: 16, padding: 18,
-        background: GLASS_BG, marginBottom: 16,
-      }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: INK, marginBottom: 12 }}>
-          Wallet Card
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
-          <WalletButton
-            href="/api/wallet/apple-pass"
-            label={t('add_apple_wallet')}
-            icon={
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                <path d="M17.05 12.97c.04 3.78 3.32 5.04 3.36 5.06-.03.09-.53 1.8-1.73 3.57-1.04 1.54-2.12 3.07-3.82 3.1-1.67.04-2.2-1.11-4.1-1.11-1.9 0-2.5 1.08-4.07 1.15-1.63.07-2.87-1.66-3.92-3.2-2.13-3.08-3.76-8.7-1.57-12.5C6.32 6.72 8.03 5.6 9.9 5.57c1.56-.03 3.03 1.1 3.99 1.1.95 0 2.74-1.36 4.62-1.16.79.03 3 .32 4.42 2.4-.11.07-2.64 1.54-2.61 4.6M12.2 5.52c.7-.84 1.17-2.01 1.04-3.17-.1-.01-2.12.04-3.9 1.63-.65.53-1.2 1.37-1.26 2.6-.07.01 2.38.18 4.12-1.06Z"/>
-              </svg>
-            }
-          />
-          <WalletButton
-            href="/api/wallet/google-pass"
-            label={t('add_google_wallet')}
-            icon={
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                <path d="M22.17 12.57c0-.53-.05-1.04-.14-1.53H12.3v2.9h5.56a3.45 3.45 0 0 1-1.5 2.26v1.88h2.42c1.42-1.31 2.24-3.24 2.24-5.51Z"/>
-                <path d="M12.3 22.3c2.04 0 3.75-.67 5-1.82l-2.43-1.88c-.68.46-1.55.72-2.57.72-1.97 0-3.64-1.33-4.24-3.12H5.57v1.94A7.55 7.55 0 0 0 12.3 22.3Z"/>
-                <path d="M8.06 16.2a4.55 4.55 0 0 1-.24-1.46c0-.5.09-1 .24-1.46V11.34H5.57a7.55 7.55 0 0 0 0 6.8l2.49-1.94Z"/>
-                <path d="M12.3 7.78c1.11 0 2.1.38 2.88 1.13l2.16-2.16C16.04 5.22 14.34 4.5 12.3 4.5a7.55 7.55 0 0 0-6.73 4.17l2.49 1.94c.6-1.8 2.27-3.12 4.24-3.12Z"/>
-              </svg>
-            }
-          />
-        </div>
-        </div>
-      )}
+      <AppleWalletButton
+        label={t('add_apple_wallet')}
+        testLabels={{ send: t('wallet_test_email'), sent: t('wallet_test_email_sent'), failed: t('wallet_test_email_failed') }}
+      />
     </motion.div>
   );
 }
@@ -1190,25 +1174,68 @@ function QuickActionCard({ icon, label, value, accent, onClick }: {
   );
 }
 
-// Button that streams the pass download (Apple: .pkpass buffer; Google:
-// redirect to pay.google.com save endpoint). Both are GET navigation, so a
-// plain anchor keeps the member signed in (cookie) and starts the download.
-function WalletButton({ href, label, icon }: { href: string; label: string; icon: React.ReactNode }) {
+// Add to Apple Wallet. Uses Apple's official badge artwork, unmodified, from
+// public/wallet/ (download: developer.apple.com/wallet). Until that file is
+// present a plain text button is shown. Plain anchor keeps the session cookie.
+const APPLE_BADGE_SRC = '/wallet/add-to-apple-wallet-zh-hk.svg';
+
+function AppleWalletButton({ label, testLabels }: {
+  label: string;
+  testLabels: { send: string; sent: string; failed: string };
+}) {
+  const [admin, setAdmin] = useState(false);
+  const [mail, setMail] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const sendTestEmail = () => {
+    setMail('sending');
+    fetch('/api/wallet/test-email', { method: 'POST' })
+      .then((r) => setMail(r.ok ? 'sent' : 'failed'))
+      .catch(() => setMail('failed'));
+  };
+  const [enabled, setEnabled] = useState(false);
+  const [iPhone, setIPhone] = useState(false);
+  const [badgeMissing, setBadgeMissing] = useState(false);
+
+  useEffect(() => {
+    setIPhone(/iPhone/.test(navigator.userAgent));
+    let alive = true;
+    fetch('/api/wallet/apple-pass?check=1', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: unknown) => {
+        if (!alive || typeof j !== 'object' || j === null) return;
+        setEnabled('enabled' in j && j.enabled === true);
+        setAdmin('admin' in j && j.admin === true);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  // The badge is iPhone-only; super admins also get the test-email button on any device.
+  if (!enabled || (!iPhone && !admin)) return null;
   return (
-    <a
-      href={href}
-      data-cms-key={`member.${label}`}
-      style={{
-        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        gap: 8, minHeight: 44, padding: '0 12px', borderRadius: 12,
-        border: `1px solid ${BORDER}`, background: 'rgba(255,255,255,0.05)',
-        color: INK, fontSize: 13, fontWeight: 600, cursor: 'pointer',
-        textDecoration: 'none', fontFamily: FONT_FAMILY,
-      }}
-    >
-      {icon}
-      {label}
-    </a>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+      {iPhone && <a href="/api/wallet/apple-pass" data-cms-key="member.add_apple_wallet" style={{
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 44,
+        color: INK, fontSize: 13, fontWeight: 600, textDecoration: 'none', fontFamily: FONT_FAMILY,
+        ...(badgeMissing ? { padding: '0 20px', borderRadius: 12, border: `1px solid ${BORDER}` } : {}),
+      }}>
+        {badgeMissing ? label : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={APPLE_BADGE_SRC} alt={label} height={48} style={{ height: 48, width: 'auto' }}
+            ref={(el) => { if (el?.complete && el.naturalWidth === 0) setBadgeMissing(true); }}
+            onError={() => setBadgeMissing(true)} />
+        )}
+      </a>}
+      {admin && (
+        <button type="button" onClick={sendTestEmail} disabled={mail === 'sending' || mail === 'sent'}
+          data-cms-key="member.wallet_test_email" aria-live="polite"
+          style={{
+            minHeight: 44, padding: '0 20px', borderRadius: 12, border: `1px solid ${BORDER}`,
+            background: 'transparent', color: INK, fontSize: 13, fontWeight: 600, fontFamily: FONT_FAMILY,
+          }}>
+          {mail === 'sent' ? testLabels.sent : mail === 'failed' ? testLabels.failed : testLabels.send}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -2163,8 +2190,8 @@ function QrModal({ booking, memberCode, onClose, locale }: { booking: MemberBook
             <h3 style={{ fontFamily: DISPLAY, fontSize: "24px", letterSpacing: "0.04em", margin: "0 0 20px", color: INK }} data-cms-key="member.qr_modal_title">
               {t("qr_modal_title")}
             </h3>
-            <div style={{ display: "flex", justifyContent: "center", padding: "20px", background: "white", borderRadius: "16px" }}>
-              <QRCode data={memberCode} size={200} enlargeLabel={t("qr_tap_enlarge")} closeLabel={t("close")} />
+            <div style={{ display: "flex", justifyContent: "center", padding: "4px 0" }}>
+              <QRCode card data={memberCode} size={200} enlargeLabel={t("qr_tap_enlarge")} closeLabel={t("close")} />
             </div>
             <div style={{ marginTop: "20px" }}>
               <div className="font-label" style={{ fontSize: "12px", color: SUBTLE }} data-cms-key="member.qr_reference">

@@ -6,6 +6,13 @@ import { KPayProvider } from '@/lib/payments/kpay'
 import { isUatEnv } from '@/lib/env/uat'
 import { humanReadableCode } from '@/lib/qr/jwt'
 import { checkAmountMatch, logAmountMismatch } from '@/lib/payments/reconciliation'
+import { getLiveKPayState } from '@/lib/payments/live-order'
+import { isPaymentFreezeActive, isPaymentFreezePublic } from '@/lib/payments/freeze-flag'
+import { parkPaidBookingForReview } from '@/lib/payments/park-for-review'
+import { logSiteError } from '@/lib/errors/log'
+import { verifyReturnToken, isReturnTokenAllowedFor } from '@/lib/payments/return-token'
+import { logPaymentEvent } from '@/lib/payments/payment-events'
+import { getLegacyServiceSupabase } from '@/lib/supabase/legacy'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -25,6 +32,59 @@ export async function GET(req: Request) {
       data: { user },
     } = await supabase.auth.getUser()
     if (!user) {
+      const url = new URL(req.url)
+      const token = url.searchParams.get('t')
+      const tokenBookingId = url.searchParams.get('bookingId') ?? ''
+      if (token && /^[0-9a-f-]{36}$/i.test(tokenBookingId) && verifyReturnToken(token, tokenBookingId)) {
+        // Signed return token (v4.2.0 test): coarse status only, no personal data.
+        const { data: row } = await getServiceSupabase()
+          .from('bookings')
+          .select('id, status, human_code, user_id')
+          .eq('id', tokenBookingId)
+          .maybeSingle()
+        if (row && (await isReturnTokenAllowedFor(String(row.user_id)))) {
+          const st = String(row.status)
+          const coarse = st === 'confirmed' ? 'confirmed'
+            : st === 'cancelled' ? 'cancelled'
+            : st === 'expired' ? 'expired'
+            : st === 'payment_review' ? 'payment_review'
+            : st === 'failed' ? 'failed'
+            : 'pending'
+          return NextResponse.json({
+            bookingId: row.id,
+            status: coarse,
+            providerStatus: coarse === 'confirmed' ? 'success' : coarse,
+            limited: true,
+            freeze: isPaymentFreezePublic(),
+            code: typeof row.human_code === 'string' ? row.human_code : null,
+          })
+        }
+      }
+      // Leave a trace on the booking's payment timeline (once per 10 min) so support
+      // can see that the customer returned to a browser without a session.
+      const rawId = new URL(req.url).searchParams.get('bookingId') ?? ''
+      if (/^[0-9a-f-]{36}$/i.test(rawId)) {
+        try {
+          const svc = getLegacyServiceSupabase()
+          const since = new Date(Date.now() - 10 * 60_000).toISOString()
+          const { data: recent } = await svc
+            .from('payment_events')
+            .select('id')
+            .eq('booking_id', rawId)
+            .eq('event', 'status_unauthorized')
+            .gte('created_at', since)
+            .limit(1)
+          if (!recent || recent.length === 0) {
+            await logPaymentEvent({
+              bookingId: rawId,
+              event: 'status_unauthorized',
+              source: 'status_poll',
+              reason: 'no session on return page',
+              meta: { userAgent: (req.headers.get('user-agent') ?? '').slice(0, 200) },
+            })
+          }
+        } catch {}
+      }
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
@@ -71,6 +131,17 @@ export async function GET(req: Request) {
         bookingId: booking.id,
         status: 'confirmed',
         providerStatus: 'free',
+        totalPrice: Number(booking.total_price),
+      })
+    }
+
+    // PaymentX (hosted cashier) bookings are settled by /api/paymentx/status and its
+    // webhook; this route only lets the shared confirmation screen see the outcome.
+    if (provider === 'paymentx') {
+      return NextResponse.json({
+        bookingId: booking.id,
+        status: booking.status === 'confirmed' ? 'confirmed' : 'pending',
+        providerStatus: booking.status === 'confirmed' ? 'paymentx' : 'pending',
         totalPrice: Number(booking.total_price),
       })
     }
@@ -395,11 +466,32 @@ async function handleStripeStatus(booking: any, service: any, userId: string) {
 // KPay Status Handler
 // ──────────────────────────────────────────────────────────────────
 
+/** A Supabase rpc() call that failed without throwing: its error, or a { success: false } result. */
+function rpcFailure(res: { data: unknown; error: { message: string } | null }): string | null {
+  if (res.error) return res.error.message.slice(0, 200)
+  const d = res.data
+  if (d && typeof d === 'object' && !Array.isArray(d) && (d as Record<string, unknown>).success === false) {
+    const reason = (d as Record<string, unknown>).reason
+    return typeof reason === 'string' ? reason.slice(0, 200) : 'confirm rejected'
+  }
+  return null
+}
+
 async function handleKPayStatus(booking: any, service: any, userId: string, hostname: string) {
   const startedAt = Date.now()
   const logResult = (payload: Record<string, unknown>) => {
     console.log('[KPay] pollResult', { bookingId: booking.id, elapsedMs: Date.now() - startedAt, ...payload })
   }
+
+  // Reference + state code shown on the payment / confirm pages so a customer and
+  // support can quote the exact situation. Contains no secrets.
+  const ref = {
+    code: typeof booking.human_code === 'string' ? booking.human_code : null,
+    orderTail: typeof booking.provider_order_no === 'string' ? booking.provider_order_no.slice(-6) : null,
+  }
+  const freeze = await isPaymentFreezeActive(userId)
+  const reply = (stateCode: string, payload: Record<string, unknown>) =>
+    NextResponse.json({ ...payload, freeze, ref, stateCode, checkedAt: new Date().toISOString() })
 
   const holdState = async (): Promise<{ holdActive: boolean; holdExpiresAt: string | null }> => {
     const { data, error } = await service.rpc('checkout_hold_expiry', {
@@ -419,7 +511,7 @@ async function handleKPayStatus(booking: any, service: any, userId: string, host
 
   if (booking.status === 'confirmed') {
     logResult({ status: 'confirmed', providerStatus: 'success' })
-    return NextResponse.json({
+    return reply('CONFIRMED', {
       bookingId: booking.id,
       status: 'confirmed',
       providerStatus: 'success',
@@ -427,9 +519,41 @@ async function handleKPayStatus(booking: any, service: any, userId: string, host
     })
   }
 
-  if (booking.status === 'cancelled' || booking.status === 'expired') {
+  // Paid, but the booking could not be confirmed. A person handles it; nothing here
+  // retries or moves money.
+  if (booking.status === 'payment_review') {
+    logResult({ status: 'payment_review', providerStatus: 'success' })
+    return reply('PAID_NEEDS_REVIEW', {
+      bookingId: booking.id,
+      status: 'payment_review',
+      providerStatus: 'success',
+      holdActive: false,
+      holdExpiresAt: null,
+    })
+  }
+
+  // A released booking may still own a payable (or already paid) KPay order. The
+  // database state alone must never be reported as "payment failed" in that case.
+  if (freeze && (booking.status === 'cancelled' || booking.status === 'expired')) {
+    const live = await getLiveKPayState(booking.provider_order_no, hostname)
+    // Paid on a released booking: fall through. The proactive confirm below re-activates
+    // the booking (the database re-applies credit / promo) whenever the slot is still free.
+    if (live !== 'paid') {
+    logResult({ status: booking.status, providerStatus: booking.status, live })
+    return reply(live === 'pending' || live === 'unknown' ? 'RELEASED_KPAY_STILL_OPEN' : 'RELEASED', {
+      bookingId: booking.id,
+      status: booking.status,
+      providerStatus: booking.status === 'cancelled' ? 'cancelled' : booking.status,
+      kpayState: live,
+      holdActive: false,
+      holdExpiresAt: null,
+    })
+    }
+  }
+
+  if (!freeze && (booking.status === 'cancelled' || booking.status === 'expired')) {
     logResult({ status: booking.status, providerStatus: booking.status })
-    return NextResponse.json({
+    return reply('RELEASED', {
       bookingId: booking.id,
       status: booking.status,
       providerStatus: booking.status === 'cancelled' ? 'cancelled' : booking.status,
@@ -438,10 +562,12 @@ async function handleKPayStatus(booking: any, service: any, userId: string, host
     })
   }
 
-  if (booking.status === 'payment_failed') {
+  // payment_failed with no KPay order really did fail. With an order, fall through
+  // and ask KPay: the sweep may have marked it failed while the order is payable.
+  if (booking.status === 'payment_failed' && (!freeze || !booking.provider_order_no)) {
     const hold = await holdState()
     logResult({ status: booking.status, providerStatus: booking.status, holdActive: hold.holdActive })
-    return NextResponse.json({
+    return reply('FAILED_NO_ORDER', {
       bookingId: booking.id,
       status: booking.status,
       providerStatus: booking.status,
@@ -454,7 +580,7 @@ async function handleKPayStatus(booking: any, service: any, userId: string, host
 
   if (!booking.provider_order_no) {
     logResult({ status: booking.status === 'pending' ? 'pending' : 'failed', providerStatus: 'pending', holdActive: hold.holdActive })
-    return NextResponse.json({
+    return reply('WAIT_NO_ORDER_YET', {
       bookingId: booking.id,
       status: booking.status === 'pending' ? 'pending' : 'failed',
       providerStatus: 'pending',
@@ -470,12 +596,26 @@ async function handleKPayStatus(booking: any, service: any, userId: string, host
   const provider = isUatEnv(hostname)
     ? new KPayProvider(hostname)
     : new KPayProvider(undefined, 'prod')
-  const orderStatus = await provider.queryOrder(booking.provider_order_no)
+  let orderStatus: Awaited<ReturnType<typeof provider.queryOrder>>
+  try {
+    orderStatus = await provider.queryOrder(booking.provider_order_no)
+  } catch (e) {
+    // Lookup failed: say so honestly. Never report a failure we have not seen.
+    console.warn('[KPay] pollResult lookup_failed', { bookingId: booking.id, message: (e as Error).message })
+    return reply('LOOKUP_ERROR', {
+      bookingId: booking.id,
+      status: 'pending',
+      providerStatus: 'pending',
+      holdActive: hold.holdActive,
+      holdExpiresAt: hold.holdExpiresAt,
+    })
+  }
 
   let uiStatus: string
   switch (orderStatus.status) {
     case 'success':
       if (booking.status !== 'confirmed') {
+        let confirmFailure: string | null = null
         // Note: KPay's queryOrder does not return the captured amount, so we cannot
         // perform amount reconciliation here. The webhook's amount check is the primary
         // safeguard. Confirm the booking if KPay reports success.
@@ -496,13 +636,14 @@ async function handleKPayStatus(booking: any, service: any, userId: string, host
                 bookings: rows.length,
                 providerOrderNo: booking.provider_order_no,
               })
-              await service.rpc('confirm_booking_group', {
+              const groupConfirm = await service.rpc('confirm_booking_group', {
                 p_order_group_id: booking.order_group_id,
                 p_payment_intent_id: booking.provider_order_no,
                 p_payment_method: booking.payment_method,
                 p_qr_codes: qrCodes,
                 p_event_id: null,
               })
+              confirmFailure = rpcFailure(groupConfirm)
             }
           } else {
             const humanCode = booking.human_code ?? humanReadableCode(booking.id)
@@ -510,19 +651,40 @@ async function handleKPayStatus(booking: any, service: any, userId: string, host
               bookingId: booking.id,
               providerOrderNo: booking.provider_order_no,
             })
-            await service.rpc('confirm_booking', {
+            const singleConfirm = await service.rpc('confirm_booking', {
               p_booking_id: booking.id,
               p_payment_intent_id: booking.provider_order_no,
               p_payment_method: booking.payment_method,
               p_qr_code: humanCode,
               p_event_id: null,
             })
+            confirmFailure = rpcFailure(singleConfirm)
           }
           const { data: refreshed } = await service
             .from('bookings')
             .select('status')
             .eq('id', booking.id)
             .single()
+          if (refreshed?.status !== 'confirmed' && confirmFailure) {
+            // KPay says PAID but the database refused to confirm. Without this the customer sits on
+            // "confirming" forever and nobody is told. The alert email goes out from logSiteError.
+            // The page polls every few seconds: log once per booking per 10 minutes.
+            const { count: already } = await service
+              .from('site_error_log')
+              .select('id', { count: 'exact', head: true })
+              .eq('source', 'checkout/status')
+              .eq('message', 'KPay paid but booking could not be confirmed')
+              .contains('detail', { bookingId: booking.id })
+              .gte('created_at', new Date(Date.now() - 10 * 60_000).toISOString())
+            if (!already) {
+              await logSiteError('checkout/status', 'error', 'KPay paid but booking could not be confirmed', {
+                bookingId: booking.id,
+                providerOrderNo: booking.provider_order_no,
+                bookingStatus: refreshed?.status ?? booking.status,
+                message: confirmFailure,
+              })
+            }
+          }
           if (refreshed?.status === 'confirmed') {
             try {
               const { sendBookingConfirmation } = await import('@/lib/resend/template-send')
@@ -546,7 +708,16 @@ async function handleKPayStatus(booking: any, service: any, userId: string, host
               // non-fatal
             }
             logResult({ status: 'confirmed', providerStatus: 'success' })
-            return NextResponse.json({
+            await logPaymentEvent({
+              bookingId: booking.id,
+              orderGroupId: booking.order_group_id ?? null,
+              providerOrderNo: booking.provider_order_no,
+              event: 'status_poll_confirmed',
+              source: 'status_poll',
+              fromState: booking.status,
+              toState: 'confirmed',
+            })
+            return reply('CONFIRMED', {
               bookingId: booking.id,
               status: 'confirmed',
               providerStatus: 'success',
@@ -580,7 +751,46 @@ async function handleKPayStatus(booking: any, service: any, userId: string, host
 
   logResult({ status: uiStatus, providerStatus: orderStatus.status })
 
-  return NextResponse.json({
+  // If the proactive confirm was rejected because the booking can no longer be
+  // confirmed, it has been parked as payment_review by the database; report that.
+  if (uiStatus === 'pending_confirmation') {
+    const { data: after } = await service.from('bookings').select('status').eq('id', booking.id).single()
+    if (after?.status === 'cancelled' || after?.status === 'expired') {
+      // Confirm was refused for a released booking (slot taken, or the database does not
+      // re-activate it yet): park for review rather than showing a payment failure.
+      await parkPaidBookingForReview({
+        bookingId: booking.id,
+        orderGroupId: booking.order_group_id ?? null,
+        providerOrderNo: booking.provider_order_no,
+        source: 'status_poll',
+        reason: `paid_after_${after.status}`,
+      })
+      return reply('PAID_NEEDS_REVIEW', {
+        bookingId: booking.id,
+        status: 'payment_review',
+        providerStatus: 'success',
+        holdActive: false,
+        holdExpiresAt: null,
+      })
+    }
+    if (after?.status === 'payment_review') {
+      return reply('PAID_NEEDS_REVIEW', {
+        bookingId: booking.id,
+        status: 'payment_review',
+        providerStatus: 'success',
+        holdActive: false,
+        holdExpiresAt: null,
+      })
+    }
+  }
+
+  const stateCode =
+    uiStatus === 'pending_confirmation' ? 'KPAY_PAID_WAIT_CONFIRM' :
+      uiStatus === 'pending' ? 'WAIT_KPAY_OPEN' :
+        orderStatus.status === 'closed' ? 'KPAY_CLOSED' :
+          orderStatus.status === 'refunded' ? 'KPAY_REFUNDED' : 'KPAY_FAILED'
+
+  return reply(stateCode, {
     bookingId: booking.id,
     status: uiStatus,
     providerStatus: orderStatus.status,

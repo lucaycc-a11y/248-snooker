@@ -2,6 +2,7 @@ import { getMemberDashboardData } from '@/lib/data/getMemberRedesign'
 import { MemberPageClient } from './MemberPageClient'
 import { MemberAuthGuard } from './components/MemberAuthGuard'
 import { logSiteError } from '@/lib/errors/log'
+import PhoneRequiredBanner from './PhoneRequiredBanner'
 
 // ════════════════════════════════════════════════════════════════════════════
 // Member Page — Full Rebuild (Mobile-First, Single Scroll)
@@ -17,7 +18,8 @@ export default async function MemberPage() {
   let fetchError: Error | null = null
 
   try {
-    data = await getMemberDashboardData()
+    // /member never shows the unread count; the action tiles fetch it themselves.
+    data = await getMemberDashboardData({ includeUnread: false })
   } catch (err) {
     fetchError = err as Error
 
@@ -49,16 +51,10 @@ export default async function MemberPage() {
     return <MemberAuthGuard />
   }
 
-  await logSiteError(
-    'member-page-success',
-    'info',
-    'Member page rendered successfully',
-    {
-      user_id: data.profile.id,
-      tier: data.profile.tier,
-      points: data.profile.points,
-    }
+  return (
+    <>
+      <PhoneRequiredBanner />
+      <MemberPageClient initialData={data} />
+    </>
   )
-
-  return <MemberPageClient initialData={data} />
 }

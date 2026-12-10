@@ -1,4 +1,6 @@
 import { getServiceSupabase } from '@/lib/supabase/service'
+import TestModePanel from '@/components/admin/TestModePanel'
+import AdminPaymentSystemCard from '@/components/admin/AdminPaymentSystemCard'
 import TeamTable, { type TeamRow } from '@/components/admin/TeamTable'
 
 // Auth (including the super_admin-only invite form gating) is enforced by
@@ -46,9 +48,10 @@ export default async function AdminTeamPage() {
   }))
 
   return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: '32px 16px' }}>
-      <h1 style={{ fontSize: 28, fontWeight: 700, color: '#FFFFFF', marginBottom: 24 }}>管理團隊</h1>
+    <div className="admin-stack">
       <TeamTable rows={teamRows} />
-    </main>
+      <TestModePanel />
+      <AdminPaymentSystemCard />
+    </div>
   )
 }

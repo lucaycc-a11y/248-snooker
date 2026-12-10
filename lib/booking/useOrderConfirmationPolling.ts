@@ -9,6 +9,7 @@ export type OrderConfirmationStatus =
   | "failed"
   | "cancelled"
   | "expired"
+  | "payment_review"
   | "timeout"
 
 type CheckoutStatusResponse = {
@@ -17,6 +18,17 @@ type CheckoutStatusResponse = {
   holdActive?: boolean
   holdExpiresAt?: string | null
   totalPrice?: number
+  ref?: PaymentReference | null
+  stateCode?: string
+  freeze?: boolean
+  limited?: boolean
+  code?: string | null
+}
+
+/** Short, non-secret reference shown to the customer and quoted to support. */
+export type PaymentReference = {
+  code: string | null
+  orderTail: string | null
 }
 
 /** Slot-hold state reported alongside the payment status. */
@@ -37,14 +49,45 @@ export type OrderConfirmationResult = {
    * confirmed. Drives the Google Ads conversion value; null before success.
    */
   totalPrice: number | null
+  /** Booking code + KPay order tail, for the on-page reference panel. */
+  ref: PaymentReference | null
+  /** Machine-readable situation code from /api/checkout/status (e.g. KPAY_PAID_WAIT_CONFIRM). */
+  stateCode: string | null
+  /** True when the payment-freeze rollout applies to this customer (admins until public). */
+  freeze: boolean
+  /** True when the status API answered 401: this browser has no session (e.g. a payment app's in-app browser). */
+  authRequired: boolean
+  /** True when answered via a signed return token (no session): coarse status only. */
+  limited: boolean
+  /** Booking code from the limited answer. */
+  code: string | null
+}
+
+/** Signed no-login return token from the return URL (`t`), remembered for reloads. */
+function readReturnToken(bookingId: string): string | null {
+  if (typeof window === "undefined") return null
+  const key = `returnToken:${bookingId}`
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get("t")
+    if (fromUrl) {
+      sessionStorage.setItem(key, fromUrl)
+      return fromUrl
+    }
+    return sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
 }
 
 // Fast phase: poll every 2s for the first 30s (KPay webhooks are near-instant).
-// Slow phase: 5s intervals until the 60s timeout — avoids hammering the API
-// while still catching delayed KPay status transitions.
+// Slow phase: 5s intervals — avoids hammering the API while still catching delayed
+// KPay status transitions. There is deliberately NO short website-side deadline: while
+// KPay can still report the order as paid, the page keeps waiting. The 30-minute
+// ceiling only stops a forgotten background tab from polling forever.
 const FAST_POLL_MS = 2_000
 const FAST_PHASE_MS = 30_000
 const SLOW_POLL_MS = 5_000
+const FREEZE_TIMEOUT_MS = 30 * 60_000
 const DEFAULT_TIMEOUT_MS = 60_000
 
 /**
@@ -63,6 +106,15 @@ function resolveTimeoutMs(): number {
   return Math.min(Math.max(parsed, 1_000), DEFAULT_TIMEOUT_MS)
 }
 
+function parseRef(value: unknown): PaymentReference | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null
+  const record = value as Record<string, unknown>
+  return {
+    code: typeof record.code === "string" ? record.code : null,
+    orderTail: typeof record.orderTail === "string" ? record.orderTail : null,
+  }
+}
+
 function parseStatusResponse(value: unknown): CheckoutStatusResponse {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {}
   const record = value as Record<string, unknown>
@@ -72,6 +124,11 @@ function parseStatusResponse(value: unknown): CheckoutStatusResponse {
     holdActive: typeof record.holdActive === "boolean" ? record.holdActive : undefined,
     holdExpiresAt: typeof record.holdExpiresAt === "string" ? record.holdExpiresAt : null,
     totalPrice: typeof record.totalPrice === "number" ? record.totalPrice : undefined,
+    ref: parseRef(record.ref),
+    stateCode: typeof record.stateCode === "string" ? record.stateCode : undefined,
+    freeze: record.freeze === true,
+    limited: record.limited === true,
+    code: typeof record.code === "string" ? record.code : null,
   }
 }
 
@@ -88,6 +145,12 @@ export function useOrderConfirmationPolling(
   const [hold, setHold] = useState<OrderHoldState>({ active: false, expiresAt: null })
   const [elapsedSec, setElapsedSec] = useState(0)
   const [totalPrice, setTotalPrice] = useState<number | null>(null)
+  const [ref, setRef] = useState<PaymentReference | null>(null)
+  const [stateCode, setStateCode] = useState<string | null>(null)
+  const [freeze, setFreeze] = useState(false)
+  const [authRequired, setAuthRequired] = useState(false)
+  const [limited, setLimited] = useState(false)
+  const [code, setCode] = useState<string | null>(null)
 
   useEffect(() => {
     if (!enabled || !bookingId) {
@@ -98,12 +161,13 @@ export function useOrderConfirmationPolling(
 
     let cancelled = false
     const startedAt = Date.now()
-    const timeoutMs = resolveTimeoutMs()
+    let timeoutMs = resolveTimeoutMs()
     let timer: ReturnType<typeof setTimeout> | null = null
     let elapsedTimer: ReturnType<typeof setInterval> | null = null
     let activeController: AbortController | null = null
 
     const elapsedMs = () => Date.now() - startedAt
+    const token = readReturnToken(bookingId)
 
     // Smooth per-second "已等待 XX 秒" counter, independent of poll cadence.
     elapsedTimer = setInterval(() => {
@@ -123,9 +187,10 @@ export function useOrderConfirmationPolling(
 
       try {
         const response = await fetch(
-          `/api/checkout/status?bookingId=${encodeURIComponent(bookingId)}`,
+          `/api/checkout/status?bookingId=${encodeURIComponent(bookingId)}${token ? `&t=${encodeURIComponent(token)}` : ""}`,
           { cache: "no-store", signal: controller.signal },
         )
+        if (!cancelled) setAuthRequired(response.status === 401)
         const data: unknown = await response.json()
         const result = parseStatusResponse(data)
         const statusValue = result.status
@@ -145,6 +210,17 @@ export function useOrderConfirmationPolling(
         if (!cancelled && result.totalPrice !== undefined) {
           setTotalPrice(result.totalPrice)
         }
+        if (!cancelled) {
+          setLimited(result.limited === true)
+          setCode(result.code ?? null)
+        }
+        if (!cancelled && result.ref) setRef(result.ref)
+        if (!cancelled && result.stateCode) setStateCode(result.stateCode)
+        if (!cancelled && result.freeze !== undefined) {
+          setFreeze(result.freeze)
+          // Rollout customers wait for KPay's final answer (no 60 s website deadline).
+          if (result.freeze && process.env.NODE_ENV === "production") timeoutMs = FREEZE_TIMEOUT_MS
+        }
 
         // Provider success only means KPay accepted the payment. The webhook
         // still has to commit bookings.status = confirmed before this hook can
@@ -162,11 +238,11 @@ export function useOrderConfirmationPolling(
           finish("cancelled")
           return
         } else if (statusValue === "payment_review") {
-          // Charged, but the amount disagreed with the booking total. Terminal —
-          // polling cannot resolve a money discrepancy, so park the customer on
-          // the recovery screen rather than burning the full timeout.
-          console.error("[checkout] amount_mismatch_review", { bookingId })
-          finish("failed")
+          // Charged, but the booking can no longer be confirmed automatically
+          // (released booking, slot taken, amount disagreement). Terminal for polling:
+          // a person resolves it, so show a dedicated "we have your payment" screen
+          // instead of a failure.
+          finish("payment_review")
           return
         } else if (
           statusValue === "failed" ||
@@ -212,5 +288,5 @@ export function useOrderConfirmationPolling(
     }
   }, [bookingId, enabled])
 
-  return { status, hold, elapsedSec, totalPrice }
+  return { status, hold, elapsedSec, totalPrice, ref, stateCode, freeze, authRequired, limited, code }
 }

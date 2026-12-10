@@ -1,3 +1,17 @@
 {
-  "crons": []
+  "regions": ["syd1"],
+  "crons": [
+    {
+      "path": "/api/cron/monthly-report",
+      "schedule": "30 15 * * *"
+    },
+    {
+      "path": "/api/cron/violation-cases",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/pilot-clips-cleanup",
+      "schedule": "15 19 * * *"
+    }
+  ]
 }

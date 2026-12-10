@@ -1,3 +1,4 @@
+import { mintReturnTokenFor } from '@/lib/payments/return-token'
 import { NextResponse } from 'next/server'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@/lib/supabase/server'
@@ -14,13 +15,17 @@ import {
 } from '@/lib/booking/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { logSiteError } from '@/lib/errors/log'
+import { recordTermsAcceptance } from '@/lib/legal/terms-acceptance'
 import { requireCompleteProfile } from '@/lib/auth/require-complete-profile'
+import { getAccountCheckoutLock, releaseSameSlotPending } from '@/lib/checkout/supersede'
 import { prepareCheckout, prepareFailureStatus, releaseCheckoutHolds } from '@/lib/checkout/prepare'
 import type { PaymentMethod } from '@/lib/payments/types'
 import { isSlotStillBookable, isValidSlotStart, slotStartInHongKong } from '@/lib/booking/slot-cutoff'
+import { getBookingCutoffMinutes } from '@/lib/pricing-v2'
 import { getHostname } from '@/lib/env/hostname'
 import { getKPayEnv } from '@/lib/env/uat'
 import { isTestBooking } from '@/lib/env/test-booking'
+import { isAdminTestModeOn } from '@/lib/admin/testMode'
 import { applyTestPriceOverride } from '@/lib/uat/test-pricing'
 import { withSecurity } from '@/lib/security/api-wrapper'
 import { parseRpc, isLockSlotResult, isLockSlotsResult } from '@/lib/supabase/rpc-parse'
@@ -72,7 +77,7 @@ async function handleCheckoutCreate(req: Request) {
 
     const gate = await requireCompleteProfile(supabase, user.id)
     if (!gate.ok) {
-      return NextResponse.json({ error: gate.error }, { status: gate.status })
+      return NextResponse.json({ error: gate.error, detail: gate.detail }, { status: gate.status })
     }
 
     const allowed = await rateLimit('checkout_create', `user:${user.id}`, 20, 60)
@@ -87,6 +92,7 @@ async function handleCheckoutCreate(req: Request) {
         { status: 400 },
       )
     }
+    await recordTermsAcceptance({ userId: user.id, req, source: 'checkout' })
     const method = body?.method as string | undefined
     const mode: 'qr' | 'h5' = body?.mode === 'h5' ? 'h5' : 'qr'
     // Restrict returnUrl to NEXT_PUBLIC_SITE_URL only (no open redirects)
@@ -143,7 +149,8 @@ async function handleCheckoutCreate(req: Request) {
     // - UAT hostname → always true
     // - Non-production runtime (VERCEL_ENV=preview/development, NODE_ENV=development) → true
     // - Unknown environment → false (assume production for safety)
-    const isTest = isTestBooking(getHostname(req))
+    // An admin with test mode switched on (lib/admin/testMode.ts) is always a test checkout.
+    const isTest = isTestBooking(getHostname(req)) || (await isAdminTestModeOn(user.id))
     if (isTest) {
       console.log('[checkout/create] test booking — will be flagged is_test = true')
     }
@@ -173,7 +180,8 @@ async function handleCheckoutCreate(req: Request) {
       if (blocks.some((b) => !isValidSlotStart(b.date, b.startHour))) {
         return NextResponse.json({ error: 'Invalid blocks' }, { status: 400 })
       }
-      if (blocks.some((b) => !isSlotStillBookable(slotStartInHongKong(b.date, b.startHour)))) {
+      const cutoffMin1 = await getBookingCutoffMinutes()
+      if (blocks.some((b) => !isSlotStillBookable(slotStartInHongKong(b.date, b.startHour), new Date(), cutoffMin1))) {
         return NextResponse.json({ error: 'Slot unavailable', reason: 'booking_cutoff' }, { status: 409 })
       }
 
@@ -193,6 +201,28 @@ async function handleCheckoutCreate(req: Request) {
           price: quote.total,
         }
       })
+
+      // One pending booking per customer per slot: release this customer's earlier unpaid attempt
+      // on the same slot(s) BEFORE locking (cancelling frees the slot). A paid one stops here.
+      // Account lock: another checkout of this customer still has a payable KPay order, so a
+      // second one (other device / other slot) must not start and re-use its credit holds.
+      const lock = await getAccountCheckoutLock(service, user.id, getHostname(req) ?? '')
+      if (lock.paidBookingId) {
+        return NextResponse.json({ error: 'payment_received', bookingId: lock.paidBookingId }, { status: 409 })
+      }
+      if (lock.lockedBookingId) {
+        return NextResponse.json(
+          { error: 'checkout_locked', bookingId: lock.lockedBookingId, lockedUntil: lock.lockedUntil },
+          { status: 409 },
+        )
+      }
+      const sameSlot = await releaseSameSlotPending(service, user.id, blocks, getHostname(req) ?? '')
+      if (sameSlot.paidBookingId) {
+        return NextResponse.json(
+          { error: 'payment_received', bookingId: sameSlot.paidBookingId },
+          { status: 409 },
+        )
+      }
 
       const orderGroupId = blocks.length > 1 ? randomUUID() : null
       let slotIds: string[]
@@ -421,6 +451,22 @@ async function handleCheckoutCreate(req: Request) {
     }
     if (!booking.human_code) {
       return NextResponse.json({ error: 'Booking missing human_code' }, { status: 500 })
+    }
+
+    // Account lock for an existing booking too: another checkout of this account must not hold a
+    // payable order while this one asks for the same wallet credit.
+    const modeBLock = await getAccountCheckoutLock(service, user.id, getHostname(req) ?? '', {
+      bookingId: booking.id,
+      orderGroupId: booking.order_group_id ?? null,
+    })
+    if (modeBLock.paidBookingId) {
+      return NextResponse.json({ error: 'payment_received', bookingId: modeBLock.paidBookingId }, { status: 409 })
+    }
+    if (modeBLock.lockedBookingId) {
+      return NextResponse.json(
+        { error: 'checkout_locked', bookingId: modeBLock.lockedBookingId, lockedUntil: modeBLock.lockedUntil },
+        { status: 409 },
+      )
     }
 
     // ── Idempotency: if already has a provider order, return it ────────────
@@ -698,6 +744,10 @@ async function createAndStamp(args: CreateAndStampArgs): Promise<Response> {
     uatPaymeSimulation,
   } = args
 
+  // v4.2.0 (test): admin accounts get a signed no-login return token (flag + secret gated;
+  // null for everyone else, so their return URL is unchanged).
+  const returnToken = await mintReturnTokenFor(userId, primaryBookingId)
+
   // ── 1. Claim payment attempt ───────────────────────────────────────────────
   // This is the cross-instance lock: the unique active-booking index prevents
   // two concurrent requests from both creating external orders.
@@ -737,8 +787,6 @@ async function createAndStamp(args: CreateAndStampArgs): Promise<Response> {
       attemptId,
       providerOrderNo: existingProviderOrderNo,
     })
-    // Load the existing payInfo from the provider
-    const orderStatus = await provider.queryOrder(existingProviderOrderNo)
     return NextResponse.json({
       bookingId: primaryBookingId,
       providerOrderNo: existingProviderOrderNo,
@@ -760,6 +808,7 @@ async function createAndStamp(args: CreateAndStampArgs): Promise<Response> {
       method: paymentMethod,
       mode,
       baseUrl: origin,
+      ...(returnToken ? { returnToken } : {}),
       ...(returnUrl ? { returnUrl } : {}),
       ...(uatPaymeSimulation ? { uatPaymeSimulation } : {}),
     })

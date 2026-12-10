@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import { getAllLegalDocuments, type LegalDocId } from "@/content/legal";
 import type { Locale } from "@/i18n/routing";
 import LegalContent from "./LegalContent";
+import { getActivePricingV2 } from "@/lib/pricing-v2";
 
 const BASE = "https://space8.com.hk";
 
@@ -14,9 +15,9 @@ const BASE = "https://space8.com.hk";
 // Deliberately a code-level constant: the old `legal.updatedAt` config row
 // (seeded 2026-06-29) is no longer read, so a stale DB value can never
 // override the published date. Bump this when the legal text changes.
-const LEGAL_UPDATED_AT = "2026-10-21";
+const LEGAL_UPDATED_AT = "2026-11-23";
 
-const DOC_IDS: LegalDocId[] = ["terms", "website_terms", "privacy", "accessibility", "refund_policy", "delivery_policy", "brand_statement", "cookie_policy"];
+const DOC_IDS: LegalDocId[] = ["terms", "website_terms", "privacy", "accessibility", "refund_policy", "delivery_policy", "brand_statement", "cookie_policy", "space_pilot"];
 
 function resolveDocId(raw: string | undefined): LegalDocId {
   return (DOC_IDS as string[]).includes(raw ?? "") ? (raw as LegalDocId) : "terms";
@@ -73,6 +74,26 @@ export default async function LegalPage({
   const t = await getTranslations({ locale, namespace: "legal" });
   const documents = getAllLegalDocuments(locale as Locale);
 
+  // 連訂 clause: appended (not inserted) so existing 第0X條 cross-references keep
+  // their numbers. Only shown while pricing v2 applies to the viewer.
+  const pricingV2 = await getActivePricingV2();
+  if (pricingV2) {
+    documents.terms = {
+      ...documents.terms,
+      sections: [
+        ...documents.terms.sections,
+        {
+          title: t("combo_title"),
+          body: [
+            t("combo_def", { hours: pricingV2.comboMinHours }),
+            t("combo_cross"),
+            t("combo_scope", { hours: pricingV2.comboMinHours }),
+          ].join("\n"),
+        },
+      ],
+    };
+  }
+
   return (
     <main className="relative bg-white">
       <Nav />
@@ -91,6 +112,7 @@ export default async function LegalPage({
           delivery_policy: t("nav.delivery_policy"),
           brand_statement: t("nav.brand_statement"),
           cookie_policy: t("nav.cookie_policy"),
+          space_pilot: t("nav.space_pilot"),
         }}
         documents={documents}
       />
