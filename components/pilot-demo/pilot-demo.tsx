@@ -1,11 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowRight, Check, Clock, Flag, Pencil, Play, ScanLine, Undo2 } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Logo } from '@/components/brand/Logo'
 import type { PilotDemoLabels } from './label-keys'
-import { useScreenGlass } from './use-screen-glass'
 
 type Side = 'a' | 'b'
 type Screen = 'idle' | 'setup' | 'match' | 'winner'
@@ -35,9 +34,18 @@ const initials = (name: string) => name.split(' ').map((w) => w[0]).join('').sli
 
 // Left edges of the four digit cards on the 1180px screen; the colon sits between the pairs.
 const DIGIT_LEFT = [58, 310, 638, 890]
-const glass = (radius: number) => ({ 'data-glass': true, 'data-config': JSON.stringify({ cornerRadius: radius }) })
+// Liquid glass: a clear body, a faint bevelled rim and a deep shadow.
+const SHEEN = 'linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.025) 36%, rgba(255,255,255,0) 66%, rgba(255,255,255,0.05) 100%)'
+const RIM =
+  'inset 2px 2px 1px -1.5px rgba(255,255,255,0.4), inset -2px -2px 1px -1.5px rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.10), inset 0 0 28px rgba(255,255,255,0.04), 0 24px 44px -14px rgba(0,0,0,0.6)'
+const GLASS_SURFACE: CSSProperties = {
+  background: SHEEN,
+  backdropFilter: 'blur(14px) saturate(140%)',
+  WebkitBackdropFilter: 'blur(14px) saturate(140%)',
+  boxShadow: RIM,
+}
+const GREEN_GLASS: CSSProperties = { ...GLASS_SURFACE, background: `${SHEEN}, rgba(88,172,18,0.9)` }
 
-// Each card is a direct child of the screen, which the glass effect requires.
 function FlipClock({ time }: { time: string }) {
   return (
     <>
@@ -46,9 +54,8 @@ function FlipClock({ time }: { time: string }) {
         <span
           key={i}
           aria-hidden
-          {...glass(36)}
-          className="absolute top-[245px] z-[1] flex h-[330px] w-[232px] items-center justify-center rounded-[36px] border border-white/10 bg-white/10 text-[190px] leading-none"
-          style={{ left: DIGIT_LEFT[i] }}
+          className="absolute top-[245px] flex h-[330px] w-[232px] items-center justify-center rounded-[36px] text-[190px] leading-none"
+          style={{ ...GLASS_SURFACE, left: DIGIT_LEFT[i] }}
         >
           <span className="absolute left-3 right-3 top-1/2 h-[3px] bg-black/40" />
           <span className="relative">{char}</span>
@@ -94,8 +101,6 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
   const [typed, setTyped] = useState<Record<Side, string>>({ a: '', b: '' })
   const time = useClock()
   const reduceMotion = useReducedMotion()
-  const screenRef = useRef<HTMLDivElement>(null)
-  const backdropRef = useScreenGlass(screenRef, screen)
 
   useEffect(() => {
     const stage = stageRef.current
@@ -147,7 +152,6 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
         }}
       >
         <div
-          ref={screenRef}
           className="absolute flex origin-top-left flex-col overflow-hidden p-9"
           style={{
             left: SCREEN.left,
@@ -158,7 +162,6 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
             background: AMBIENT,
           }}
         >
-          <canvas ref={backdropRef} aria-hidden width={CANVAS.width} height={CANVAS.height} className="absolute left-0 top-0" />
           <header className="relative z-[1] flex h-14 shrink-0 items-center justify-between text-xl tracking-widest">
             <span data-cms-key="pilot404.game">
               {screen === 'match' ? `${labels.game} - ${labels.race_to} ${raceTo}` : screen === 'winner' ? labels.game : ''}
@@ -189,14 +192,12 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
                 type="button"
                 data-cms-key="pilot404.scan"
                 onClick={() => setScreen('setup')}
-                {...glass(44)}
-                className={`${PRIMARY} absolute left-[210px] top-[656px] z-[1] flex h-[112px] w-[760px] items-center justify-center text-3xl tracking-widest`}
+                style={GREEN_GLASS}
+                className={`${PRIMARY} absolute left-[210px] top-[656px] flex h-[112px] w-[760px] items-center justify-center text-3xl tracking-widest`}
                 animate={reduceMotion ? undefined : { scale: [1, 1.035, 1] }}
                 transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               >
-                {/* Green tint above the glass layer. */}
-                <span aria-hidden className="absolute inset-0 rounded-[44px] bg-[#5a9a22]/65" />
-                <span className="relative flex items-center gap-6">
+                <span className="flex items-center gap-6">
                   <ScanLine size={44} />
                   {labels.scan}
                 </span>
@@ -206,8 +207,8 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
 
           {screen === 'setup' && (
             <motion.div
-              {...glass(48)}
-              className="relative z-[1] m-auto flex w-[760px] flex-col gap-8 rounded-[48px] border border-white/15 bg-white/10 p-12"
+              style={GLASS_SURFACE}
+              className="m-auto flex w-[760px] flex-col gap-8 rounded-[48px] p-12"
               initial={reduceMotion ? false : { y: 60, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 260, damping: 26 }}
@@ -245,7 +246,7 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
                   </button>
                 ))}
               </div>
-              <button type="button" data-cms-key="pilot404.start" onClick={start} className={`${PRIMARY} flex items-center justify-center gap-4 py-8 text-3xl tracking-widest`}>
+              <button type="button" data-cms-key="pilot404.start" onClick={start} style={GREEN_GLASS} className={`${PRIMARY} flex items-center justify-center gap-4 py-8 text-3xl tracking-widest`}>
                 <Play size={30} fill="currentColor" />
                 {labels.start}
               </button>
@@ -261,6 +262,7 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
                     key={side}
                     type="button"
                     onClick={() => addRack(side)}
+                    style={{ boxShadow: RIM }}
                     className={`flex flex-col items-center justify-center rounded-[40px] border-[3px] ${SIDE_STYLE[side].card} ${score(side) > score(side === 'a' ? 'b' : 'a') ? SIDE_STYLE[side].lead : 'border-white/10'} transition-transform duration-150 active:scale-[0.98] focus-visible:outline focus-visible:outline-4 focus-visible:outline-white`}
                   >
                     <span className={`mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border-[3px] text-2xl ${SIDE_STYLE[side].avatar}`}>{initials(name(side))}</span>
@@ -276,7 +278,7 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
                       {score(side)}
                     </motion.span>
                     <span className="text-base tracking-[0.2em] text-white/70">{labels.racks} / {raceTo}</span>
-                    <span data-cms-key="pilot404.win" className="mt-4 w-[380px] rounded-[32px] bg-white/70 py-6 text-4xl text-[#111]">{labels.win}</span>
+                    <span data-cms-key="pilot404.win" className="mt-4 w-[380px] rounded-[32px] bg-white/75 py-6 text-4xl text-[#111] shadow-[inset_0_2px_1px_white,inset_0_-8px_16px_rgba(0,0,0,0.12),0_12px_24px_rgba(0,0,0,0.35)]">{labels.win}</span>
                   </button>
                 ))}
               </div>
