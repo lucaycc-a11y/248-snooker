@@ -149,11 +149,6 @@
 .guide-root .iphone::after{content:"";position:absolute;inset:0;background:var(--iphone-frame) center/100% 100% no-repeat;pointer-events:none}
 .guide-root .ixcta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:14px auto 4px;max-width:420px;padding:0 24px;border-radius:999px;background:#25D366;color:#04130A!important;font-weight:900;font-size:16px;text-decoration:none!important;box-shadow:0 10px 24px rgba(37,211,102,.28);text-align:center}
 .guide-root .ixcta:hover{filter:brightness(1.07)}.guide-root .ixcta:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.guide-root .shot-mch{background-image:url(/guides/img/6beb78a709.webp)}
-.guide-root .shot-mho{background-image:url(/guides/img/558b9b9309.webp)}
-.guide-root .shot-mma{background-image:url(/guides/img/da827589be.webp)}
-.guide-root .shot-mov{background-image:url(/guides/img/7388503ef0.webp)}
-.guide-root .shot-sb8{background-image:url(/guides/img/b852a0cd23.webp)}
-.guide-root .shot-sb9r{background-image:url(/guides/img/f03b14c165.webp)}
-.guide-root .shot-win{background-image:url(/guides/img/411d3ee65b.webp)}
-.guide-root{--ipad-frame:url(/guides/img/1af253d2b5.webp);--iphone-frame:url(/guides/img/dc51f8c0eb.webp)}
+.guide-root .shot-rot{background-image:url(/blog-assets/img/3c167f959f.webp)}
+.guide-root .shot-rr{background-image:url(/blog-assets/img/5c68b8035d.webp)}
+.guide-root{--ipad-frame:url(/blog-assets/img/1af253d2b5.webp);--iphone-frame:url(/blog-assets/img/dc51f8c0eb.webp)}

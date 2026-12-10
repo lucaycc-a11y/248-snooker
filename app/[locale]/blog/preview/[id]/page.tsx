@@ -7,7 +7,7 @@ import { SmoothScroll } from "@/components/ui/smooth-scroll";
 import { getAdminData } from "@/lib/data/getAdmin";
 import { getServiceSupabase } from "@/lib/supabase/service";
 import { getRelatedPosts, type BlogPost } from "@/lib/data/getBlog";
-import BlogArticleContent from "../../[slug]/BlogArticleContent";
+import BlogArticleContent from "@/components/blog/BlogArticleContent";
 
 // Admin-only draft preview: renders the real public article layout for any post (draft, scheduled or live),
 // by id, so editors see exactly what readers will see. Never indexed; non-admins get a 404.

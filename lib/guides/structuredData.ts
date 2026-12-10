@@ -17,8 +17,8 @@ export function guideGroupName(k: GuideLocaleKey, group: string): string {
 /** Article + BreadcrumbList + FAQPage (only for visible Q&A) as one @graph. */
 export function buildGuideGraph(g: Guide, k: GuideLocaleKey, locale: string) {
   const c = g.locales[k]
-  const url = absoluteUrl(locale, `/guides/${g.slug}`)
-  const indexUrl = absoluteUrl(locale, '/guides')
+  const url = absoluteUrl(locale, `/blog/${g.slug}`)
+  const indexUrl = absoluteUrl(locale, '/blog')
   const image = g.hero ? [ABS(g.hero.src)] : undefined
   const graph: Record<string, unknown>[] = [
     {
@@ -62,7 +62,7 @@ export function buildGuideGraph(g: Guide, k: GuideLocaleKey, locale: string) {
 
 /** CollectionPage + ItemList + WebSite SearchAction for the index. */
 export function buildGuidesIndexGraph(items: GuideSummary[], k: GuideLocaleKey, locale: string) {
-  const url = absoluteUrl(locale, '/guides')
+  const url = absoluteUrl(locale, '/blog')
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -85,7 +85,7 @@ export function buildGuidesIndexGraph(items: GuideSummary[], k: GuideLocaleKey, 
         itemListElement: items.map((g, i) => ({
           '@type': 'ListItem',
           position: i + 1,
-          url: absoluteUrl(locale, `/guides/${g.slug}`),
+          url: absoluteUrl(locale, `/blog/${g.slug}`),
           name: g.locales[k].title,
         })),
       },

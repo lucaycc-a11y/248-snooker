@@ -58,6 +58,14 @@ const nextConfig = {
       { source: '/auth/change-password', destination: '/reset-password', permanent: false },
       { source: '/auth/reset-password', destination: '/reset-password', permanent: false },
 
+      // Guides moved to /blog (bare + locale-prefixed)
+      { source: '/guides', destination: '/blog', permanent: true },
+      { source: '/guides/:slug', destination: '/blog/:slug', permanent: true },
+      ...locales.flatMap((locale) => [
+        { source: `/${locale}/guides`, destination: `/${locale}/blog`, permanent: true },
+        { source: `/${locale}/guides/:slug`, destination: `/${locale}/blog/:slug`, permanent: true },
+      ]),
+
       // /help → /faq (bare + locale-prefixed)
       {
         source: '/help',

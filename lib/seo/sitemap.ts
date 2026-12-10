@@ -1,4 +1,3 @@
-import { getBlogPosts } from '@/lib/data/getBlog'
 import { getSiteGate } from '@/lib/gate/config'
 import { ENABLED_LOCALES } from '@/i18n/enabled-locales'
 import { absoluteUrl, hreflangLanguages, SITE_URL } from '@/lib/seo/site'
@@ -50,16 +49,15 @@ export const STATIC_PAGES: Array<[path: string, freq: ChangeFrequency, priority:
   ['/membership', 'monthly', 0.7],
   ['/about', 'monthly', 0.7],
   ['/faq', 'monthly', 0.6],
-  ['/blog', 'weekly', 0.6],
   ['/legal', 'yearly', 0.3],
 ]
 
-// Guides: one URL per enabled locale; each guide exists in every locale with the same slug,
+// Blog (the former Guides section): one URL per enabled locale; each guide exists in every locale with the same slug,
 // so hreflang alternates are safe here (unlike per-locale blog rows).
 function guideEntries(): SitemapEntry[] {
-  const list: SitemapEntry[] = [staticEntry('/guides', 'weekly', 0.7)]
+  const list: SitemapEntry[] = [staticEntry('/blog', 'weekly', 0.7)]
   for (const g of getGuideIndex()) {
-    const path = `/guides/${g.slug}`
+    const path = `/blog/${g.slug}`
     list.push({
       url: absoluteUrl(ENABLED_LOCALES[0], path),
       lastModified: new Date(g.dateModified),
@@ -80,26 +78,10 @@ export async function buildSitemapEntries(): Promise<SitemapEntry[]> {
 
   const now = new Date()
 
-  const postsByLocale = await Promise.all(ENABLED_LOCALES.map((locale) => getBlogPosts(locale)))
-  const postEntries: SitemapEntry[] = postsByLocale.flatMap((posts, i) =>
-    posts.map((post) => ({
-      url: absoluteUrl(ENABLED_LOCALES[i], `/blog/${post.slug}`),
-      lastModified: post.updated_at ? new Date(post.updated_at) : post.published_at ? new Date(post.published_at) : now,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-      // NOTE: no hreflang alternates here — blog posts are per-locale rows with
-      // independent slugs (getBlogPosts filters by locale), so a slug in one
-      // locale is not guaranteed to resolve under another locale's prefix.
-      // Advertising cross-locale alternates could point at 404s.
-      ...(post.cover_image_url?.startsWith('http') && { images: [post.cover_image_url] }),
-    }))
-  )
-
   return [
     ...STATIC_PAGES.map(([path, freq, priority]) => staticEntry(path, freq, priority)),
     ...(SPACEPILOT_PUBLIC ? [staticEntry('/spacepilot', 'monthly', 0.8)] : []),
     ...(GUIDES_PUBLIC ? guideEntries() : []),
-    ...postEntries,
   ]
 }
 
