@@ -4,6 +4,8 @@ import { ENABLED_LOCALES } from '@/i18n/enabled-locales'
 import { absoluteUrl, hreflangLanguages, SITE_URL } from '@/lib/seo/site'
 import { imagesForPage } from '@/lib/seo/imageManifest'
 import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
+import { GUIDES_PUBLIC } from '@/lib/guides/config'
+import { getGuideIndex } from '@/lib/guides/data'
 
 // Built by hand instead of app/sitemap.ts: Next 14.2's MetadataRoute.Sitemap
 // serializer has no image support (an `images` field is silently dropped),
@@ -52,6 +54,24 @@ export const STATIC_PAGES: Array<[path: string, freq: ChangeFrequency, priority:
   ['/legal', 'yearly', 0.3],
 ]
 
+// Guides: one URL per enabled locale; each guide exists in every locale with the same slug,
+// so hreflang alternates are safe here (unlike per-locale blog rows).
+function guideEntries(): SitemapEntry[] {
+  const list: SitemapEntry[] = [staticEntry('/guides', 'weekly', 0.7)]
+  for (const g of getGuideIndex()) {
+    const path = `/guides/${g.slug}`
+    list.push({
+      url: absoluteUrl(ENABLED_LOCALES[0], path),
+      lastModified: new Date(g.dateModified),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+      languages: hreflangLanguages(path),
+      ...(g.hero && { images: [imageUrl(g.hero.src)] }),
+    })
+  }
+  return list
+}
+
 export async function buildSitemapEntries(): Promise<SitemapEntry[]> {
   // While the pre-launch gate is on every page redirects to /coming-soon, so
   // nothing is advertised.
@@ -78,6 +98,7 @@ export async function buildSitemapEntries(): Promise<SitemapEntry[]> {
   return [
     ...STATIC_PAGES.map(([path, freq, priority]) => staticEntry(path, freq, priority)),
     ...(SPACEPILOT_PUBLIC ? [staticEntry('/spacepilot', 'monthly', 0.8)] : []),
+    ...(GUIDES_PUBLIC ? guideEntries() : []),
     ...postEntries,
   ]
 }

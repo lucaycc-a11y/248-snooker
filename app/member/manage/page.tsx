@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from "next-intl";
+
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
@@ -146,22 +148,23 @@ function TabButton({ label, active, onClick }: TabButtonProps) {
 // ────────────────────────────────────────────────────────────────────────────
 
 function HomeTab({ profile }: { profile: any }) {
+    const tx = useTranslations()
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6">
-        <h2 className="mb-4 text-lg font-bold text-white">帳戶概覽</h2>
+        <h2 className="mb-4 text-lg font-bold text-white">{tx("memberManage.overview_title")}</h2>
         <div className="space-y-3">
           <div className="flex justify-between">
-            <span className="text-white/50">姓名</span>
-            <span className="text-white">{profile?.display_name ?? '未設定'}</span>
+            <span className="text-white/50">{tx("memberManage.name")}</span>
+            <span className="text-white">{profile?.display_name ?? tx("member.settings.not_set")}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-white/50">電郵</span>
-            <span className="text-white">{profile?.email ?? '未設定'}</span>
+            <span className="text-white/50">{tx("memberManage.email")}</span>
+            <span className="text-white">{profile?.email ?? tx("member.settings.not_set")}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-white/50">電話</span>
-            <span className="text-white">{profile?.phone ?? '未設定'}</span>
+            <span className="text-white/50">{tx("memberManage.phone")}</span>
+            <span className="text-white">{profile?.phone ?? tx("member.settings.not_set")}</span>
           </div>
         </div>
       </section>
@@ -172,21 +175,21 @@ function HomeTab({ profile }: { profile: any }) {
           className="block rounded-xl border border-white/10 bg-gradient-to-r from-white/5 to-transparent p-4 transition-all hover:border-white/20 hover:from-white/10"
         >
           <p className="font-medium text-white">Personal Info</p>
-          <p className="text-xs text-white/50">更新個人資料</p>
+          <p className="text-xs text-white/50">{tx("memberManage.card_personal_subtitle")}</p>
         </a>
         <a
           href="/member/manage?tab=security"
           className="block rounded-xl border border-white/10 bg-gradient-to-r from-white/5 to-transparent p-4 transition-all hover:border-white/20 hover:from-white/10"
         >
           <p className="font-medium text-white">Security</p>
-          <p className="text-xs text-white/50">密碼及登入設定</p>
+          <p className="text-xs text-white/50">{tx("memberManage.security_title")}</p>
         </a>
         <a
           href="/member/manage?tab=privacy"
           className="block rounded-xl border border-white/10 bg-gradient-to-r from-white/5 to-transparent p-4 transition-all hover:border-white/20 hover:from-white/10"
         >
           <p className="font-medium text-white">Privacy & Data</p>
-          <p className="text-xs text-white/50">私隱及資料管理</p>
+          <p className="text-xs text-white/50">{tx("memberManage.privacy_title")}</p>
         </a>
       </section>
     </div>

@@ -979,7 +979,7 @@ function SelectedPicksCard({
       ) : (
         runs.map((r) => {
           const [, m, d] = r.date.split("-")
-          const dateLabel = multiDate ? `${Number(m)}月${Number(d)}日 ` : ""
+          const dateLabel = multiDate ? `${t("short_date", { month: Number(m), day: Number(d) })} ` : ""
           // Calculate the total price for this block
           const blockQuote = quoteBlockDetail(r.date, r.startHour, r.duration, periods)
           return (
@@ -1129,7 +1129,7 @@ function Calendar({
       >
         <button
           type="button"
-          aria-label="上一個月"
+          aria-label={t("prev_month")}
           disabled={!canGoPrev}
           onClick={() => shiftMonth(-1)}
           style={{
@@ -1170,7 +1170,7 @@ function Calendar({
         </span>
         <button
           type="button"
-          aria-label="下一個月"
+          aria-label={t("next_month")}
           onClick={() => shiftMonth(1)}
           style={{
             width: 44,
@@ -1251,7 +1251,7 @@ function Calendar({
               <button
                 type="button"
                 disabled={isPast || booked}
-                aria-label={`${date.getMonth() + 1}月${date.getDate()}日`}
+                aria-label={t("short_date", { month: date.getMonth() + 1, day: date.getDate() })}
                 aria-current={isSelected ? "date" : undefined}
                 onClick={() => !isPast && !booked && onSelect(date)}
                 style={{
@@ -1425,7 +1425,7 @@ function SummaryCard({
                 ? t("year_month_format", {
                     year: selectedDate.getFullYear(),
                     month: selectedDate.getMonth() + 1
-                  }) + ` ${selectedDate.getDate()}日`
+                  }) + ` ${t("day_only", { day: selectedDate.getDate() })}`
                 : dash}
             </span>
           </div>
@@ -1443,7 +1443,7 @@ function SummaryCard({
                     </svg>
                   )}
                   {ready
-                    ? `${padTime(single.startHour)} – ${padTime(endHour)}${crossDay ? " +1日" : ""}`
+                    ? `${padTime(single.startHour)} – ${padTime(endHour)}${crossDay ? ` ${t("next_day_suffix")}` : ""}`
                     : dash}
                 </span>
               </div>
@@ -1526,6 +1526,7 @@ function MobilePriceBar({
   canContinue: boolean
   loading?: boolean
 }) {
+  const t = useTranslations("book")
   const disabled = !canContinue || !!loading
   return (
     <div className="mobile-cta">
@@ -1546,7 +1547,7 @@ function MobilePriceBar({
           transition: `background ${tokens.duration.fast}`,
         }}
       >
-        {loading ? "處理中…" : ctaLabel}
+        {loading ? t("processing") : ctaLabel}
       </button>
     </div>
   )
@@ -2669,7 +2670,7 @@ function Screen3({
                 }}
               >
                 <Lock size={15} style={{ flexShrink: 0, color: tokens.colors.link }} />
-                <span>金額已鎖定</span>
+                <span>{t("amount_locked")}</span>
               </div>
             )}
 
@@ -2742,7 +2743,7 @@ function Screen3({
         <div className="checkout-payment">
           <div style={{ marginBottom: 24 }}>
             <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{t("payment_title")}</div>
-            <div style={{ fontSize: 13, color: tokens.colors.textMuted }}>{isPaymentXSystem ? "確認金額後，前往 KPay 付款頁選擇付款方式" : (t("payment_subtitle") || "Choose your payment method")}</div>
+            <div style={{ fontSize: 13, color: tokens.colors.textMuted }}>{isPaymentXSystem ? t("paymentx_subtitle") : (t("payment_subtitle") || "Choose your payment method")}</div>
           </div>
 
           {/* Admin Test Mode banner. Hidden in admin KPay mode so the bypass
@@ -3448,7 +3449,7 @@ function Screen3({
                 data-cms-key="book.terms_agree"
                 style={{ fontSize: 12, color: "rgba(255,255,255,0.72)", lineHeight: 1.5 }}
               >
-                {isPaymentXSystem ? "前往付款即表示你同意 SPACE8 的" : t("terms_agree_prefix")}{" "}
+                {isPaymentXSystem ? t("paymentx_terms_prefix") : t("terms_agree_prefix")}{" "}
                 <a
                   href="/legal"
                   target="_blank"

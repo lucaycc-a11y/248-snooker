@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Pause, Play, X, Plus } from "lucide-react";
@@ -63,9 +64,12 @@ export function AppleCarouselCentered({
   autoplayInterval = 5000,
   aspectRatio = "3 / 4.1",
   onIndexChange,
-  viewDetailsLabel = "查看詳情",
-  closeLabel = "關閉",
+  viewDetailsLabel,
+  closeLabel,
 }: AppleCarouselCenteredProps) {
+  const tRv = useTranslations("roomViewer");
+  const viewLabel = viewDetailsLabel ?? tRv("view_details");
+  const closeLbl = closeLabel ?? tRv("close");
   const trackRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number>();
@@ -530,7 +534,7 @@ export function AppleCarouselCentered({
             <button
               className="carousel-plus-btn"
               onClick={(e) => openSheet(i, e.currentTarget)}
-              aria-label={viewDetailsLabel}
+              aria-label={viewLabel}
             >
               <Plus size={24} strokeWidth={2.5} />
             </button>
@@ -640,7 +644,7 @@ export function AppleCarouselCentered({
             >
               <button
                 onClick={closeSheet}
-                aria-label={closeLabel}
+                aria-label={closeLbl}
                 style={{
                   position: "absolute",
                   top: 16,

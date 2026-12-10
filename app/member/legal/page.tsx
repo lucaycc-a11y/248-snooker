@@ -1,10 +1,13 @@
 'use client'
 
+import { useTranslations } from "next-intl";
+
 // ════════════════════════════════════════════════════════════════════════════
 // Legal Page — Links to all legal documents
 // ════════════════════════════════════════════════════════════════════════════
 
 export default function LegalPage() {
+    const tx = useTranslations()
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#05070C] via-[#0A0D12] to-[#0F131C]">
       {/* Header */}
@@ -25,34 +28,34 @@ export default function LegalPage() {
       <div className="mx-auto max-w-3xl px-4 py-6">
         <div className="space-y-3">
           <LegalLink
-            title="退款政策"
+            title={tx("memberLegal.refund_title")}
             subtitle="Refund Policy"
             href="/legal/refund-policy"
           />
           <LegalLink
-            title="場地使用守則及條款"
+            title={tx("footer.legal")}
             subtitle="Venue Rules & Terms"
             href="/legal/venue-terms"
           />
           <LegalLink
-            title="安全守則"
+            title={tx("memberLegal.safety_title")}
             subtitle="Safety Guidelines"
             href="/member/safety"
           />
           <LegalLink
-            title="交付政策"
+            title={tx("memberLegal.delivery_title")}
             subtitle="Delivery Policy"
             href="/legal/delivery-policy"
           />
           <LegalLink
-            title="私隱政策"
+            title={tx("legal.nav.privacy")}
             subtitle="Privacy Policy"
             href="/legal/privacy"
           />
         </div>
 
         <div className="mt-6 rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6 text-center">
-          <p className="text-sm text-white/60">最後更新：2026年7月14日</p>
+          <p className="text-sm text-white/60">{tx("memberLegal.last_updated")}</p>
         </div>
       </div>
     </div>

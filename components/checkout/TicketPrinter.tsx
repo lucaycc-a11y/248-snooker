@@ -60,6 +60,7 @@ export function TicketActions({
   orderTicket: OrderTicket
   locale: string
 }) {
+    const tx = useTranslations()
   const t_ticket = useTranslations("ticket")
   const [shareOpen, setShareOpen] = useState(false)
   const [shareBusy, setShareBusy] = useState(false)
@@ -118,7 +119,7 @@ export function TicketActions({
       ctx.fillStyle = "#fff"
       ctx.font = "bold 16px -apple-system, sans-serif"
       ctx.textAlign = "center"
-      ctx.fillText("Space8 · 預訂確認", canvas.width / 2, 30)
+      ctx.fillText(tx("checkoutUi.ticket_title"), canvas.width / 2, 30)
 
       let y = 70
       ctx.font = "14px -apple-system, sans-serif"
@@ -154,7 +155,7 @@ export function TicketActions({
 
           if (navigator.share) {
             navigator.share({
-              title: "Space8 預訂確認",
+              title: tx("checkoutUi.ticket_share_title"),
               text,
               files: [new File([dataUrl], "booking.png", { type: "image/png" })],
             }).catch(() => {})
@@ -168,10 +169,10 @@ export function TicketActions({
         }
         qrImg.src = qrDataUrl
       } catch {
-        setShareError("QR生成失敗")
+        setShareError(tx("checkoutUi.ticket_qr_failed"))
       }
     } catch (e) {
-      setShareError("分享失敗")
+      setShareError(tx("checkoutUi.ticket_share_failed"))
       console.error(e)
     } finally {
       setShareBusy(false)
@@ -269,7 +270,7 @@ export function TicketActions({
                   opacity: shareBusy ? 0.6 : 1,
                 }}
               >
-                {shareBusy ? "處理中…" : "生成並分享"}
+                {shareBusy ? tx("book.processing") : tx("checkoutUi.ticket_generate_share")}
               </motion.button>
             )}
           </motion.div>
@@ -292,6 +293,7 @@ function OrderedTicketCard({
   locale: string
   footer?: ReactNode
 }) {
+    const tx = useTranslations()
   const t = useTranslations("book")
   const t_ticket = useTranslations("ticket")
   // Admin-only (while the new design is tested): show the membership card instead of the plain QR.
@@ -402,12 +404,12 @@ function OrderedTicketCard({
           <div style={{ marginBottom: 12 }}>
             {creditDiscount > 0 ? (
               <div style={{ fontSize: 12, color: tokens.colors.brand }}>
-                Space Wallet 折抵 HK${creditDiscount}
+                {tx("checkoutUi.wallet_credit_line")}{creditDiscount}
               </div>
             ) : null}
             {promoDiscount > 0 ? (
               <div style={{ fontSize: 12, color: tokens.colors.brand }}>
-                優惠碼折扣 HK${promoDiscount}
+                {tx("checkoutUi.promo_discount_line")}{promoDiscount}
               </div>
             ) : null}
           </div>
@@ -527,7 +529,7 @@ function OrderedTicketCard({
           marginBottom: 20,
         }}
       >
-        預約編號 {orderTicket.lines.map((l) => l.humanCode ?? l.bookingRef).join(" · ")}
+        {tx("checkoutUi.booking_number")} {orderTicket.lines.map((l) => l.humanCode ?? l.bookingRef).join(" · ")}
       </div>
 
       {footer}

@@ -3,7 +3,7 @@
  * To reopen a locale, add it back to this array — routing, switcher, sitemap,
  * and metadata will update automatically.
  */
-export const ENABLED_LOCALES = ['zh-HK'] as const
+export const ENABLED_LOCALES = ['zh-HK', 'zh-CN', 'en'] as const
 
 export type EnabledLocale = (typeof ENABLED_LOCALES)[number]
 

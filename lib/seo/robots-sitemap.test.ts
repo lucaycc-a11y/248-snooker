@@ -116,8 +116,10 @@ describe('sitemap.xml', () => {
       expect(imageLocs).toContain(`https://space8.com.hk${encodeURI(img.src)}`)
     }
     expect(imageLocs.every((u) => /^https:\/\/space8\.com\.hk\/[\x21-\x7e]+$/.test(u))).toBe(true)
-    // only enabled locales in hreflang
-    expect(xml).not.toMatch(/hreflang="(zh-CN|en|ja)"/)
+    // enabled locales (zh-HK, zh-CN, en) are advertised; closed ones (ja) are not
+    expect(xml).toMatch(/hreflang="zh-CN"/)
+    expect(xml).toMatch(/hreflang="en"/)
+    expect(xml).not.toMatch(/hreflang="ja"/)
   })
 })
 
@@ -133,11 +135,18 @@ describe('lib/seo/site', () => {
   it('hreflang only advertises enabled locales + x-default', () => {
     expect(hreflangLanguages('/venue')).toEqual({
       'zh-HK': 'https://space8.com.hk/venue',
+      'zh-CN': 'https://space8.com.hk/zh-CN/venue',
+      en: 'https://space8.com.hk/en/venue',
       'x-default': 'https://space8.com.hk/venue',
     })
     expect(pageAlternates('zh-HK', '/')).toEqual({
       canonical: 'https://space8.com.hk',
-      languages: { 'zh-HK': 'https://space8.com.hk', 'x-default': 'https://space8.com.hk' },
+      languages: {
+        'zh-HK': 'https://space8.com.hk',
+        'zh-CN': 'https://space8.com.hk/zh-CN',
+        en: 'https://space8.com.hk/en',
+        'x-default': 'https://space8.com.hk',
+      },
     })
   })
 })

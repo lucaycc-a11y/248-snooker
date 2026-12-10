@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
+import { useCookieLocale, type Copy } from '@/lib/i18n/client-locale'
 
+
+type PKey = 'gone' | 'loadFail' | 'expire' | 'download' | 'expireShort'
+const COPY: Copy<PKey> = {
+  'zh-HK': { gone: '呢張相已經過期或唔存在。', loadFail: '暫時載入唔到，請稍後再試。', expire: '相片分享 24 小時後會自動刪除。', download: '下載相片', expireShort: '相片 24 小時後自動刪除。' },
+  'zh-CN': { gone: '这张照片已过期或不存在。', loadFail: '暂时无法加载，请稍后再试。', expire: '照片分享 24 小时后会自动删除。', download: '下载照片', expireShort: '照片 24 小时后自动删除。' },
+  en: { gone: 'This photo has expired or does not exist.', loadFail: "Couldn't load right now. Please try again shortly.", expire: 'Shared photos are deleted automatically after 24 hours.', download: 'Download photo', expireShort: 'Photos are deleted automatically after 24 hours.' },
+}
 type Shared = { imageUrl: string; downloadUrl: string; expiresAt: string }
 type State = { kind: 'loading' } | { kind: 'ready'; photo: Shared } | { kind: 'gone' } | { kind: 'error' }
 
@@ -19,6 +27,7 @@ function parse(value: unknown): Shared | null {
 
 /** Phone page behind the Space Pilot share QR: shows one photo and lets the guest save it. */
 export default function SharedPhotoPage() {
+  const c = COPY[useCookieLocale()]
   const params = useParams<{ token: string }>()
   const token = typeof params?.token === 'string' ? params.token : ''
   const [state, setState] = useState<State>({ kind: 'loading' })
@@ -56,9 +65,9 @@ export default function SharedPhotoPage() {
     return (
       <main style={wrap}>
         <p style={{ fontSize: 18, margin: 0 }}>
-          {state.kind === 'gone' ? '呢張相已經過期或唔存在。' : '暫時載入唔到，請稍後再試。'}
+          {state.kind === 'gone' ? c.gone : c.loadFail}
         </p>
-        <p style={{ fontSize: 13, margin: 0, opacity: 0.6 }}>相片分享 24 小時後會自動刪除。</p>
+        <p style={{ fontSize: 13, margin: 0, opacity: 0.6 }}>{c.expire}</p>
       </main>
     )
   }
@@ -70,9 +79,9 @@ export default function SharedPhotoPage() {
         href={state.photo.downloadUrl}
         style={{ minHeight: 52, padding: '0 32px', display: 'inline-flex', alignItems: 'center', borderRadius: 16, background: '#fff', color: '#000', fontWeight: 700, textDecoration: 'none' }}
       >
-        下載相片
+        {c.download}
       </a>
-      <p style={{ fontSize: 12, margin: 0, opacity: 0.6 }}>相片 24 小時後自動刪除。</p>
+      <p style={{ fontSize: 12, margin: 0, opacity: 0.6 }}>{c.expireShort}</p>
     </main>
   )
 }

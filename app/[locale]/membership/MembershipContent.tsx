@@ -186,20 +186,20 @@ function HeroSection({ t }: { t: ReturnType<typeof useTranslations> }) {
 function StatementsSection({ t }: { t: ReturnType<typeof useTranslations> }) {
   const statements = [
     {
-      lead: "消費即賺分",
-      body: "每 HK$1 = 1 積分，自動累積",
+      lead: t("pillar1.lead"),
+      body: t("pillar1.body"),
     },
     {
-      lead: "積分當錢使",
-      body: "100 積分 = HK$10 場地抵用額",
+      lead: t("pillar2.lead"),
+      body: t("pillar2.body"),
     },
     {
-      lead: "新會員獎賞",
-      body: "註冊即送 100 積分迎新禮遇",
+      lead: t("pillar3.lead"),
+      body: t("pillar3.body"),
     },
     {
-      lead: "全預約制，QR 自助入場",
-      body: "網上預訂，掃碼開門，簡單安全",
+      lead: t("pillar4.lead"),
+      body: t("pillar4.body"),
     },
   ];
 
@@ -267,7 +267,7 @@ function MemberCardSection({ t }: { t: ReturnType<typeof useTranslations> }) {
             className="mb-12 text-center font-bold leading-tight tracking-tight text-white"
             style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)" }}
           >
-            一個 QR Code，解鎖整個 SPACE8
+            {t("qrModal.title")}
           </h2>
         </Reveal>
 
@@ -283,7 +283,7 @@ function MemberCardSection({ t }: { t: ReturnType<typeof useTranslations> }) {
             className="mt-8 text-center text-sm leading-relaxed"
             style={{ color: COLORS.dark.textMuted }}
           >
-            專屬會員 QR Code。解鎖大門、登入智能小管家 Space Pilot，全部靠它。
+            {t("card.description")}
           </p>
         </Reveal>
 
@@ -295,14 +295,14 @@ function MemberCardSection({ t }: { t: ReturnType<typeof useTranslations> }) {
               data-cms-key="memberIntro.card.learnMore"
               className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/5"
             >
-              了解更多
+              {t("card.learnMore")}
             </button>
             <Link
               href="/member"
               data-cms-key="memberIntro.card.viewMyCard"
               className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition hover:bg-white/90"
             >
-              查看我的會員卡
+              {t("card.viewMyCard")}
             </Link>
           </div>
         </Reveal>
@@ -333,7 +333,7 @@ function MemberCardSection({ t }: { t: ReturnType<typeof useTranslations> }) {
                 data-cms-key="memberIntro.qrModal.title"
                 className="mb-6 text-2xl font-bold text-white md:text-3xl"
               >
-                一個 QR Code，解鎖整個 SPACE8
+                {t("qrModal.title")}
               </h3>
 
               <p
@@ -341,17 +341,17 @@ function MemberCardSection({ t }: { t: ReturnType<typeof useTranslations> }) {
                 className="mb-8 text-base leading-relaxed"
                 style={{ color: COLORS.dark.textMuted }}
               >
-                專屬會員 QR Code。解鎖大門、登入智能小管家 Space Pilot，全部靠它。你的每一場戰績，也是由它記錄下來的。
+                {t("qrModal.intro")}
               </p>
 
               {/* What it does */}
               <div className="mb-8">
-                <h4 className="mb-4 text-lg font-semibold text-white">這個 QR Code 能做什麼</h4>
+                <h4 className="mb-4 text-lg font-semibold text-white">{t("qrModal.use_title")}</h4>
                 <div className="space-y-3">
                   {[
-                    { label: "入場", desc: "解鎖大門" },
-                    { label: "包廂系統", desc: "啟動 Space Pilot 智能小管家" },
-                    { label: "戰績累積", desc: "記錄你的對戰紀錄" },
+                    { label: t("qrModal.use1_label"), desc: t("qrModal.use1_desc") },
+                    { label: t("qrModal.use2_label"), desc: t("qrModal.use2_desc") },
+                    { label: t("qrModal.use3_label"), desc: t("qrModal.use3_desc") },
                   ].map((item, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <div
@@ -371,24 +371,24 @@ function MemberCardSection({ t }: { t: ReturnType<typeof useTranslations> }) {
 
               {/* Where to find it */}
               <div>
-                <h4 className="mb-4 text-lg font-semibold text-white">在哪裡找到它</h4>
+                <h4 className="mb-4 text-lg font-semibold text-white">{t("qrModal.where_title")}</h4>
                 <div className="space-y-4">
                   <div>
-                    <p className="mb-1 font-semibold text-white">登入會員網站</p>
+                    <p className="mb-1 font-semibold text-white">{t("qrModal.where1_title")}</p>
                     <p className="text-sm" style={{ color: COLORS.dark.textMuted }}>
-                      用手機瀏覽器開啟 www.space8.com.hk，以你的帳號登入。
+                      {t("qrModal.where1_desc")}
                     </p>
                   </div>
                   <div>
-                    <p className="mb-1 font-semibold text-white">進入會員頁面</p>
+                    <p className="mb-1 font-semibold text-white">{t("qrModal.where2_title")}</p>
                     <p className="text-sm" style={{ color: COLORS.dark.textMuted }}>
-                      登入後點選右上角頭像或「我的會員卡」，即可進入會員頁面。
+                      {t("qrModal.where2_desc")}
                     </p>
                   </div>
                   <div>
-                    <p className="mb-1 font-semibold text-white">QR Code 就在會員卡上</p>
+                    <p className="mb-1 font-semibold text-white">{t("qrModal.where3_title")}</p>
                     <p className="text-sm" style={{ color: COLORS.dark.textMuted }}>
-                      你的專屬 QR Code 顯示在網頁版會員卡右下角，也在確認已付款email 上，方便隨時查看
+                      {t("qrModal.where3_desc")}
                     </p>
                   </div>
                 </div>
@@ -408,9 +408,9 @@ function MemberCardSection({ t }: { t: ReturnType<typeof useTranslations> }) {
 function PointsSection({ t }: { t: ReturnType<typeof useTranslations> }) {
   // Split figures into intentional lines at "="
   const figures = [
-    { lines: ["HK$1", "= 1 積分"], key: "stat1" },
-    { lines: ["100 積分", "= HK$10"], key: "stat2" },
-    { lines: ["100 積分"], key: "stat3" },
+    { lines: [t("points.fig1_l1"), t("points.fig1_l2")], key: "stat1" },
+    { lines: [t("points.fig2_l1"), t("points.fig2_l2")], key: "stat2" },
+    { lines: [t("points.fig2_l1")], key: "stat3" },
   ];
 
   return (

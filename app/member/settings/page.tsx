@@ -14,6 +14,7 @@ import DeleteDataModal from '@/components/member/DeleteDataModal'
 // ════════════════════════════════════════════════════════════════════════════
 
 export default function SettingsPage() {
+    const tx = useTranslations()
   const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(true)
@@ -119,19 +120,19 @@ export default function SettingsPage() {
         <div className="space-y-6">
           {/* Profile Section */}
           <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6">
-            <h2 className="mb-4 text-lg font-bold text-white">個人資料</h2>
+            <h2 className="mb-4 text-lg font-bold text-white">{tx("memberSettings.profile_heading")}</h2>
             <div className="space-y-4">
               <div>
-                <label className="text-sm text-white/50">姓名</label>
-                <p className="mt-1 text-white">{profile?.display_name ?? '未設定'}</p>
+                <label className="text-sm text-white/50">{tx("memberSettings.name")}</label>
+                <p className="mt-1 text-white">{profile?.display_name ?? tx("member.settings.not_set")}</p>
               </div>
               <div>
-                <label className="text-sm text-white/50">電話 (只讀)</label>
-                <p className="mt-1 text-white">{profile?.phone ?? '未設定'}</p>
+                <label className="text-sm text-white/50">{tx("memberSettings.phone_readonly")}</label>
+                <p className="mt-1 text-white">{profile?.phone ?? tx("member.settings.not_set")}</p>
               </div>
               <div>
-                <label className="text-sm text-white/50">電郵 (只讀)</label>
-                <p className="mt-1 text-white">{profile?.email ?? '未設定'}</p>
+                <label className="text-sm text-white/50">{tx("memberSettings.email_readonly")}</label>
+                <p className="mt-1 text-white">{profile?.email ?? tx("member.settings.not_set")}</p>
                 <IdentityLockedNote />
               </div>
             </div>
@@ -139,31 +140,31 @@ export default function SettingsPage() {
 
           {/* App Settings */}
           <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6">
-            <h2 className="mb-4 text-lg font-bold text-white">應用程式設定</h2>
+            <h2 className="mb-4 text-lg font-bold text-white">{tx("memberSettings.app_settings")}</h2>
             <div className="space-y-4">
               <ToggleRow
-                label="預訂提醒"
+                label={tx("memberSettings.booking_reminders")}
                 checked={notifPrefs.booking_reminders}
                 onChange={() => handleNotifToggle('booking_reminders')}
               />
               <ToggleRow
-                label="積分更新"
+                label={tx("memberSettings.points_updates")}
                 checked={notifPrefs.points_updates}
                 onChange={() => handleNotifToggle('points_updates')}
               />
               <ToggleRow
-                label="優惠資訊"
+                label={tx("memberSettings.promo_updates")}
                 checked={notifPrefs.offers}
                 onChange={() => handleNotifToggle('offers')}
               />
               <div className="border-t border-white/10 pt-4">
-                <label className="text-sm text-white/50">語言</label>
+                <label className="text-sm text-white/50">{tx("memberSettings.language")}</label>
                 <select
                   value={locale}
                   onChange={(e) => handleLocaleChange(e.target.value)}
                   className="mt-2 w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white focus:border-[#22c55e] focus:outline-none"
                 >
-                  <option value="zh-HK">繁體中文</option>
+                  <option value="zh-HK">{tx("memberSettings.language_zh_hk")}</option>
                   <option value="en">English</option>
                 </select>
               </div>
@@ -176,14 +177,14 @@ export default function SettingsPage() {
               onClick={handleSignOut}
               className="w-full rounded-xl border border-white/10 bg-gradient-to-r from-white/5 to-transparent p-4 text-center font-medium text-white transition-all hover:border-white/20 hover:from-white/10"
             >
-              登出
-            </button>
+              {tx("memberSettings.sign_out")}
+                                      </button>
             <button
               onClick={handleSignOutAllDevices}
               className="w-full rounded-xl border border-red-500/20 bg-gradient-to-r from-red-500/5 to-transparent p-4 text-center text-sm text-red-400 transition-all hover:border-red-500/40 hover:from-red-500/10"
             >
-              登出所有其他裝置
-            </button>
+              {tx("memberSettings.sign_out_others")}
+                                      </button>
           </section>
 
           {/* Delete Account */}

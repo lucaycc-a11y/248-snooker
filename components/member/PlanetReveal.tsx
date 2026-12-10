@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Download, ArrowRight } from "lucide-react"
-import { type PlanetName, PLANET_METADATA } from "@/lib/member/planetSystem"
+import { type PlanetName, PLANET_METADATA, planetDisplayName } from "@/lib/member/planetSystem"
+import { useCookieLocale } from "@/lib/i18n/client-locale"
 import { Planet3D } from "./Planet3D"
 
 const GREEN = "#22c55e"
@@ -92,6 +93,7 @@ export function PlanetReveal({
   }
 }) {
   const [phase, setPhase] = useState<Phase>("loading")
+  const uiLocale = useCookieLocale()
   const meta = PLANET_METADATA[planetName]
 
   useEffect(() => {
@@ -216,7 +218,7 @@ export function PlanetReveal({
               >
                 {labels.welcome_prefix}
                 <span style={{ color: GREEN, margin: "0 8px" }}>
-                  {meta.displayName}
+                  {planetDisplayName(meta.name, meta.displayName, uiLocale)}
                 </span>
                 {labels.welcome_suffix}
               </h1>

@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from "next-intl";
+
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
@@ -16,6 +18,7 @@ type Identity = {
 }
 
 export function SecurityTab() {
+    const tx = useTranslations()
   const supabase = createClient()
   const [identities, setIdentities] = useState<Identity[]>([])
   const [loading, setLoading] = useState(true)
@@ -51,7 +54,7 @@ export function SecurityTab() {
     <div className="space-y-6">
       {/* Connected Social Apps */}
       <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6">
-        <h2 className="mb-4 text-lg font-bold text-white">已連接的社交帳戶</h2>
+        <h2 className="mb-4 text-lg font-bold text-white">{tx("memberManage.social_title")}</h2>
         {loading ? (
           <div className="flex justify-center py-4">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-white" />
@@ -93,14 +96,14 @@ export function SecurityTab() {
 
       {/* Login Activity */}
       <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6">
-        <h2 className="mb-4 text-lg font-bold text-white">登入活動</h2>
+        <h2 className="mb-4 text-lg font-bold text-white">{tx("memberManage.activity_title")}</h2>
         <div className="rounded-lg border border-white/10 bg-white/5 p-4 text-center">
           <p className="text-sm text-white/60">
-            登入活動追蹤功能尚未實施
-          </p>
+            {tx("memberManage.activity_unavailable")}
+                                </p>
           <p className="mt-2 text-xs text-white/40">
-            後端暫未記錄裝置及位置資料
-          </p>
+            {tx("memberManage.activity_note")}
+                                </p>
         </div>
       </section>
     </div>
@@ -119,6 +122,7 @@ type ProviderRowProps = {
 }
 
 function ProviderRow({ name, icon, connected, onDisconnect }: ProviderRowProps) {
+    const tx = useTranslations()
   return (
     <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 p-4">
       <div className="flex items-center gap-3">
@@ -126,7 +130,7 @@ function ProviderRow({ name, icon, connected, onDisconnect }: ProviderRowProps) 
         <div>
           <p className="font-medium text-white">{name}</p>
           <p className="text-xs text-white/50">
-            {connected ? '已連接' : '未連接'}
+            {connected ? tx("memberManage.connected") : tx("memberManage.not_connected")}
           </p>
         </div>
       </div>
@@ -135,8 +139,8 @@ function ProviderRow({ name, icon, connected, onDisconnect }: ProviderRowProps) 
           onClick={onDisconnect}
           className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
         >
-          取消連接
-        </button>
+          {tx("memberManage.unlink")}
+                          </button>
       )}
     </div>
   )

@@ -1,8 +1,8 @@
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { Logo } from '@/components/brand/Logo'
-import { routing } from '@/i18n/routing'
+import { resolveLocaleFromCookie } from '@/lib/i18n/serverLocale'
 
 // not-found.tsx is a Next.js special file that runs outside the normal layout
 // render tree during prerender, so the next-intl middleware context is never
@@ -12,7 +12,13 @@ import { routing } from '@/i18n/routing'
 export const dynamic = 'force-dynamic'
 
 export default async function NotFound() {
-  const locale = routing.defaultLocale
+  // Prefer the URL locale (set by the intl middleware); fall back to the cookie if there is no request context.
+  let locale: string
+  try {
+    locale = await getLocale()
+  } catch {
+    locale = await resolveLocaleFromCookie()
+  }
   const t = await getTranslations({ locale, namespace: '404' })
 
   return (

@@ -29,6 +29,7 @@ type Props = {
 }
 
 export function PastBookingsList({ userId }: Props) {
+    const tx = useTranslations()
   const locale = useLocale()
   const t = useTranslations('member')
   const [bookings, setBookings] = useState<Booking[]>([])
@@ -113,7 +114,7 @@ export function PastBookingsList({ userId }: Props) {
             <p className="font-code text-sm font-medium text-white">
               HK${booking.price.toLocaleString()}
             </p>
-            <p className="font-code text-xs text-white/40">{booking.durationHours}小時</p>
+            <p className="font-code text-xs text-white/40">{booking.durationHours}{tx("memberPage.stat_hours_unit")}</p>
           </div>
         </div>
       </motion.div>

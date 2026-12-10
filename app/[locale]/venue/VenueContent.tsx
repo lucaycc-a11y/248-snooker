@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { CloudRain, Calendar, Wind, Focus } from "lucide-react";
 import CinematicOrbitHero from "@/components/ui/cinematic-orbit-hero";
-import { RoomViewer } from "@/components/venue/room-viewer";
+import { RoomViewer, getRoomViewerData } from "@/components/venue/room-viewer";
 import { ThreePoints } from "@/components/ui/ThreePoints";
 import HowToGo from "@/components/landing/HowToGo";
 import { AppleButton } from "@/components/ui/AppleButton";
@@ -26,6 +26,7 @@ type DisplayPeriod = {
 
 export default function VenueContent() {
   const t = useTranslations("venuePage");
+  const locale = useLocale();
   const tVenue = useTranslations("venue");
   const tButton = useTranslations("ui.button");
   const tPricing = useTranslations("pricingPage");
@@ -82,7 +83,7 @@ export default function VenueContent() {
       desc: t("service_step_03_desc"),
     },
     {
-      step: "客戶支援",
+      step: t("service_support_title"),
       title: t("service_support_title"),
       desc: t("service_support_desc"),
     },
@@ -99,26 +100,21 @@ export default function VenueContent() {
   ];
 
   // Why Us items for ThreePoints with icons
-  const whyUsItems = [
-    {
-      before: "網上預訂，",
-      accent: "自助入場",
-      after: "。",
-      icon: <Calendar size={48} strokeWidth={1.5} />,
-    },
-    {
-      before: "",
-      accent: "全面禁煙",
-      after: "，定期清潔。",
-      icon: <Wind size={48} strokeWidth={1.5} />,
-    },
-    {
-      before: "",
-      accent: "零打擾，全專註",
-      after: "。",
-      icon: <Focus size={48} strokeWidth={1.5} />,
-    },
+  const whyUsIcons = [
+    <Calendar key="c" size={48} strokeWidth={1.5} />,
+    <Wind key="w" size={48} strokeWidth={1.5} />,
+    <Focus key="f" size={48} strokeWidth={1.5} />,
   ];
+  const whyUsRaw: unknown = tVenue.raw("whyUs.items");
+  const whyUsItems = (Array.isArray(whyUsRaw) ? whyUsRaw : []).map((it, i) => {
+    const o = (it ?? {}) as { before?: string; accent?: string; after?: string };
+    return {
+      before: o.before ?? "",
+      accent: o.accent ?? "",
+      after: o.after ?? "",
+      icon: whyUsIcons[i],
+    };
+  });
 
   return (
     <div>
@@ -323,7 +319,7 @@ export default function VenueContent() {
       <CinematicOrbitHero />
 
       {/* ── 02: Room Viewer (dark) ── */}
-      <RoomViewer />
+      <RoomViewer data={getRoomViewerData(locale)} />
 
       {/* ── 03: Why Us (light with sheet overlap) ── */}
       <div
@@ -456,7 +452,7 @@ export default function VenueContent() {
                         marginLeft: 6,
                       }}
                     >
-                      / 小時
+                      {t("per_hour")}
                     </span>
                     {period.combo_rate != null && period.combo_min_hours != null && (
                       <div
