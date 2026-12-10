@@ -83,6 +83,17 @@ function HeroHeading({ layout, paused }: { layout: HeroLayout | null; paused: bo
   const words = isStringArray(raw) && raw.length > 0 ? raw : [STATIC_WORD];
   const [idx, setIdx] = useState(0);
   const [reduced, setReduced] = useState(false);
+  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [widths, setWidths] = useState<number[]>([]);
+
+  useEffect(() => {
+    const measure = () => setWidths(words.map((_, i) => wordRefs.current[i]?.offsetWidth ?? 0));
+    measure();
+    void document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [words.join("|"), layout?.headingSize]);
 
   useEffect(() => {
     const q = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -125,14 +136,30 @@ function HeroHeading({ layout, paused }: { layout: HeroLayout | null; paused: bo
         }}
       >
         <span data-cms-key="aboutPage.hero_prefix">{t("hero_prefix")}</span>
-        {/* Every word sits in one grid cell, so the widest one reserves the width. */}
-        <span className="inline-grid align-bottom" style={{ margin: "0 0.25em" }}>
+        {/* Words share one grid cell so they cross-fade in place; the cell's width
+            follows the active word so the suffix sits right after it. */}
+        <span
+          className="inline-grid align-bottom"
+          style={{
+            margin: "0 0.25em",
+            width: widths[active] ? widths[active] : undefined,
+            transition: reduced ? "none" : "width 300ms ease",
+          }}
+        >
           {words.map((w, i) => (
             <span
               key={w}
+              ref={(el) => {
+                wordRefs.current[i] = el;
+              }}
               aria-hidden={i !== active}
-              className="transition-opacity duration-300 motion-reduce:transition-none"
-              style={{ gridArea: "1 / 1", opacity: i === active ? 1 : 0, color: tokens.colors.link }}
+              className="justify-self-start transition-opacity duration-300 motion-reduce:transition-none"
+              style={{
+                gridArea: "1 / 1",
+                opacity: i === active ? 1 : 0,
+                color: tokens.colors.link,
+                whiteSpace: "nowrap",
+              }}
             >
               {w}
             </span>
