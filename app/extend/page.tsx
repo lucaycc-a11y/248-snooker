@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -17,6 +18,7 @@ function isSlot(value: unknown): value is { date: string; startHour: number; tab
 }
 
 function ExtendInner() {
+  const tx = useTranslations()
   const params = useSearchParams()
   const booking = params.get('b') ?? ''
   const [phase, setPhase] = useState<Phase>('checking')
@@ -59,11 +61,11 @@ function ExtendInner() {
     fontFamily: "'Good Times', 'Noto Sans TC', system-ui, sans-serif",
   }
   const message: Record<Exclude<Phase, 'login'>, string> = {
-    checking: '檢查緊時段…',
-    redirecting: '前往付款…',
-    taken: '下一個時段已經有人預約，暫時未能續時。',
-    ended: '呢個預約已經完結或搵唔到。',
-    error: '暫時未能處理，請稍後再試。',
+    checking: tx('memberExtra.extend_checking'),
+    redirecting: tx('memberExtra.extend_redirecting'),
+    taken: tx('memberExtra.extend_taken'),
+    ended: tx('memberExtra.extend_ended'),
+    error: tx('memberExtra.extend_error'),
   }
 
   if (phase === 'login') {
@@ -78,7 +80,7 @@ function ExtendInner() {
       <p style={{ fontSize: 18, margin: 0 }}>{message[phase]}</p>
       {phase === 'error' && (
         <button type="button" onClick={() => void proceed()} style={{ minHeight: 48, padding: '0 24px', borderRadius: 14 }}>
-          重試
+          {tx('memberExtra.retry')}
         </button>
       )}
     </main>

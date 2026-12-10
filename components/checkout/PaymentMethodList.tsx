@@ -1,5 +1,7 @@
 "use client"
 
+import { useLocale, useTranslations } from "next-intl";
+
 // ────────────────────────────────────────────────────────────────
 // PaymentMethodList — payment method selector for the Space8 checkout
 // flow. PAYMENT_METHODS is the catalog; KPAY_METHODS is the ordered
@@ -155,6 +157,35 @@ const PAYMENT_METHODS: PaymentMethodConfig[] = [
   },
 ]
 
+// Locale overrides for rails whose default (zh-HK) label/sublabel is Chinese.
+// Anything not listed keeps its config text (brand names like PayMe, Visa).
+const PM_TEXT_OVERRIDES: Partial<
+  Record<PaymentMethodId, Record<"zh-CN" | "en", { label: string; sublabel?: string }>>
+> = {
+  card: { "zh-CN": { label: "信用卡" }, en: { label: "Credit / debit card" } },
+  fps: { "zh-CN": { label: "转数快" }, en: { label: "FPS", sublabel: "Faster Payment System" } },
+  alipayhk: {
+    "zh-CN": { label: "AlipayHK", sublabel: "香港支付宝钱包" },
+    en: { label: "AlipayHK", sublabel: "Hong Kong Alipay wallet" },
+  },
+  wechat: { "zh-CN": { label: "微信支付" }, en: { label: "WeChat Pay" } },
+  wechat_pay: { "zh-CN": { label: "微信支付" }, en: { label: "WeChat Pay" } },
+  octopus: { "zh-CN": { label: "八达通" }, en: { label: "Octopus", sublabel: "" } },
+  alipay: {
+    "zh-CN": { label: "支付宝", sublabel: "Alipay 中国内地账户" },
+    en: { label: "Alipay", sublabel: "Mainland China account" },
+  },
+  unionpay_qp: { "zh-CN": { label: "云闪付" }, en: { label: "UnionPay QuickPass", sublabel: "" } },
+}
+
+function localizedMethodText(
+  method: { id: PaymentMethodId; label: string; sublabel: string },
+  locale: string,
+): { label: string; sublabel: string } {
+  const o = locale === "en" || locale === "zh-CN" ? PM_TEXT_OVERRIDES[method.id]?.[locale] : undefined
+  return { label: o?.label ?? method.label, sublabel: o?.sublabel ?? method.sublabel }
+}
+
 // Controls both visibility and display order. Add a method here when it launches.
 // Provider-aware: the live list is queried from /api/payment/available-methods.
 // KPay offers every rail /api/checkout/create accepts; anything an operator
@@ -179,8 +210,9 @@ const STRIPE_FALLBACK_METHODS: readonly PaymentMethodId[] = ['card']
 
 /** Display name for a rail, for the "pay with …" confirm button. Single source
  * of truth — the CTA must never drift from the card the customer tapped. */
-export function paymentMethodLabel(id: PaymentMethodId): string {
-  return PAYMENT_METHODS.find((m) => m.id === id)?.label ?? id
+export function paymentMethodLabel(id: PaymentMethodId, locale: string = "zh-HK"): string {
+  const m = PAYMENT_METHODS.find((x) => x.id === id)
+  return m ? localizedMethodText(m, locale).label : id
 }
 
 // ── Props ──────────────────────────────────────────────────────
@@ -206,6 +238,8 @@ type Props = {
 // ── Component ──────────────────────────────────────────────────
 
 export default function PaymentMethodList({ selected, onSelect, forceKpay, extraMethods }: Props) {
+    const tx = useTranslations()
+  const locale = useLocale()
   // forceKpay pins the catalogue to KPay; otherwise follow the build-time
   // provider exactly as before.
   const provider = forceKpay ? 'kpay' : process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || 'kpay'
@@ -305,7 +339,7 @@ export default function PaymentMethodList({ selected, onSelect, forceKpay, extra
           className="payment-skeleton-pulse"
           style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}
           aria-busy="true"
-          aria-label="載入付款方式"
+          aria-label={tx("checkoutUi.loading_methods")}
         >
           {[0, 1, 2].map((i) => (
             <div
@@ -386,8 +420,8 @@ export default function PaymentMethodList({ selected, onSelect, forceKpay, extra
         <PaymentMethodCard
           key={method.id}
           method={method.id}
-          label={method.label}
-          sublabel={method.sublabel}
+          label={localizedMethodText(method, locale).label}
+          sublabel={localizedMethodText(method, locale).sublabel}
           icons={method.icons}
           selected={selected === method.id}
           disabled={method.disabled}

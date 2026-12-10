@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { pilotCached, pilotFetch } from "@/lib/member/pilot-fetch";
 
 const URL_COACH = "/api/member/pilot/coach";
@@ -20,29 +20,31 @@ function isCoach(v: unknown): v is Coach {
 /** AI 戰績分析: written summary and tips from the member's own match record. Hidden until there are enough matches. */
 export default function PilotCoach() {
   const t = useTranslations("memberPilot");
+  // The language is part of the URL so each one has its own cached text.
+  const url = `${URL_COACH}?locale=${useLocale()}`;
   const [coach, setCoach] = useState<Coach | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async (force: boolean) => {
     setBusy(true);
     try {
-      const json = await pilotFetch(URL_COACH, force);
+      const json = await pilotFetch(url, force);
       if (isCoach(json)) setCoach(json);
     } catch {
       /* optional section */
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [url]);
 
   useEffect(() => {
-    const cached = pilotCached(URL_COACH);
+    const cached = pilotCached(url);
     if (isCoach(cached)) {
       setCoach(cached);
       if (Date.now() - new Date(cached.generatedAt).getTime() < FRESH_MS) return;
     }
     void load(false);
-  }, [load]);
+  }, [load, url]);
 
   if (!coach) {
     return busy ? (

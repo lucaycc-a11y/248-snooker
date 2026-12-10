@@ -1,7 +1,8 @@
 'use client'
 
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { ADDRESS, MAPS_URL } from '@/lib/site/nap'
+import { venueMapSrc } from '@/lib/site/map-image'
 
 // Full venue address incl. floor/unit. Shown ONLY here (logged-in member page,
 // below the member card) and in the booking confirmation email — public pages
@@ -9,6 +10,7 @@ import { ADDRESS, MAPS_URL } from '@/lib/site/nap'
 // confirmation email keeps its three step photos.
 
 export function MemberVenueAddress({ className }: { className?: string }) {
+    const tx = useTranslations()
   const locale = useLocale()
   const en = locale === 'en'
   return (
@@ -25,7 +27,7 @@ export function MemberVenueAddress({ className }: { className?: string }) {
       }}
     >
       <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)', marginBottom: 6 }}>
-        {en ? 'Venue address' : '場地地址'}
+        {en ? 'Venue address' : tx("emailBooking.venue_address")}
       </div>
       <div style={{ fontSize: 14, lineHeight: 1.5 }}>{en ? ADDRESS.venuePageEn : ADDRESS.venuePageZh}</div>
       <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.3, margin: '2px 0 6px' }}>
@@ -37,13 +39,13 @@ export function MemberVenueAddress({ className }: { className?: string }) {
         rel="noopener noreferrer"
         style={{ fontSize: 13, color: '#3DDC84', textDecoration: 'none' }}
       >
-        {en ? 'Open in Google Maps →' : '在 Google Maps 打開 →'}
+        {en ? 'Open in Google Maps →' : tx("memberExtra.open_maps")}
       </a>
       <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 16 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/venue/s8-map-dark.webp"
-          alt={en ? 'Map to SPACE8: main entrance, side entrance, Unit 05, 3/F' : 'SPACE8 地圖：大廈正門、側門、3 樓 05 室'}
+          src={venueMapSrc(locale, 'member')}
+          alt={en ? 'Map to SPACE8: main entrance, side entrance, Unit 05, 3/F' : tx("memberExtra.map_alt")}
           loading="lazy"
           width={1200}
           height={861}

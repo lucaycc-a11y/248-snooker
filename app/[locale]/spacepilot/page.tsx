@@ -4,7 +4,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import Nav from "@/components/layout/Nav";
 import Footer from "@/components/layout/Footer";
 import PilotIntro from "@/app/member/PilotIntro";
+import { PilotTrySection } from "@/components/pilot-demo/pilot-try-section";
 import { createClient } from "@/lib/supabase/server";
+import { canSeeDemo } from "@/lib/feature/demo-access";
+import { demoPublic } from "@/lib/feature/demo-release";
 import { pageAlternates } from "@/lib/seo/site";
 import { safeJsonLd } from "@/lib/seo/jsonLd";
 import { SmoothScroll } from "@/components/ui/smooth-scroll";
@@ -43,6 +46,13 @@ const SEO: Record<string, { title: string; description: string; keywords: string
   },
 };
 
+// Added to the search wording only once the online demo is released.
+const DEMO_SEO: Record<string, { description: string; keywords: string[] }> = {
+  "zh-HK": { description: "亦可網上免費試玩計分板。", keywords: ["桌球計分板試玩", "網上桌球計分", "免費桌球計分器", "桌球計分板"] },
+  "zh-CN": { description: "亦可在线免费试玩计分板。", keywords: ["台球计分板试玩", "在线台球计分", "免费台球计分器", "台球计分板"] },
+  en: { description: " Try a free online demo of the scoreboard.", keywords: ["online pool scoreboard", "try pool scoring online", "free 8-ball score keeper"] },
+};
+
 // Before launch the title and description carry the launch date; after 15 Dec 2026 they drop it (no deploy needed).
 const PRELAUNCH: Record<string, { title: string; description: string }> = {
   "zh-HK": { title: "12 月 15 日推出｜", description: "2026 年 12 月 15 日正式推出。" },
@@ -51,7 +61,11 @@ const PRELAUNCH: Record<string, { title: string; description: string }> = {
 };
 
 function seoFor(locale: string, launched: boolean) {
-  const base = SEO[locale] ?? SEO["zh-HK"];
+  const plain = SEO[locale] ?? SEO["zh-HK"];
+  const demo = DEMO_SEO[locale] ?? DEMO_SEO["zh-HK"];
+  const base = demoPublic()
+    ? { ...plain, description: `${plain.description}${demo.description}`, keywords: [...plain.keywords, ...demo.keywords] }
+    : plain;
   if (launched) return base;
   const pre = PRELAUNCH[locale] ?? PRELAUNCH["zh-HK"];
   return { ...base, title: `${pre.title}${base.title}`, description: `${pre.description}${base.description}` };
@@ -99,9 +113,11 @@ export default async function SpacePilotPage({
   const { locale } = await params;
   setRequestLocale(locale);
   if (!SPACEPILOT_PUBLIC && !(await isActiveAdmin())) notFound();
+  const showDemo = await canSeeDemo();
   const launched = spacePilotLaunched();
   const m = seoFor(locale, launched);
   const t = await getTranslations({ locale, namespace: "memberPilotIntro" });
+  const tryText = await getTranslations({ locale, namespace: "pilotTry" });
   const prefix = locale === "zh-HK" ? "" : `/${locale}`;
   const pageUrl = `${BASE}${prefix}/spacepilot`;
   const jsonLd = {
@@ -128,6 +144,18 @@ export default async function SpacePilotPage({
           description: launched ? "Free for SPACE8 members" : "Free for SPACE8 members. Launching 15 December 2026 (beta until then)",
         },
       },
+      ...(demoPublic() ? [{
+        "@type": "WebApplication",
+        "@id": `${pageUrl}#demo`,
+        name: tryText("title"),
+        description: tryText("intro"),
+        url: `${pageUrl}#try`,
+        applicationCategory: "SportsApplication",
+        operatingSystem: "Web",
+        inLanguage: locale,
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "HKD" },
+      }] : []),
       {
         "@type": "FAQPage",
         "@id": `${pageUrl}#faq`,
@@ -153,7 +181,11 @@ export default async function SpacePilotPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <SmoothScroll />
       <Nav />
-      <PilotIntro variant="page" launch={{ at: new Date(SPACEPILOT_LAUNCH_AT).getTime(), launched }} />
+      <PilotIntro
+        variant="page"
+        launch={{ at: new Date(SPACEPILOT_LAUNCH_AT).getTime(), launched }}
+        afterHero={showDemo ? <PilotTrySection locale={locale} /> : undefined}
+      />
       <Footer />
     </main>
   );

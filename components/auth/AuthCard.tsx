@@ -63,6 +63,7 @@ export function AuthCard({
   /** Space Pilot QR code (/join). Only then may a new account skip the phone step. */
   joinCode?: string
 }) {
+    const tx = useTranslations()
   const t = useTranslations("auth")
   const tLogin = useTranslations("login")
   const [phase, setPhase] = useState<Phase>("methods")
@@ -753,7 +754,7 @@ export function AuthCard({
           skip_phone_note: joinCode ? t("profile_skip_phone_note") : undefined,
         }}
       />
-      {returnUrl.startsWith("/book") ? (
+      {/^(\/(en|zh-CN))?\/book/.test(returnUrl) ? (
         <p data-cms-key="auth.profile_book_note" style={{ margin: "14px 0 0", fontSize: 13, textAlign: "center", color: "rgba(255,255,255,0.7)" }}>
           {t("profile_book_note")}
         </p>
@@ -1012,24 +1013,24 @@ export function AuthCard({
             where reCAPTCHA is actually executed (sendContactOtp calls grecaptcha.execute).
             Required by Google when hiding the grecaptcha-badge. */}
         <p style={{ marginTop: 16, textAlign: "center", fontSize: 11, lineHeight: 1.6, color: "rgba(255,255,255,0.3)" }}>
-          本網站受 reCAPTCHA 保護，適用 Google{' '}
+          {tx("authExtra.recaptcha_prefix")}{' '}
           <a
             href="https://policies.google.com/privacy"
             target="_blank"
             rel="noopener noreferrer"
             style={{ color: "rgba(255,255,255,0.3)", textDecoration: "underline" }}
           >
-            私隱政策
-          </a>{' '}
-          及{' '}
+            {tx("legal.nav.privacy")}
+                              </a>{' '}
+          {tx("authExtra.recaptcha_and")}{' '}
           <a
             href="https://policies.google.com/terms"
             target="_blank"
             rel="noopener noreferrer"
             style={{ color: "rgba(255,255,255,0.3)", textDecoration: "underline" }}
           >
-            服務條款
-          </a>。
+            {tx("authExtra.recaptcha_terms")}
+                              </a>。
         </p>
       </motion.div>
     )

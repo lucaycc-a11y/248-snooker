@@ -10,9 +10,9 @@ type Flake = { x: number; y: number; z: number; d: number; sway: number }
 
 // z: 0 far, 1 mid, 2 near
 const LAYERS = [
-  { size: 2.6, speed: 0.22, alpha: 0.38, share: 0.5 },
-  { size: 5.2, speed: 0.4, alpha: 0.55, share: 0.33 },
-  { size: 11, speed: 0.68, alpha: 0.7, share: 0.17 },
+  { size: 1.5, speed: 0.22, alpha: 0.38, share: 0.5 },
+  { size: 2.8, speed: 0.4, alpha: 0.55, share: 0.33 },
+  { size: 5.5, speed: 0.68, alpha: 0.7, share: 0.17 },
 ] as const
 
 function makeSprite(): HTMLCanvasElement {

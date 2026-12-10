@@ -37,9 +37,11 @@ export async function GET() {
 
   let signed: { path: string | null; signedUrl: string }[] = []
   if (enabled && photos.length > 0) {
-    const { data } = await supabase.storage
+    const { data, error } = await supabase.storage
       .from('pilot-photos')
       .createSignedUrls(photos.map((p) => p.path), 3600)
+    const failed = (data ?? []).filter((item) => !item.signedUrl).length
+    if (error || failed > 0) console.error('[member/pilot] photo signing failed', error?.message ?? `${failed} of ${photos.length}`)
     signed = (data ?? []).filter(
       (item): item is { path: string; signedUrl: string; error: null } =>
         typeof item.path === 'string' && typeof item.signedUrl === 'string' && item.signedUrl.length > 0,

@@ -21,13 +21,13 @@ import { AuthModal } from '@/components/auth/AuthModal'
 import { createClient } from '@/lib/supabase/client'
 import { resolveNavThemeFromElement } from '@/lib/nav-theme'
 import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
+import { GUIDES_PUBLIC } from '@/lib/guides/config'
 
 const navItems = [
   { href: '/', key: 'home' },
   { href: '/book', key: 'book' },
   { href: '/venue', key: 'venue' },
   { href: '/about', key: 'about' },
-  { href: '/blog', key: 'blog' },
   { href: '/membership', key: 'membership' },
 ] as const
 
@@ -65,9 +65,14 @@ export default function Nav() {
   // Space Pilot (beta) shows in the nav for everyone once SPACEPILOT_PUBLIC is on, else admin-only.
   const pilotItem = { href: '/spacepilot', key: 'spacepilot' } as const
   // Space Pilot sits just above Membership.
-  const links: ReadonlyArray<{ href: string; key: string }> = SPACEPILOT_PUBLIC || isAdmin
+  const withPilot: ReadonlyArray<{ href: string; key: string }> = SPACEPILOT_PUBLIC || isAdmin
     ? [...navItems.filter((i) => i.key !== 'membership'), pilotItem, ...navItems.filter((i) => i.key === 'membership')]
     : navItems
+  // Blog sits right after About; admin-only until GUIDES_PUBLIC is switched on.
+  const blogItem = { href: '/blog', key: 'blog' } as const
+  const links: ReadonlyArray<{ href: string; key: string }> = GUIDES_PUBLIC || isAdmin
+    ? withPilot.flatMap((i) => (i.key === 'about' ? [i, blogItem] : [i]))
+    : withPilot
 
   // Locale-aware returnUrl for OAuth redirects (re-attaches locale prefix for non-default locales)
   const returnUrl = locale === DEFAULT_LOCALE ? pathname : `/${locale}${pathname}`
@@ -82,8 +87,8 @@ export default function Nav() {
     en: 'EN',
   }
 
-  // Only show language switcher if more than one locale is enabled
-  const showLanguageSwitcher = ENABLED_LOCALES.length > 1
+  // Language switching is admin-only for now.
+  const showLanguageSwitcher = isAdmin && ENABLED_LOCALES.length > 1
 
   const toggleLocale = () => {
     if (!showLanguageSwitcher) return
@@ -495,7 +500,7 @@ export default function Nav() {
               padding: 0,
               WebkitTapHighlightColor: 'transparent',
             }}
-            aria-label={menuOpen ? '關閉選單' : '開啟選單'}
+            aria-label={menuOpen ? t('menu_close') : t('menu_open')}
           >
             <motion.span
               animate={{ rotate: menuOpen ? 90 : 0, opacity: menuOpen ? 0 : 1 }}

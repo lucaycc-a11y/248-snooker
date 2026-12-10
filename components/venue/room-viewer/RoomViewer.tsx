@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
+import { useTranslations } from 'next-intl'
 import styles from './RoomViewer.module.css'
 import { ROOM_VIEWER_DATA } from './room-viewer.data'
 import type { IconKey, Img, PillData, RoomViewerData } from './room-viewer.data'
@@ -30,11 +31,6 @@ const ICONS: Record<IconKey, ReactNode> = {
 
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v))
 
-function describe(p: number) {
-  if (p >= 96) return '只顯示 Space Infinity'
-  if (p <= 4) return '只顯示 Space Eternity'
-  return `左邊 Space Infinity，右邊 Space Eternity，分界線在 ${Math.round(p)}%`
-}
 
 /** A stage photo. If it fails to load it hides itself (no broken-image icon, no alt text on the stage) and logs an error. */
 function Photo({ img, className, lazy = false, on }: { img: Img; className?: string; lazy?: boolean; on?: boolean }) {
@@ -70,6 +66,12 @@ interface Props {
 export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props) {
   const { pills, rooms } = data
   const uid = useId()
+  const tr = useTranslations('roomViewer')
+  const describe = (p: number) => {
+    if (p >= 96) return tr('only_infinity')
+    if (p <= 4) return tr('only_eternity')
+    return tr('split_position', { percent: Math.round(p) })
+  }
 
   const rootRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -307,7 +309,7 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
 
           {pill.views && (
             <>
-              <div className={styles.thumbs} role="group" aria-label={`${pill.name}相片`}>
+              <div className={styles.thumbs} role="group" aria-label={tr('photos_group', { name: pill.name })}>
                 {pill.views.map((v) => (
                   <button
                     key={v.key}
@@ -366,7 +368,7 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
 
           {eterViews && (
             <div className={styles.seg}>
-              <div className={styles.segTrack} role="group" aria-label="Space Eternity 檢視">
+              <div className={styles.segTrack} role="group" aria-label={tr('eternity_view')}>
                 {eterViews.map((v) => (
                   <button
                     key={v.key}

@@ -55,6 +55,7 @@ export function AccountMenu({
   linkColor?: string
   theme?: GlassTheme
 }) {
+    const tx = useTranslations()
   const t = useTranslations("nav")
   const locale = useLocale()
   const router = useRouter()
@@ -149,7 +150,7 @@ export function AccountMenu({
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={avatarUrl}
-        alt="會員頭像"
+        alt={tx("a11y.member_avatar")}
         style={{ width: size + 16, height: size + 16, borderRadius: "50%", objectFit: "cover" }}
       />
     ) : (

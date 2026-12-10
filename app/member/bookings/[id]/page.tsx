@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
@@ -18,6 +19,7 @@ export default async function MemberBookingPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+    const tx = await getTranslations()
   const { id } = await params;
 
   // Same auth gate as /member — unauthenticated visitors go to login with a
@@ -45,7 +47,7 @@ export default async function MemberBookingPage({
           padding: "96px 20px 48px",
         }}
       >
-        <BackButton href="/member" ariaLabel="返回" color="#fff" />
+        <BackButton href="/member" ariaLabel={tx("memberPage.back")} color="#fff" />
         <div style={{ width: "100%", maxWidth: 400 }}>
           <TicketCard
             date={ticket.date}

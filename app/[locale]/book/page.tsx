@@ -1,5 +1,6 @@
 "use client"
 
+import { keepLocale } from "@/lib/i18n/locale-path"
 import Image from "next/image"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
@@ -979,7 +980,7 @@ function SelectedPicksCard({
       ) : (
         runs.map((r) => {
           const [, m, d] = r.date.split("-")
-          const dateLabel = multiDate ? `${Number(m)}月${Number(d)}日 ` : ""
+          const dateLabel = multiDate ? `${t("short_date", { month: Number(m), day: Number(d) })} ` : ""
           // Calculate the total price for this block
           const blockQuote = quoteBlockDetail(r.date, r.startHour, r.duration, periods)
           return (
@@ -1129,7 +1130,7 @@ function Calendar({
       >
         <button
           type="button"
-          aria-label="上一個月"
+          aria-label={t("prev_month")}
           disabled={!canGoPrev}
           onClick={() => shiftMonth(-1)}
           style={{
@@ -1170,7 +1171,7 @@ function Calendar({
         </span>
         <button
           type="button"
-          aria-label="下一個月"
+          aria-label={t("next_month")}
           onClick={() => shiftMonth(1)}
           style={{
             width: 44,
@@ -1251,7 +1252,7 @@ function Calendar({
               <button
                 type="button"
                 disabled={isPast || booked}
-                aria-label={`${date.getMonth() + 1}月${date.getDate()}日`}
+                aria-label={t("short_date", { month: date.getMonth() + 1, day: date.getDate() })}
                 aria-current={isSelected ? "date" : undefined}
                 onClick={() => !isPast && !booked && onSelect(date)}
                 style={{
@@ -1425,7 +1426,7 @@ function SummaryCard({
                 ? t("year_month_format", {
                     year: selectedDate.getFullYear(),
                     month: selectedDate.getMonth() + 1
-                  }) + ` ${selectedDate.getDate()}日`
+                  }) + ` ${t("day_only", { day: selectedDate.getDate() })}`
                 : dash}
             </span>
           </div>
@@ -1443,7 +1444,7 @@ function SummaryCard({
                     </svg>
                   )}
                   {ready
-                    ? `${padTime(single.startHour)} – ${padTime(endHour)}${crossDay ? " +1日" : ""}`
+                    ? `${padTime(single.startHour)} – ${padTime(endHour)}${crossDay ? ` ${t("next_day_suffix")}` : ""}`
                     : dash}
                 </span>
               </div>
@@ -1526,6 +1527,7 @@ function MobilePriceBar({
   canContinue: boolean
   loading?: boolean
 }) {
+  const t = useTranslations("book")
   const disabled = !canContinue || !!loading
   return (
     <div className="mobile-cta">
@@ -1546,7 +1548,7 @@ function MobilePriceBar({
           transition: `background ${tokens.duration.fast}`,
         }}
       >
-        {loading ? "處理中…" : ctaLabel}
+        {loading ? t("processing") : ctaLabel}
       </button>
     </div>
   )
@@ -1868,7 +1870,7 @@ function Screen2({
               {holdSummary ?? t("login_subtitle")}
             </p>
           </div>
-          <AuthCard returnUrl="/book" onAuthComplete={onSuccess} />
+          <AuthCard returnUrl={keepLocale("/book")} onAuthComplete={onSuccess} />
         </div>
       </div>
     </div>
@@ -2267,7 +2269,7 @@ function Screen3({
         return
       }
       // Navigate to confirmation — same as Stripe redirect return
-      window.location.href = `/book?bookingId=${json.primaryBookingId}&redirect_status=succeeded`
+      window.location.href = keepLocale(`/book?bookingId=${json.primaryBookingId}&redirect_status=succeeded`)
     } catch (e) {
       setTestError((e as Error).message)
       setTestConfirming(false)
@@ -2330,7 +2332,7 @@ function Screen3({
         return
       }
       // Navigate to confirmation
-      window.location.href = `/book?bookingId=${json.primaryBookingId}&redirect_status=succeeded`
+      window.location.href = keepLocale(`/book?bookingId=${json.primaryBookingId}&redirect_status=succeeded`)
     } catch (e) {
       setFreeError((e as Error).message)
       setFreeConfirming(false)
@@ -2669,7 +2671,7 @@ function Screen3({
                 }}
               >
                 <Lock size={15} style={{ flexShrink: 0, color: tokens.colors.link }} />
-                <span>金額已鎖定</span>
+                <span>{t("amount_locked")}</span>
               </div>
             )}
 
@@ -2742,7 +2744,7 @@ function Screen3({
         <div className="checkout-payment">
           <div style={{ marginBottom: 24 }}>
             <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{t("payment_title")}</div>
-            <div style={{ fontSize: 13, color: tokens.colors.textMuted }}>{isPaymentXSystem ? "確認金額後，前往 KPay 付款頁選擇付款方式" : (t("payment_subtitle") || "Choose your payment method")}</div>
+            <div style={{ fontSize: 13, color: tokens.colors.textMuted }}>{isPaymentXSystem ? t("paymentx_subtitle") : (t("payment_subtitle") || "Choose your payment method")}</div>
           </div>
 
           {/* Admin Test Mode banner. Hidden in admin KPay mode so the bypass
@@ -2902,11 +2904,11 @@ function Screen3({
                     setConfirmed(false)
                     setPaymentMethod(null)
                     // Clean navigation — remove all Stripe redirect parameters
-                    window.location.href = '/book'
+                    window.location.href = keepLocale('/book')
                   }}
                   onSuccess={(returnedBookingId) => {
                     if (returnedBookingId) {
-                      window.location.href = `/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`
+                      window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`)
                     }
                   }}
                 />
@@ -3008,7 +3010,7 @@ function Screen3({
                     }}
                     onSuccess={(returnedBookingId) => {
                       if (returnedBookingId) {
-                        window.location.href = `/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`
+                        window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`)
                       }
                     }}
                   />
@@ -3144,7 +3146,7 @@ function Screen3({
                       }}
                       onSuccess={(returnedBookingId) => {
                         if (returnedBookingId) {
-                          window.location.href = `/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`
+                          window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`)
                         }
                       }}
                     />
@@ -3170,7 +3172,7 @@ function Screen3({
                         agreedToTerms={agreedToTerms}
                         labels={{
                           title: t("kpay_title"),
-                          pending: t("kpay_qr_scan") || `請用 ${paymentMethodLabel(kpaySendMethod)} 掃描以下二維碼`,
+                          pending: t("kpay_qr_scan") || `請用 ${paymentMethodLabel(kpaySendMethod, locale)} 掃描以下二維碼`,
                           pending_desc: t("kpay_pending_desc") || "請在手機上完成付款，二維碼將於 {time} 後過期",
                           err_init: t("kpay_err_init"),
                           err_unauthorized: t("kpay_err_unauthorized"),
@@ -3205,7 +3207,7 @@ function Screen3({
                         }}
                         onSuccess={(returnedBookingId) => {
                           if (returnedBookingId) {
-                            window.location.href = `/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`
+                            window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(returnedBookingId)}&redirect_status=succeeded`)
                           }
                         }}
                       />
@@ -3448,7 +3450,7 @@ function Screen3({
                 data-cms-key="book.terms_agree"
                 style={{ fontSize: 12, color: "rgba(255,255,255,0.72)", lineHeight: 1.5 }}
               >
-                {isPaymentXSystem ? "前往付款即表示你同意 SPACE8 的" : t("terms_agree_prefix")}{" "}
+                {isPaymentXSystem ? t("paymentx_terms_prefix") : t("terms_agree_prefix")}{" "}
                 <a
                   href="/legal"
                   target="_blank"
@@ -3627,7 +3629,7 @@ function Screen3({
               }}
             >
               {paymentMethod ? (
-                <>{t("pay_with", { method: paymentMethodLabel(paymentMethod) })} · <BookingPrice amount={total} /></>
+                <>{t("pay_with", { method: paymentMethodLabel(paymentMethod, locale) })} · <BookingPrice amount={total} /></>
               ) : t("select_payment_method")}
             </button>
           </div>
@@ -3999,7 +4001,7 @@ function ConfirmingPayment({
         <p style={{ fontSize: 18, fontWeight: 700, color: tokens.colors.text }}>{t("confirm_login_title")}</p>
         <p style={{ fontSize: 14, color: tokens.colors.textMuted, maxWidth: 360 }}>{t("confirm_login_desc")}</p>
         <a
-          href={`/login?returnUrl=${encodeURIComponent(`/book?bookingId=${bookingId}&redirect_status=returned`)}`}
+          href={`/login?returnUrl=${encodeURIComponent(keepLocale(`/book?bookingId=${bookingId}&redirect_status=returned`))}`}
           style={{ marginTop: 8, minHeight: 44, display: "inline-flex", alignItems: "center", padding: "0 20px", borderRadius: 12, background: tokens.colors.brand, color: "#000", fontSize: 15, fontWeight: 700, textDecoration: "none" }}
         >
           {t("confirm_login_cta")}
@@ -4100,7 +4102,7 @@ function ConfirmingPayment({
         <button
           type="button"
           onClick={freeze
-            ? () => { window.location.href = `/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=methods` }
+            ? () => { window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=methods`) }
             : onBackToSlots}
           style={{
             minHeight: 44,
@@ -4190,7 +4192,7 @@ function ConfirmingPaymentContainer({
       try {
         sessionStorage.setItem("kpayRetry", JSON.stringify({ bookingId, orderGroupId: orderGroupId ?? null }))
       } catch {}
-      window.location.href = `/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=retry`
+      window.location.href = keepLocale(`/book?bookingId=${encodeURIComponent(bookingId)}&redirect_status=retry`)
     } catch {
       setRetryError(null)
     } finally {
@@ -4286,7 +4288,7 @@ export default function BookPage() {
           return
         }
         if (cancelled) return
-        window.location.replace(`/book?bookingId=${encodeURIComponent(id)}&redirect_status=returned`)
+        window.location.replace(keepLocale(`/book?bookingId=${encodeURIComponent(id)}&redirect_status=returned`))
       } catch {
         // best effort: the normal slot picker stays usable
       }

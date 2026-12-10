@@ -83,6 +83,17 @@ function HeroHeading({ layout, paused }: { layout: HeroLayout | null; paused: bo
   const words = isStringArray(raw) && raw.length > 0 ? raw : [STATIC_WORD];
   const [idx, setIdx] = useState(0);
   const [reduced, setReduced] = useState(false);
+  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [widths, setWidths] = useState<number[]>([]);
+
+  useEffect(() => {
+    const measure = () => setWidths(words.map((_, i) => wordRefs.current[i]?.offsetWidth ?? 0));
+    measure();
+    void document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [words.join("|"), layout?.headingSize]);
 
   useEffect(() => {
     const q = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -125,14 +136,30 @@ function HeroHeading({ layout, paused }: { layout: HeroLayout | null; paused: bo
         }}
       >
         <span data-cms-key="aboutPage.hero_prefix">{t("hero_prefix")}</span>
-        {/* Every word sits in one grid cell, so the widest one reserves the width. */}
-        <span className="inline-grid align-bottom" style={{ margin: "0 0.25em" }}>
+        {/* Words share one grid cell so they cross-fade in place; the cell's width
+            follows the active word so the suffix sits right after it. */}
+        <span
+          className="inline-grid align-bottom"
+          style={{
+            margin: "0 0.25em",
+            width: widths[active] ? widths[active] : undefined,
+            transition: reduced ? "none" : "width 300ms ease",
+          }}
+        >
           {words.map((w, i) => (
             <span
               key={w}
+              ref={(el) => {
+                wordRefs.current[i] = el;
+              }}
               aria-hidden={i !== active}
-              className="transition-opacity duration-300 motion-reduce:transition-none"
-              style={{ gridArea: "1 / 1", opacity: i === active ? 1 : 0, color: tokens.colors.link }}
+              className="justify-self-start transition-opacity duration-300 motion-reduce:transition-none"
+              style={{
+                gridArea: "1 / 1",
+                opacity: i === active ? 1 : 0,
+                color: tokens.colors.link,
+                whiteSpace: "nowrap",
+              }}
             >
               {w}
             </span>
@@ -216,6 +243,20 @@ const HeroText = React.forwardRef<
 // ─── Section ─────────────────────────────────────────────────────────────────
 
 export function SpaceWheelIntroSection() {
+  const tAbout = useTranslations("aboutPage");
+  const trRaw: unknown = tAbout.raw("wheel_tr");
+  const trMap = (trRaw && typeof trRaw === "object" ? trRaw : {}) as Record<string, string>;
+  const L = useMemo(() => {
+    const tr = (v: string) => trMap[v] ?? v;
+    const loc = (it: SpaceWheelItem): SpaceWheelItem => ({
+      ...it,
+      title: tr(it.title),
+      description: tr(it.description),
+      alt: tr(it.alt),
+    });
+    return { drum: DRUM_ITEMS.map(loc), extra: EXTRA_ITEMS.map(loc) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tAbout]);
   const runwayRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
@@ -347,14 +388,14 @@ export function SpaceWheelIntroSection() {
 
   const intro = useMemo<SpaceWheelIntro>(
     () => ({
-      extras: EXTRA_ITEMS,
+      extras: L.extra,
       itemSlots: ITEM_SLOTS,
       extraSlots: EXTRA_SLOTS,
       geometry: layout ? { offsetY: layout.offsetY, r: layout.r, cardW: layout.cardW } : null,
       onFrame,
       jumpRef,
     }),
-    [layout, onFrame],
+    [layout, onFrame, L],
   );
 
   return (
@@ -373,7 +414,7 @@ export function SpaceWheelIntroSection() {
         data-hero-fit={layout ? layout.fallbacks.join(",") || "none" : undefined}
       >
         <SpaceWheel
-          items={DRUM_ITEMS}
+          items={L.drum}
           turnRef={turnRef}
           intro={intro}
           className="absolute inset-0"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { PilotMatch, PilotStats } from "@/lib/member/pilot-rpc";
 import PilotCoach from "./PilotCoach";
@@ -34,6 +34,13 @@ const CARD_STYLE: React.CSSProperties = {
   background: "rgba(255,255,255,0.06)",
   border: "1px solid rgba(255,255,255,0.10)",
 };
+
+/** Calendar day in Hong Kong, used to group the record list under date headings. */
+function dayLabel(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("zh-HK", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "long", day: "numeric" });
+}
 
 function formatDate(iso: string): string {
   const date = new Date(iso);
@@ -260,8 +267,16 @@ export default function PilotTab() {
           <p style={{ margin: 0, color: "rgba(255,255,255,0.65)", fontSize: 14 }}>{t("empty_matches")}</p>
         ) : (
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
-            {data.matches.map((m) => (
-              <li key={m.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", padding: "10px 12px", borderRadius: 14, background: "rgba(255,255,255,0.05)" }}>
+            {[...data.matches]
+              .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())
+              .map((m, i, arr) => (
+              <Fragment key={m.id}>
+              {i === 0 || dayLabel(m.startedAt) !== dayLabel(arr[i - 1].startedAt) ? (
+                <li aria-hidden="true" style={{ margin: i === 0 ? "0 0 2px" : "10px 0 2px", fontSize: 12, fontWeight: 600, letterSpacing: 0.5, color: "rgba(255,255,255,0.55)" }}>
+                  {dayLabel(m.startedAt)}
+                </li>
+              ) : null}
+              <li style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", padding: "10px 12px", borderRadius: 14, background: "rgba(255,255,255,0.05)" }}>
                 <span
                   style={{
                     minWidth: 56, textAlign: "center", padding: "4px 8px", borderRadius: 999, fontSize: 12, fontWeight: 700,
@@ -305,6 +320,7 @@ export default function PilotTab() {
                 )}
                 </div>
               </li>
+              </Fragment>
             ))}
           </ul>
         )}

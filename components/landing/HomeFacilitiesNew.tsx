@@ -25,6 +25,7 @@ type Facility = {
 };
 
 export default function HomeFacilitiesNew() {
+    const tx = useTranslations()
   const t = useTranslations("homeVenue");
   const facilities = t.raw("items") as Facility[];
   const visibleFacilities = facilities.slice(0, 4);
@@ -55,8 +56,8 @@ export default function HomeFacilitiesNew() {
               letterSpacing: "0.02em",
             }}
           >
-            敬請期待
-          </span>
+            {tx("aboutPage.hero_coming_soon")}
+                            </span>
         </>
       ) : (
         facility.title

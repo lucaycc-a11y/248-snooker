@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { looseRpc, parseInsights } from '@/lib/member/pilot-rpc'
+import { MATCH_LIMIT, rackStats } from '@/lib/member/pilot-racks'
+import { looseRpc, parseInsights, parseMatches } from '@/lib/member/pilot-rpc'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,11 +16,15 @@ export async function GET() {
   if (authError || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
-  const { data, error } = await looseRpc(supabase)('pilot_my_insights')
+  const rpc = looseRpc(supabase)
+  const [{ data, error }, matchesRes] = await Promise.all([rpc('pilot_my_insights'), rpc('pilot_my_matches', { p_limit: MATCH_LIMIT })])
   if (error) {
     console.error('[member/pilot/insights] rpc failed', error.message)
     return NextResponse.json({ error: 'internal' }, { status: 500 })
   }
   const insights = parseInsights(data)
-  return NextResponse.json(insights ?? { enabled: false })
+  if (!insights) return NextResponse.json({ enabled: false })
+  // Rack numbers are an extra: without them the match figures still show.
+  const racks = matchesRes.error ? null : rackStats(parseMatches(matchesRes.data).matches, insights.year)
+  return NextResponse.json({ ...insights, racks })
 }

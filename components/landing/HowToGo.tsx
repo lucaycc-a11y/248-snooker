@@ -87,6 +87,7 @@ export default function HowToGo({
   map,
   className,
 }: HowToGoProps) {
+    const tx = useTranslations()
   const t = useTranslations();
   const tHome = useTranslations("homeDirections");
   const tVenue = useTranslations("venuePage");
@@ -98,7 +99,7 @@ export default function HowToGo({
   const secondaryCtaLabel = tHome("cta_book");
 
   const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    "泰力工業中心 32 Tai Yau Street, San Po Kong, Hong Kong",
+    tx("homeExtra.address_full"),
   )}`;
 
   const secRef = useRef<HTMLElement>(null);

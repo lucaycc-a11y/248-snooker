@@ -1,5 +1,7 @@
 'use client'
 
+import { localePath } from '@/lib/i18n/locale-path'
+import { intlTag } from '@/lib/i18n/client-locale'
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { CircleDot, Calendar } from 'lucide-react'
@@ -28,6 +30,7 @@ type Props = {
 }
 
 export function BookingHistoryClient({ userId }: Props) {
+    const tx = useTranslations()
   const locale = useLocale()
   const t = useTranslations('member')
   const [bookings, setBookings] = useState<Booking[]>([])
@@ -73,7 +76,7 @@ export function BookingHistoryClient({ userId }: Props) {
             <a
               href="/member"
               className="text-white/60 transition-colors hover:text-white"
-              aria-label="返回我的帳戶"
+              aria-label={tx("memberExtra.back_account")}
             >
               <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -95,7 +98,7 @@ export function BookingHistoryClient({ userId }: Props) {
               </div>
               <p className="mt-6 text-white/60">{t('past_bookings.no_history')}</p>
               <a
-                href="/book"
+                href={localePath(locale, '/book')}
                 className="mt-6 inline-block rounded-full bg-[#22c55e] px-6 py-2.5 font-code text-sm font-medium text-white transition-all hover:bg-[#16a34a]"
               >
                 {t('upcoming_booking.book_now')}
@@ -126,7 +129,7 @@ export function BookingHistoryClient({ userId }: Props) {
                             </h3>
                             {bookingDate && (
                               <p className="mt-1 text-sm text-white/60">
-                                {bookingDate.toLocaleDateString('zh-HK', {
+                                {bookingDate.toLocaleDateString(intlTag(locale), {
                                   year: 'numeric',
                                   month: 'long',
                                   day: 'numeric',

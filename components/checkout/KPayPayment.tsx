@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl";
+
 import { PaymentSupportLink } from '@/components/checkout/PaymentSupportLink'
 import { fetchFreezeActive, stashGatewayHandoff, submitGatewayForm } from '@/lib/checkout/gateway-handoff'
 import { checkoutErrorText } from '@/lib/checkout/error-text'
@@ -212,6 +214,7 @@ function kpayPollTimeoutMs(method: KPayMethod): number {
 // ── Component ────────────────────────────────────────────────────────────────
 
 export default function KPayPayment(props: Props) {
+    const tx = useTranslations()
   const {
     blocks, bookingId, orderGroupId, method, mode, labels, agreedToTerms,
     resumeBookingId, resumeOrderNo, onBackToMethods, onSuccess,
@@ -286,7 +289,7 @@ export default function KPayPayment(props: Props) {
 
   const createOrder = useCallback(async () => {
     if (!agreedToTerms) {
-      setError('請先同意條款與細則')
+      setError(tx("checkoutUi.agree_terms_first"))
       setState('failed')
       return
     }
@@ -340,7 +343,7 @@ export default function KPayPayment(props: Props) {
       })
 
       if (!res.ok) {
-        let message = labels.err_init ?? '付款初始化失敗，請重試。'
+        let message = labels.err_init ?? tx("book.kpay_err_init")
         let errorType: 'unauthorized' | 'slot_unavailable' | 'price_changed' | 'checkout_locked' | 'generic' = 'generic'
         try {
           const errBody = await res.json()
@@ -348,12 +351,12 @@ export default function KPayPayment(props: Props) {
 
           // Part 2: Detect session expiry (401 Unauthorized)
           if (res.status === 401) {
-            message = labels.err_unauthorized ?? '登入已過期，請重新登入。'
+            message = labels.err_unauthorized ?? tx("checkoutUi.session_expired_msg")
             errorType = 'unauthorized'
           }
           // Part 3: Detect slot unavailability (409 Conflict)
           else if (errBody.code === 'price_changed' || errorText === 'price_changed') {
-            message = labels.err_price_changed ?? '金額已更新，請返回選擇付款方式重新確認。'
+            message = labels.err_price_changed ?? tx("book.kpay_err_price_changed")
             errorType = 'price_changed'
             // The server hands back the stale booking it adopted so "back" can
             // release it (leaveAndRelease -> /api/checkout/cancel). Without this
@@ -401,7 +404,7 @@ export default function KPayPayment(props: Props) {
           else if (errorText.includes('Slot unavailable') ||
                    errorText.includes('Slot lock no longer valid') ||
                    errBody.reason === 'slot_confirmed') {
-            message = labels.err_slot_taken ?? '此時段已被預訂，請重新選擇時段。'
+            message = labels.err_slot_taken ?? tx("book.kpay_err_slot_taken")
             errorType = 'slot_unavailable'
           }
           else {
@@ -438,7 +441,7 @@ export default function KPayPayment(props: Props) {
       // state; card/CNP Hosted must never briefly render the QR screen.
       if ((json.kind === 'redirect' || json.kind === 'link') && json.payInfo) {
         if (!/^(https?:\/\/|[a-z][a-z0-9+.-]*:)/i.test(json.payInfo.trim())) {
-          setError('付款閘道回應格式錯誤，請重試或改用其他付款方式')
+          setError(tx("checkoutUi.gateway_bad_response"))
           setState('failed')
           return
         }
@@ -514,7 +517,7 @@ export default function KPayPayment(props: Props) {
         const confirmUrl = `${window.location.origin}${localePrefix ? `/${localePrefix}` : ''}/book/confirm?bookingId=${encodeURIComponent(bookingId)}`
         window.history.replaceState({}, '', confirmUrl)
         if (!submitGatewayForm(json.payInfo)) {
-          setError('付款閘道回應格式錯誤，請重試或改用其他付款方式')
+          setError(tx("checkoutUi.gateway_bad_response"))
           setState('failed')
         }
         return
@@ -796,7 +799,7 @@ export default function KPayPayment(props: Props) {
 
         if (!createRes.ok || cancelled) {
           const errBody = await createRes.json().catch(() => null) as Record<string, unknown> | null
-          setError(typeof errBody?.error === 'string' ? checkoutErrorText(errBody.error) : '付款初始化失敗，請重試')
+          setError(typeof errBody?.error === 'string' ? checkoutErrorText(errBody.error) : tx("checkoutUi.init_failed"))
           setState('failed')
           return
         }
@@ -813,7 +816,7 @@ export default function KPayPayment(props: Props) {
             window.location.href = String(json.payInfo)
             return
           }
-          setError('付款閘道回應格式錯誤，請重試或改用其他付款方式')
+          setError(tx("checkoutUi.gateway_bad_response"))
           setState('failed')
           return
         }
@@ -843,7 +846,7 @@ export default function KPayPayment(props: Props) {
           const confirmUrl = `${window.location.origin}${localePrefix ? `/${localePrefix}` : ''}/book/confirm?bookingId=${encodeURIComponent(bookingId)}`
           window.history.replaceState({}, '', confirmUrl)
           if (!submitGatewayForm(json.payInfo as string)) {
-            setError('付款閘道回應格式錯誤，請重試或改用其他付款方式')
+            setError(tx("checkoutUi.gateway_bad_response"))
             setState('failed')
           }
         }
@@ -1054,7 +1057,7 @@ export default function KPayPayment(props: Props) {
         <div style={styles.iconWrap}>
           <CircleX size={48} color={DANGER} aria-hidden />
         </div>
-        <p style={styles.stateTitle}>登入已過期</p>
+        <p style={styles.stateTitle}>{tx("checkoutUi.session_expired_title")}</p>
         <p style={styles.stateDesc}>
           {error || labels.err_unauthorized || '登入已過期，請重新登入。'}
         </p>
@@ -1069,8 +1072,8 @@ export default function KPayPayment(props: Props) {
           }}
           style={styles.primaryButton}
         >
-          返回登入
-        </button>
+          {tx("checkoutUi.back_to_login")}
+                        </button>
       </div>
     )
   }
@@ -1134,7 +1137,7 @@ export default function KPayPayment(props: Props) {
               disabled={actionBusy}
               style={styles.primaryButton}
             >
-              {labels.reselect_slot ?? '重新選擇時段'}
+              {labels.reselect_slot ?? tx("checkoutUi.reselect_slot")}
             </button>
             <button type="button" onClick={leaveAndRelease} disabled={actionBusy} style={styles.secondaryButton}>
               {labels.back_to_methods}
@@ -1143,7 +1146,7 @@ export default function KPayPayment(props: Props) {
         ) : failureReason === 'checkout_locked' && lockedBookingId ? (
           <>
             <button type="button" onClick={takeOverCheckout} disabled={actionBusy} style={styles.primaryButton}>
-              {actionBusy ? labels.processing : '改用此裝置付款（取消另一部裝置的付款）'}
+              {actionBusy ? labels.processing : tx("checkoutUi.switch_device")}
             </button>
             <button type="button" onClick={onBackToMethods} disabled={actionBusy} style={styles.secondaryButton}>
               {labels.back_to_methods}

@@ -4,6 +4,8 @@ import { SITE_CONTACT } from "@/lib/site/contact";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
+import { localePath } from "@/lib/i18n/locale-path";
+import { useIsAdmin } from "@/lib/feature/use-is-admin";
 import { tierLabel } from "@/lib/member/tierDisplay";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -624,12 +626,14 @@ function DashboardHeader({ displayName, notifOpen, setNotifOpen, notifications, 
   unreadCount: number;
   markAllRead: () => void;
 }) {
+    const tx = useTranslations()
   const t = useTranslations("memberPage");
   const locale = useLocale();
   const router = useRouter();
+  const isAdmin = useIsAdmin();
 
   const LOCALES = ["zh-HK", "zh-CN", "en"] as const;
-  const LABELS: Record<string, string> = { "zh-HK": "繁", "zh-CN": "简", en: "EN" };
+  const LABELS: Record<string, string> = { "zh-HK": tx("memberDashboard.lang_label_zh_hk"), "zh-CN": tx("memberDashboard.lang_label_zh_cn"), en: "EN" };
 
   // Cookie-based locale toggle (no route change — /member is single-path).
   const cycleLocale = () => {
@@ -693,26 +697,28 @@ function DashboardHeader({ displayName, notifOpen, setNotifOpen, notifications, 
             </span>
           )}
         </button>
-        <button
-          type="button"
-          onClick={cycleLocale}
-          aria-label="Switch language"
-          style={{
-            color: INK,
-            fontSize: "13px",
-            fontWeight: 500,
-            background: "rgba(255,255,255,0.05)",
-            backdropFilter: "blur(24px) saturate(180%)",
-            WebkitBackdropFilter: "blur(24px) saturate(180%)",
-            border: `1px solid ${HAIRLINE}`,
-            borderRadius: "999px",
-            padding: "8px 14px",
-            cursor: "pointer",
-            minHeight: 36,
-          }}
-        >
-          {LABELS[locale] ?? "中"}
-        </button>
+        {isAdmin ? (
+          <button
+            type="button"
+            onClick={cycleLocale}
+            aria-label="Switch language"
+            style={{
+              color: INK,
+              fontSize: "13px",
+              fontWeight: 500,
+              background: "rgba(255,255,255,0.05)",
+              backdropFilter: "blur(24px) saturate(180%)",
+              WebkitBackdropFilter: "blur(24px) saturate(180%)",
+              border: `1px solid ${HAIRLINE}`,
+              borderRadius: "999px",
+              padding: "8px 14px",
+              cursor: "pointer",
+              minHeight: 36,
+            }}
+          >
+            {LABELS[locale] ?? locale}
+          </button>
+        ) : null}
       </div>
 
       {/* Notification dropdown */}
@@ -916,6 +922,7 @@ function OverviewTab({
   onSwitchTab: (tab: TabId) => void;
   upcomingBookings: MemberBooking[];
 }) {
+    const tx = useTranslations()
   const t = useTranslations('memberPage');
   const locale = useLocale();
   const router = useRouter();
@@ -951,13 +958,13 @@ function OverviewTab({
         <QuickActionTile
           icon={<HelpCircle size={20} strokeWidth={2} />}
           title="Help"
-          subtitle="幫助中心"
+          subtitle={tx("memberDashboard.subtitle_help")}
           onClick={() => router.push('/faq')}
         />
         <QuickActionTile
           icon={<Trophy size={20} strokeWidth={2} />}
           title="Space Pilot"
-          subtitle="戰績與錄影"
+          subtitle={tx("memberExtra.pilot_records")}
           onClick={() => onSwitchTab('pilot')}
         />
         <QuickActionTile
@@ -967,14 +974,14 @@ function OverviewTab({
             </svg>
           }
           title="Space Pts"
-          subtitle="積分"
+          subtitle={tx("memberDashboard.subtitle_points")}
           badge={(user.points ?? 0).toLocaleString()}
           onClick={() => onSwitchTab('points')}
         />
         <QuickActionTile
           icon={<Bell size={20} strokeWidth={2} />}
           title="Inbox"
-          subtitle="收件箱"
+          subtitle={tx("memberDashboard.subtitle_inbox")}
           unreadCount={unreadCount ?? 0}
           onClick={() => router.push('/member/inbox')}
         />
@@ -1418,7 +1425,7 @@ function BookingSection({
                 {b.status === "payment_failed" ? (
                   retryPaymentLink(b) && (
                     <SmallButton
-                      onClick={() => router.push(retryPaymentLink(b)!)}
+                      onClick={() => router.push(localePath(locale, retryPaymentLink(b)!))}
                       icon={<RotateCw size={15} strokeWidth={2} />}
                       label={t("booking_retry_payment")}
                       cmsKey="member.booking_retry_payment"
@@ -1467,6 +1474,7 @@ const POINTS_CATEGORY_STYLE: Record<
 };
 
 function PointsTab({ points, balance, locale, tierId }: { points: import("@/lib/data/getMember").PointsEntry[]; balance: number; locale: string; tierId: string }) {
+    const tx = useTranslations()
   const t = useTranslations("memberPage");
   const earn = t.raw("points_earn") as string[];
   const [totalConverted, setTotalConverted] = useState<number | null>(null);
@@ -1527,12 +1535,12 @@ function PointsTab({ points, balance, locale, tierId }: { points: import("@/lib/
             borderRadius: 12,
             fontFamily: "var(--gt)"
           }}>
-            優越會員
-          </span>
+            {tx("memberDashboard.tier_name")}
+                                </span>
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "8px" }}>
-          <span style={{ fontSize: "14px", color: SUBTLE }}>可兌換積分</span>
+          <span style={{ fontSize: "14px", color: SUBTLE }}>{tx("memberDashboard.redeemable_points")}</span>
           <span className="font-code" style={{ fontSize: "30px", color: INK, letterSpacing: "0.02em" }}>
             {redeemableInRange.toLocaleString()} <span style={{ fontSize: "13px", color: SUBTLE, fontFamily: FONT_FAMILY }}>pts</span>
           </span>
@@ -1555,7 +1563,7 @@ function PointsTab({ points, balance, locale, tierId }: { points: import("@/lib/
           }} />
         </div>
         <div style={{ fontSize: "11px", color: SUBTLE, marginTop: "4px", textAlign: "right" }}>
-          {100 - redeemableInRange} pts 至下一次兌換
+          {tx("memberDashboard.points_to_next", { points: 100 - redeemableInRange })}
         </div>
 
         {/* Redeemed points display */}
@@ -1568,7 +1576,7 @@ function PointsTab({ points, balance, locale, tierId }: { points: import("@/lib/
             paddingTop: "16px",
             borderTop: `1px solid ${BORDER}`
           }}>
-            <span style={{ fontSize: "14px", color: SUBTLE }}>已兌換積分</span>
+            <span style={{ fontSize: "14px", color: SUBTLE }}>{tx("memberDashboard.redeemed_points")}</span>
             <span className="font-code" style={{ fontSize: "20px", color: SUBTLE, letterSpacing: "0.02em" }}>
               {totalConverted.toLocaleString()} <span style={{ fontSize: "12px", fontFamily: FONT_FAMILY }}>pts</span>
             </span>
@@ -1586,8 +1594,8 @@ function PointsTab({ points, balance, locale, tierId }: { points: import("@/lib/
           marginBottom: "20px"
         }}>
           <div style={{ fontSize: "13px", color: INK }}>
-            上次兌換：{lastConversion.amount} pts → HK${lastConversion.hkd} 已存入錢包
-          </div>
+            {tx("memberDashboard.last_conversion", { amount: lastConversion.amount, hkd: lastConversion.hkd })}
+                                </div>
         </div>
       )}
 

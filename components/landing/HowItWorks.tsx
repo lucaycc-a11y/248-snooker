@@ -92,6 +92,7 @@ interface ModalData {
 }
 
 function Modal({ data, onClose }: { data: ModalData | null; onClose: () => void }) {
+    const tx = useTranslations()
   const t = useTranslations('how');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -206,7 +207,7 @@ function Modal({ data, onClose }: { data: ModalData | null; onClose: () => void 
               className="group inline-flex items-center"
               style={{ color: GREEN, fontSize: "17px", textDecoration: "none", gap: "2px", minHeight: 44 }}
             >
-              <span className="group-hover:underline">了解更多</span>
+              <span className="group-hover:underline">{tx("hero.cta_learn")}</span>
               <span aria-hidden="true">›</span>
             </a>
           </motion.div>
@@ -226,11 +227,12 @@ function ArrowButton({
   onClick: () => void;
   className?: string;
 }) {
+    const tx = useTranslations()
   return (
     <motion.button
       type="button"
       onClick={onClick}
-      aria-label={dir === -1 ? "上一張" : "下一張"}
+      aria-label={dir === -1 ? tx("a11y.prev_slide") : tx("a11y.next_slide")}
       whileHover={{ backgroundColor: "#D5D5D5" }}
       transition={SPRING}
       className={className}
@@ -255,6 +257,7 @@ function ArrowButton({
 }
 
 export default function HowItWorks() {
+    const tx = useTranslations()
   const t = useTranslations('how');
   const [modal, setModal] = useState<ModalData | null>(null);
   const [isMobile, setIsMobile] = useState(false);
@@ -396,7 +399,7 @@ export default function HowItWorks() {
               aria-hidden="true"
               style={{ width: "7px", height: "7px", borderRadius: "50%", background: GREEN, flexShrink: 0 }}
             />
-            <span className="group-hover:underline">了解更多關於預訂</span>
+            <span className="group-hover:underline">{tx("homeExtra.learn_booking")}</span>
             <span aria-hidden="true">›</span>
           </motion.a>
         </div>
