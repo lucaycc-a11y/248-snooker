@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: '404 · SPACE8', robots: { index: fal
 
 const LABEL_KEYS = [
   'scan', 'new_match', 'race_to', 'start', 'back', 'player_a', 'player_b', 'win', 'racks', 'game',
-  'undo', 'end', 'match_log', 'won_rack', 'winner', 'beat', 'next_match', 'done',
+  'undo', 'end', 'match_log', 'won_rack', 'winner', 'beat', 'next_match', 'done', 'rename',
 ] as const
 
 export default async function Pilot404TestPage() {

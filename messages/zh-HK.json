@@ -4142,6 +4142,7 @@
     "description": "SPACE8 正在升級付款系統。"
   },
   "pilot404": {
+    "rename": "撳個名就可以改",
     "hint": "迷路？打返局先",
     "scan": "掃描會員碼",
     "new_match": "新對戰",

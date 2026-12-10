@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, Clock, Flag, Play, ScanLine, Undo2 } from 'lucide-react'
+import { ArrowRight, Check, Clock, Flag, Pencil, Play, ScanLine, Undo2 } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Logo } from '@/components/brand/Logo'
 
 export type Pilot404Labels = Record<
   | 'scan' | 'new_match' | 'race_to' | 'start' | 'back' | 'player_a' | 'player_b' | 'win' | 'racks' | 'game'
-  | 'undo' | 'end' | 'match_log' | 'won_rack' | 'winner' | 'beat' | 'next_match' | 'done',
+  | 'undo' | 'end' | 'match_log' | 'won_rack' | 'winner' | 'beat' | 'next_match' | 'done' | 'rename',
   string
 >
 
@@ -19,6 +19,8 @@ const CANVAS = { width: 1180, height: 820 }
 // The landing page's iPad, with its screen cut out so the live demo shows through.
 const FRAME = { src: '/pilot-intro/ipad-frame.webp', width: 1241, height: 884 }
 const SCREEN = { left: 46, top: 46, width: 1151, height: 794 }
+// Big monitors may enlarge the iPad a little; more than this softens the frame image.
+const MAX_SCALE = 1.35
 
 const SIDE_STYLE: Record<Side, { card: string; lead: string; dot: string; avatar: string }> = {
   a: { card: 'bg-[#230a10]/85', lead: 'border-[#e5484d]', dot: 'bg-[#e5484d]', avatar: 'border-[#e5484d] bg-[#a2566e]' },
@@ -46,8 +48,8 @@ function FlipClock({ time }: { time: string }) {
           </span>
         ) : (
           <span key={i} aria-hidden className="relative flex h-[330px] w-[232px] items-center justify-center rounded-[36px] border border-white/10 bg-white/10 text-[190px] leading-none">
-            {char}
             <span className="absolute left-3 right-3 top-1/2 h-[3px] bg-black/40" />
+            <span className="relative">{char}</span>
           </span>
         ),
       )}
@@ -83,19 +85,25 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
   const [screen, setScreen] = useState<Screen>('idle')
   const [raceTo, setRaceTo] = useState(3)
   const [racks, setRacks] = useState<Side[]>([])
+  // Typed names live only until the page is closed.
+  const [typed, setTyped] = useState<Record<Side, string>>({ a: '', b: '' })
   const time = useClock()
   const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
+    let lastWidth = 0
     const update = () => {
       const { clientWidth: w, clientHeight: h } = stage
+      // An on-screen keyboard shrinks the height; don't turn the iPad while someone is typing.
+      if (w === lastWidth && stage.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) return
+      lastWidth = w
       // On a phone held upright, turn the iPad sideways so the buttons stay tappable.
       const rotated = w < 640 && h > w
       const scale = rotated
         ? Math.min(w / FRAME.height, h / FRAME.width)
-        : Math.min(w / FRAME.width, h / FRAME.height, 1)
+        : Math.min(w / FRAME.width, h / FRAME.height, MAX_SCALE)
       setFit({ scale, rotated })
     }
     update()
@@ -105,7 +113,8 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
   }, [])
 
   const score = (side: Side) => racks.filter((r) => r === side).length
-  const name = (side: Side) => (side === 'a' ? labels.player_a : labels.player_b)
+  const defaultName = (side: Side) => (side === 'a' ? labels.player_a : labels.player_b)
+  const name = (side: Side) => typed[side].trim() || defaultName(side)
   const winner: Side = score('a') >= score('b') ? 'a' : 'b'
   const loser: Side = winner === 'a' ? 'b' : 'a'
 
@@ -120,7 +129,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
   }
 
   return (
-    <div ref={stageRef} className="relative min-h-0 w-full flex-1 [font-family:'Good_Times',sans-serif]">
+    <div ref={stageRef} className="relative min-h-0 w-full flex-1 sm:max-h-[min(calc((100vw-2rem)*0.712),1193px)] [font-family:'Good_Times',sans-serif]">
       <div
         className="absolute left-1/2 top-1/2"
         style={{
@@ -165,7 +174,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
           </header>
 
           {screen === 'idle' && (
-            <div className="flex flex-1 flex-col items-center justify-between pb-2 pt-16">
+            <div className="flex flex-1 flex-col items-center justify-center gap-28 pb-8">
               <FlipClock time={time} />
               <motion.button
                 type="button"
@@ -196,10 +205,23 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
                 {(['a', 'b'] as const).map((side) => (
                   <div key={side} className={`flex items-center gap-4 rounded-[28px] border-2 p-5 ${SIDE_STYLE[side].card} ${SIDE_STYLE[side].lead}`}>
                     <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 text-xl ${SIDE_STYLE[side].avatar}`}>{initials(name(side))}</span>
-                    <span className="text-xl">{name(side)}</span>
+                    <input
+                      type="text"
+                      value={typed[side]}
+                      onChange={(e) => setTyped({ ...typed, [side]: e.target.value })}
+                      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                      placeholder={defaultName(side)}
+                      aria-label={`${labels.rename} ${defaultName(side)}`}
+                      maxLength={10}
+                      autoComplete="off"
+                      enterKeyHint="done"
+                      className="w-full min-w-0 border-b-2 border-white/25 bg-transparent py-2 text-2xl outline-none placeholder:text-white focus:border-white focus:placeholder:text-white/30"
+                    />
+                    <Pencil aria-hidden size={22} className="shrink-0 text-white/60" />
                   </div>
                 ))}
               </div>
+              <p data-cms-key="pilot404.rename" className="-mt-4 text-center text-base text-white/60">{labels.rename}</p>
               <div className="flex gap-5">
                 {[3, 5].map((n) => (
                   <button key={n} type="button" aria-pressed={raceTo === n} onClick={() => setRaceTo(n)} className={`${GLASS} flex flex-1 items-center justify-center gap-3 py-8 text-2xl ${raceTo === n ? '!bg-[#5aa014]' : ''}`}>
@@ -227,7 +249,7 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
                     className={`flex flex-col items-center justify-center rounded-[40px] border-[3px] ${SIDE_STYLE[side].card} ${score(side) > score(side === 'a' ? 'b' : 'a') ? SIDE_STYLE[side].lead : 'border-white/10'} transition-transform duration-150 active:scale-[0.98] focus-visible:outline focus-visible:outline-4 focus-visible:outline-white`}
                   >
                     <span className={`mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border-[3px] text-2xl ${SIDE_STYLE[side].avatar}`}>{initials(name(side))}</span>
-                    <span className="text-4xl tracking-wider">{name(side)}</span>
+                    <span className="max-w-full truncate px-4 text-4xl tracking-wider">{name(side)}</span>
                     <motion.span
                       key={score(side)}
                       className="text-[150px] leading-tight"
