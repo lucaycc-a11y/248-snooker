@@ -18,7 +18,7 @@ export default async function Pilot404TestPage() {
   const page = await getTranslations({ locale, namespace: '404' })
   const labels = Object.fromEntries(LABEL_KEYS.map((key) => [key, t(key)])) as Pilot404Labels
 
-  const intro = { title: t('title'), tagline: t('tagline') }
+  const intro = { title: t('title'), tagline: t('tagline'), hint: t('hint') }
 
   return (
     <EasterEgg404

@@ -4770,6 +4770,7 @@
     "description": "SPACE8 正在升级付款系统。"
   },
   "pilot404": {
+    "hint": "点 8 号球入袋",
     "scan": "扫描会员码",
     "new_match": "新对战",
     "race_to": "先到",

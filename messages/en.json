@@ -4770,6 +4770,7 @@
     "description": "SPACE8 is upgrading its payment system."
   },
   "pilot404": {
+    "hint": "Pot the 8-ball",
     "scan": "SCAN YOUR MEMBER CODE",
     "new_match": "NEW MATCH",
     "race_to": "RACE TO",
