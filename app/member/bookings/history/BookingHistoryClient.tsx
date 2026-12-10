@@ -1,5 +1,6 @@
 'use client'
 
+import { intlTag } from '@/lib/i18n/client-locale'
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { CircleDot, Calendar } from 'lucide-react'
@@ -127,7 +128,7 @@ export function BookingHistoryClient({ userId }: Props) {
                             </h3>
                             {bookingDate && (
                               <p className="mt-1 text-sm text-white/60">
-                                {bookingDate.toLocaleDateString('zh-HK', {
+                                {bookingDate.toLocaleDateString(intlTag(locale), {
                                   year: 'numeric',
                                   month: 'long',
                                   day: 'numeric',

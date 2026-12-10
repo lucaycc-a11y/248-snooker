@@ -21,3 +21,8 @@ export function useCookieLocale(): UiLocale {
 }
 
 export type Copy<T extends string> = Record<UiLocale, Record<T, string>>
+
+/** BCP-47 tag for Intl/toLocaleDateString from an app locale (zh-HK, zh-CN, en). */
+export function intlTag(locale: string): string {
+  return locale === 'en' ? 'en-HK' : locale === 'zh-CN' ? 'zh-CN' : 'zh-HK'
+}
