@@ -1,7 +1,13 @@
 import Image from 'next/image'
+import { getTranslations } from 'next-intl/server'
 import { Logo } from '@/components/brand/Logo'
+import { resolveLocaleFromCookie } from '@/lib/i18n/serverLocale'
 
-export default function NotFound() {
+export const dynamic = 'force-dynamic'
+
+export default async function NotFound() {
+  const locale = await resolveLocaleFromCookie()
+  const t = await getTranslations({ locale, namespace: '404' })
   return (
     <main
       data-nav-theme="dark"
@@ -49,13 +55,13 @@ export default function NotFound() {
           data-cms-key="404.subtitle"
           className="mt-5 text-balance font-[var(--font-sans)] text-lg leading-relaxed text-white/80 sm:text-xl"
         >
-          找不到這個頁面
+          {t('subtitle')}
         </p>
         <p
           data-cms-key="404.description"
           className="mt-2 max-w-md font-[var(--font-sans)] text-sm leading-relaxed text-white/60 sm:text-base"
         >
-          這個頁面可能已經移動或不存在。歡迎返回主頁，或立即預約您的桌球時段。
+          {t('description')}
         </p>
 
         <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
@@ -64,14 +70,14 @@ export default function NotFound() {
             data-cms-key="404.cta_book"
             className="flex min-h-11 w-full items-center justify-center rounded-[14px] border border-[#25D366] bg-[#25D366] px-8 py-3 text-base font-bold text-black transition-[transform,background-color] duration-150 hover:scale-[1.02] hover:bg-[#1FB855] sm:w-auto"
           >
-            立即預約
+            {t('cta_book')}
           </a>
           <a
             href="/"
             data-cms-key="404.cta_home"
             className="flex min-h-11 w-full items-center justify-center rounded-[14px] border border-white/25 bg-transparent px-8 py-3 text-base font-medium text-white transition-colors duration-150 hover:border-white/60 hover:bg-white/10 sm:w-auto"
           >
-            回到主頁
+            {t('cta_home')}
           </a>
         </div>
       </section>

@@ -62,6 +62,7 @@ const DIR_CSS = `
 `;
 
 export default function Directions() {
+    const tx = useTranslations()
   const t = useTranslations("venuePage");
   const dirT = useTranslations("homeDirections");
   const secRef = useRef<HTMLElement>(null);
@@ -243,7 +244,7 @@ export default function Directions() {
           }}>
             <iframe
               src={EMBED_URL}
-              title="泰力工業中心位置地圖"
+              title={tx("a11y.venue_map_title")}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen

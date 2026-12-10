@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from "next-intl";
+
 import { Elements } from '@stripe/react-stripe-js'
 import { Stripe } from '@stripe/stripe-js'
 import { useEffect, useState } from 'react'
@@ -23,6 +25,7 @@ export default function StripeElementsWrapper({
   clientSecret,
   children,
 }: StripeElementsWrapperProps) {
+    const tx = useTranslations()
   const [stripe, setStripe] = useState<Stripe | null>(null)
 
   useEffect(() => {
@@ -48,8 +51,8 @@ export default function StripeElementsWrapper({
         </div>
 
         <div className="text-xs text-gray-400 text-center py-2">
-          載入安全付款...
-        </div>
+          {tx("checkoutUi.loading_secure")}
+                        </div>
       </div>
     )
   }

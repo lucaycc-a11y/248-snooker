@@ -25,7 +25,7 @@ export default function Footer() {
     { label: t('nav.blog'), href: '/blog' },
     ...(GUIDES_PUBLIC || isAdmin ? [{ label: t('nav.guides'), href: '/guides' }] : []),
     { label: t('nav.membership'), href: '/membership' },
-    { label: '常見問題', href: '/faq' },
+    { label: t('nav.faq'), href: '/faq' },
     { label: t('footer.legal'), href: '/legal' },
     { label: t('footer.privacy'), href: '/privacy' },
   ]
@@ -65,7 +65,7 @@ export default function Footer() {
       >
         <img
           src="/logos/logo-white-horizontal.svg"
-          alt="SPACE8 香港自助中式桌球會所 Logo"
+          alt={t('footerExtra.logo_alt')}
           style={{
             position: 'absolute',
             bottom: 0,

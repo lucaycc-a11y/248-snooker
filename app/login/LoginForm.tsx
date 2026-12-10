@@ -171,7 +171,7 @@ export default function LoginForm({
           } catch (err) {
             console.error("[LoginForm] Post-login navigation failed:", err);
             // Show visible error to user instead of silent failure
-            alert("登入成功，但頁面跳轉失敗。請手動重新整理頁面。");
+            alert(t("redirect_failed"));
           }
         }}
       />

@@ -28,6 +28,7 @@ type Props = {
 }
 
 export function BookingHistoryClient({ userId }: Props) {
+    const tx = useTranslations()
   const locale = useLocale()
   const t = useTranslations('member')
   const [bookings, setBookings] = useState<Booking[]>([])
@@ -73,7 +74,7 @@ export function BookingHistoryClient({ userId }: Props) {
             <a
               href="/member"
               className="text-white/60 transition-colors hover:text-white"
-              aria-label="返回我的帳戶"
+              aria-label={tx("memberExtra.back_account")}
             >
               <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />

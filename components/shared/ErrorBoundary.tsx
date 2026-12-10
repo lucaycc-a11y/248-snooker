@@ -1,6 +1,13 @@
 "use client"
 
 import { Component, type ReactNode } from "react"
+import { readCookieLocale } from "@/lib/i18n/client-locale"
+
+const MSG = {
+  "zh-HK": { section: "暫時無法顯示", generic: "此部分暫時無法顯示" },
+  "zh-CN": { section: "暂时无法显示", generic: "此部分暂时无法显示" },
+  en: { section: "is temporarily unavailable", generic: "This section is temporarily unavailable" },
+} as const
 
 interface Props {
   children: ReactNode
@@ -67,8 +74,8 @@ export class ErrorBoundary extends Component<Props, State> {
         >
           <p style={{ fontSize: 15, margin: 0 }}>
             {this.props.sectionName
-              ? `${this.props.sectionName} 暫時無法顯示`
-              : "此部分暫時無法顯示"}
+              ? `${this.props.sectionName} ${MSG[readCookieLocale()].section}`
+              : MSG[readCookieLocale()].generic}
           </p>
         </div>
       )

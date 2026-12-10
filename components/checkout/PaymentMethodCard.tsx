@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl";
+
 // ────────────────────────────────────────────────────────────────
 // PaymentMethodCard — one selectable (or disabled) payment method
 // row. Visual spec mirrors the approved black-theme demo
@@ -65,9 +67,11 @@ export default function PaymentMethodCard({
   icons,
   selected,
   disabled = false,
-  disabledReason = "即將推出",
+  disabledReason: disabledReasonProp,
   onSelect,
 }: PaymentMethodCardProps) {
+  const tx = useTranslations()
+  const disabledReason = disabledReasonProp ?? tx("blog.coming_soon_title")
   if (disabled) {
     return (
       <div

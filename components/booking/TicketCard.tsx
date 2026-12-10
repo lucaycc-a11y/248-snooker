@@ -74,6 +74,7 @@ export function TicketCard({
   paymentMethod,
   defaultExpanded = false,
 }: TicketCardProps) {
+    const tx = useTranslations()
   const t = useTranslations("book")
   const t_ticket = useTranslations("ticket")
   const locale = useLocale()
@@ -376,7 +377,7 @@ export function TicketCard({
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: tokens.colors.text }}>
             {padTime(startHour)} – {padTime(endHour)}
-            {crossDay ? " +1日" : ""}
+            {crossDay ? tx("book.next_day_suffix") : ""}
           </div>
           <div style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", marginTop: 2 }}>
             {dateStr} · {tableName}

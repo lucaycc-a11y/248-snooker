@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useEffect, useState, Suspense } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -10,6 +11,7 @@ import { Logo } from '@/components/brand'
 // Reuses the existing AuthCard/signup form unchanged.
 // After successful auth + profile completion, marks the guest_join_requests row completed.
 function JoinPageInner() {
+  const tx = useTranslations()
   const params = useSearchParams()
   const router = useRouter()
   const room = params.get('room') ?? ''
@@ -108,34 +110,34 @@ function JoinPageInner() {
               fontFamily: "'Noto Sans TC', sans-serif",
             }}
           >
-            即場加入，開始記錄你的每一場勝利
+            {tx('memberExtra.join_tagline')}
           </p>
         </div>
 
         {claim === 'done' ? (
           <div style={{ textAlign: 'center', color: '#fff', fontFamily: "'Noto Sans TC', sans-serif" }}>
-            <p style={{ fontSize: 20, fontWeight: 700, margin: '0 0 8px' }}>已加入檯面！</p>
+            <p style={{ fontSize: 20, fontWeight: 700, margin: '0 0 8px' }}>{tx('memberExtra.join_done_title')}</p>
             <p style={{ margin: '0 0 20px', color: 'rgba(255,255,255,0.7)', fontSize: 14 }}>
-              返去 iPad 繼續，你嘅名已經喺玩家名單。
+              {tx('memberExtra.join_done_body')}
             </p>
             <button
               type="button"
               onClick={() => router.replace('/member?tab=pilot')}
               style={{ minHeight: 48, padding: '0 24px', borderRadius: 14, background: '#fff', color: '#000', fontWeight: 600 }}
             >
-              前往會員中心
+              {tx('memberExtra.join_member_center')}
             </button>
           </div>
         ) : (
           <>
             {claim === 'expired' && (
               <p style={{ color: '#ffb3b3', fontSize: 14, textAlign: 'center', margin: '0 0 16px' }}>
-                呢個加入碼已過期，請喺 iPad 重新顯示 QR。
+                {tx('memberExtra.join_expired')}
               </p>
             )}
             {claim === 'error' && (
               <p style={{ color: '#ffb3b3', fontSize: 14, textAlign: 'center', margin: '0 0 16px' }}>
-                暫時未能加入，請再試一次。
+                {tx('memberExtra.join_failed')}
               </p>
             )}
             <AuthCard

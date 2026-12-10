@@ -21,6 +21,7 @@ type Props = {
 }
 
 export function MemberCardFlip({ profile, flipped, onFlip }: Props) {
+    const tx = useTranslations()
   const t = useTranslations('member.card_redesign')
   const tierName = getTierName(profile.tier, 'zh-HK')
   const tierGradient = getTierGradient(profile.tier)
@@ -85,7 +86,7 @@ export function MemberCardFlip({ profile, flipped, onFlip }: Props) {
 
             {/* Member identity row - name only, no "248 MEMBER" label */}
             <div className="flex-1 flex flex-col justify-center">
-              <h3 className="font-code text-3xl font-bold leading-tight text-white">{profile.display_name ?? '會員'}</h3>
+              <h3 className="font-code text-3xl font-bold leading-tight text-white">{profile.display_name ?? tx("memberExtra.member_word")}</h3>
 
               {/* Horizontal progress bar (KABU PASS style) - only for non-max tier */}
               {!isMaxTier && next && (

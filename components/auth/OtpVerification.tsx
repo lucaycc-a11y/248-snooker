@@ -32,6 +32,7 @@ export function OtpVerification({
   onGoBack?: () => void
   onSwitchMethod?: () => void
 }) {
+    const tx = useTranslations()
   const t = useTranslations("auth")
   const statusRef = useRef<HTMLDivElement>(null)
   const instructionId = "auth-otp-instruction"
@@ -75,7 +76,7 @@ export function OtpVerification({
     const formattedRemaining = remainingSeconds === null ? "" : `${Math.floor(remainingSeconds / 60).toString().padStart(2, "0")}:${(remainingSeconds % 60).toString().padStart(2, "0")}`
 
     // Check if error is hourly limit
-    const isHourlyLimit = error?.includes("hourly") || error?.includes("每小時") || error?.includes("每小时")
+    const isHourlyLimit = error?.includes("hourly") || error?.includes(tx("pricingPage.breakdown_rate")) || error?.includes(tx("pricingPage.breakdown_rate"))
 
     return (
       <div className={`otp-verification otp-verification-${status}`}>

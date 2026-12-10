@@ -33,6 +33,7 @@ type Props = {
 }
 
 export function MemberPageClient({ initialData }: Props) {
+    const tx = useTranslations()
   const t = useTranslations('member')
   const { profile } = initialData
 
@@ -52,14 +53,14 @@ export function MemberPageClient({ initialData }: Props) {
             <a
               href="/"
               className="text-white/60 transition-colors hover:text-white"
-              aria-label="返回首頁"
+              aria-label={tx("memberExtra.back_home")}
             >
               <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </a>
             <h1 className="text-lg font-medium text-white">
-              {t('dashboard.greeting', { name: profile.display_name ?? '會員' })}
+              {t('dashboard.greeting', { name: profile.display_name ?? tx("memberExtra.member_word") })}
             </h1>
             <div className="w-6" />
           </div>

@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl";
+
 // ────────────────────────────────────────────────────────────────
 // StripeMethodSelector — Single-stage Stripe payment selector with
 // inline expansion. Card methods show PaymentElement; QR methods
@@ -154,6 +156,7 @@ function QRCodeUI({
   payDisabled?: boolean
   onDisabledPayClick?: () => void
 }) {
+    const tx = useTranslations()
   const stripe = useStripe()
   const [qrUrl, setQrUrl] = useState<string | null>(null)
   const [redirectUrl, setRedirectUrl] = useState<string | null>(null)
@@ -288,8 +291,8 @@ function QRCodeUI({
             style={{ width: 240, height: 240, display: "inline-block" }}
           />
           <p style={{ fontSize: 14, color: "#0F131C", marginTop: 16, marginBottom: 0 }}>
-            請使用微信掃描二維碼完成支付
-          </p>
+            {tx("checkoutUi.wechat_scan")}
+                                </p>
         </div>
       )}
 
@@ -309,8 +312,8 @@ function QRCodeUI({
               textDecoration: "none",
             }}
           >
-            前往微信支付
-          </a>
+            {tx("checkoutUi.wechat_open")}
+                                </a>
         </div>
       )}
     </div>
@@ -517,6 +520,7 @@ const SLOT_TAKEN = "__slot_taken__"
 const BOOKING_EXPIRED = "__booking_expired__"
 
 export default function StripeMethodSelector(props: Props) {
+    const tx = useTranslations()
   const [selected, setSelected] = useState<StripeMethodId | null>(null)
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [bookingId, setBookingId] = useState<string | null>(null)
@@ -784,8 +788,8 @@ export default function StripeMethodSelector(props: Props) {
                 {!method.enabled && (
                   <span style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", display: "flex", alignItems: "center", gap: 4 }}>
                     <Lock size={12} />
-                    即將推出
-                  </span>
+                    {tx("blog.coming_soon_title")}
+                                                  </span>
                 )}
                 {method.enabled && (
                   <ChevronRight

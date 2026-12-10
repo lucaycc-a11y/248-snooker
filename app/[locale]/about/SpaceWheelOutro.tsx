@@ -96,31 +96,16 @@ export function SpaceWheelOutro() {
                 paddingLeft: TRAILING_PUNCT_COMP,
               }}
             >
-              {/* Split by comma to center on the comma itself */}
-              <span aria-hidden="true" style={{ display: "inline-flex" }}>
-                {"零打擾".split("").map((ch, i) => (
+              {/* Per-character spans so the scroll animation works in every language */}
+              <span
+                aria-hidden="true"
+                style={{ display: "inline-flex", flexWrap: "wrap", justifyContent: "center" }}
+              >
+                {Array.from(t("closing_headline")).map((ch, i) => (
                   <span
                     key={i}
                     data-outro-char={i}
-                    style={{ display: "inline-block" }}
-                  >
-                    {ch}
-                  </span>
-                ))}
-              </span>
-              <span
-                aria-hidden="true"
-                data-outro-char={3}
-                style={{ display: "inline-block" }}
-              >
-                ，
-              </span>
-              <span aria-hidden="true" style={{ display: "inline-flex" }}>
-                {"全專注。".split("").map((ch, i) => (
-                  <span
-                    key={i + 4}
-                    data-outro-char={i + 4}
-                    style={{ display: "inline-block" }}
+                    style={{ display: "inline-block", whiteSpace: "pre" }}
                   >
                     {ch}
                   </span>

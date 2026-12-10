@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from "next-intl";
+
 import {
   Building2,
   Users,
@@ -19,6 +21,7 @@ import {
 // ════════════════════════════════════════════════════════════════════════════
 
 export default function SafetyPage() {
+    const tx = useTranslations()
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#05070C] via-[#0A0D12] to-[#0F131C]">
       {/* Header */}
@@ -40,78 +43,78 @@ export default function SafetyPage() {
         <div className="space-y-6">
           {/* Intro */}
           <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6">
-            <h2 className="mb-3 text-xl font-bold text-white">場地使用守則</h2>
+            <h2 className="mb-3 text-xl font-bold text-white">{tx("memberSafety.heading")}</h2>
             <p className="text-sm text-white/60">
-              以下規則源自《場地使用守則及條款》，保障所有會員的安全及使用體驗。
-            </p>
+              {tx("memberSafety.intro")}
+                                      </p>
           </section>
 
           {/* Self-service nature */}
           <SafetyCard
             icon={Building2}
-            title="全自助式營運"
-            description="場內並無常駐職員或保安人員；會員須自行承擔注意義務與安全責任。"
+            title={tx("memberSafety.rule_selfservice_title")}
+            description={tx("memberSafety.rule_selfservice_desc")}
           />
 
           {/* Room capacity */}
           <SafetyCard
             icon={Users}
-            title="房間人數上限"
-            description="每間桌球室使用人數上限 8 人。"
+            title={tx("memberSafety.rule_capacity_title")}
+            description={tx("memberSafety.rule_capacity_desc")}
           />
 
           {/* Minors supervision */}
           <SafetyCard
             icon={Baby}
-            title="未成年人士"
-            description="未滿 12 歲人士須由 18 歲以上成人全程陪同。"
+            title={tx("memberSafety.rule_minors_title")}
+            description={tx("memberSafety.rule_minors_desc")}
           />
 
           {/* No smoking */}
           <SafetyCard
             icon={CigaretteOff}
-            title="全面禁煙"
-            description="場內全面禁煙（包括電子煙、加熱煙）。"
+            title={tx("memberSafety.rule_nosmoking_title")}
+            description={tx("memberSafety.rule_nosmoking_desc")}
           />
 
           {/* No pets */}
           <SafetyCard
             icon={PawPrint}
-            title="禁止攜帶寵物"
-            description="除導盲犬外禁止攜帶寵物。"
+            title={tx("memberSafety.rule_pets_title")}
+            description={tx("memberSafety.rule_pets_desc")}
           />
 
           {/* Personal belongings */}
           <SafetyCard
             icon={ShoppingBag}
-            title="財物保管"
-            description="財物須自行看護，本公司對財物遺失、盜竊、損壞概不負責。"
+            title={tx("memberSafety.rule_belongings_title")}
+            description={tx("memberSafety.rule_belongings_desc")}
           />
 
           {/* Damage reporting */}
           <SafetyCard
             icon={Camera}
-            title="損壞回報"
-            description="進場後 10 分鐘內須透過 WhatsApp 拍照回報既有損壞，否則視為進場時完好。"
+            title={tx("memberSafety.rule_damage_title")}
+            description={tx("memberSafety.rule_damage_desc")}
           />
 
           {/* CCTV */}
           <SafetyCard
             icon={Video}
-            title="24 小時監控"
-            description="24 小時 CCTV 監控，進入場地即視為同意收集及在合理範圍內使用相關錄像。"
+            title={tx("memberSafety.rule_cctv_title")}
+            description={tx("memberSafety.rule_cctv_desc")}
           />
 
           {/* Service interruption */}
           <SafetyCard
             icon={AlertTriangle}
-            title="服務中斷"
-            description="服務中斷（斷電、政府命令、網絡故障、不可抗力）：本公司不負責間接損失，但會盡力安排補償或退款。"
+            title={tx("memberSafety.rule_disruption_title")}
+            description={tx("memberSafety.rule_disruption_desc")}
           />
 
           {/* Contact */}
           <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6">
-            <h2 className="mb-3 text-lg font-bold text-white">聯絡我們</h2>
+            <h2 className="mb-3 text-lg font-bold text-white">{tx("book.kpay_support_whatsapp")}</h2>
             <div className="space-y-2 text-sm text-white/80">
               <p>
                 <strong>WhatsApp:</strong>{' '}
@@ -125,7 +128,7 @@ export default function SafetyPage() {
                 </a>
               </p>
               <p>
-                <strong>電郵:</strong>{' '}
+                <strong>{tx("memberSafety.email_label")}</strong>{' '}
                 <a href="mailto:Info@space8.com.hk" className="text-[#22c55e] underline">
                   Info@space8.com.hk
                 </a>

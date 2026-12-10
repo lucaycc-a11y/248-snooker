@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl";
+
 import { useState, useEffect, useRef } from "react"
 import { normalizeHkPhone } from "@/lib/auth/profile"
 
@@ -37,6 +39,7 @@ export function ContactInput({
   placeholder,
   label,
 }: ContactInputProps) {
+    const tx = useTranslations()
   const [focused, setFocused] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -136,8 +139,8 @@ export function ContactInput({
           }}
         >
           {contactType === 'phone'
-            ? '請輸入有效的香港手機號碼（8 位數字）'
-            : '請輸入有效的電郵地址'
+            ? tx("authExtra.contact_invalid_phone")
+            : tx("authExtra.contact_invalid_email")
           }
         </p>
       )}

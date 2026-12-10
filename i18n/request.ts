@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers'
 import { getRequestConfig } from 'next-intl/server'
 import { DEFAULT_LOCALE, isValidLocale } from './enabled-locales'
 
@@ -5,7 +6,17 @@ export default getRequestConfig(async ({ requestLocale }) => {
   // requestLocale is set by the middleware; fall back to the default.
   // Closed locales (zh-CN, en) are only reachable by admins (middleware.ts
   // redirects everyone else), so they are loaded as-is for the wording preview.
-  const requested = await requestLocale
+  let requested = await requestLocale
+  if (!requested) {
+    // Routes outside [locale] (/member, /extend, /join ...) are bypassed by the
+    // intl middleware, so requestLocale is empty. Fall back to the NEXT_LOCALE
+    // cookie written by the language switcher.
+    try {
+      requested = (await cookies()).get('NEXT_LOCALE')?.value
+    } catch {
+      requested = undefined
+    }
+  }
   const locale = requested && isValidLocale(requested) ? requested : DEFAULT_LOCALE
 
   // Messages are served entirely from the static messages/{locale}.json

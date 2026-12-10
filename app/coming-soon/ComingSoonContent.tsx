@@ -538,11 +538,11 @@ export default function ComingSoonContent({ reason = 'prelaunch' }: { reason?: G
               lineHeight: 1.2,
             }}
           >
-            {isMaintenanceMode ? '網站維護中' : t('title')}
+            {isMaintenanceMode ? t('maintenance_title') : t('title')}
           </h1>
           <p data-cms-key="comingSoon.subtitle" style={{ color: '#A1A1A6', fontSize: 15, lineHeight: 1.5 }}>
             {isMaintenanceMode
-              ? '我們正在進行系統更新，請稍後再試。已授權用戶可正常訪問。'
+              ? t('maintenance_subtitle')
               : t('subtitle')}
           </p>
         </div>

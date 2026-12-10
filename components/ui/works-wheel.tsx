@@ -16,6 +16,7 @@
 // Input is entirely external: the parent drives `turnRef` (via GSAP
 // ScrollTrigger). No wheel-hijack, no pointer drag.
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -406,11 +407,12 @@ export function SpaceWheel({
     [turnRef, last],
   );
 
+  const wheelAria = useTranslations("aboutPage")("wheel_aria");
   const activeItem = items[active];
 
   return (
     <section
-      aria-label="Space8 場地相片"
+      aria-label={wheelAria}
       className={cn(
         "relative h-full min-h-[24rem] w-full overflow-hidden select-none",
         className,
@@ -423,7 +425,7 @@ export function SpaceWheel({
         ref={stageRef}
         tabIndex={0}
         role="listbox"
-        aria-label="Space8 場地相片"
+        aria-label={wheelAria}
         aria-activedescendant={`space-wheel-item-${active}`}
         className="absolute inset-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white/40"
         style={{ perspective: `${metrics.depth}px`, overflowX: "clip", overflowY: "clip" }}

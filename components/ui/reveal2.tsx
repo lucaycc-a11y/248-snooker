@@ -3,6 +3,7 @@
 import { GripVertical } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface Reveal2Props {
@@ -28,6 +29,7 @@ export function Reveal2({
   dividerWidth = 2,
   className,
 }: Reveal2Props) {
+  const tRv = useTranslations("roomViewer");
   const [position, setPosition] = useState(initialPosition);
   const [isDragging, setIsDragging] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
@@ -89,14 +91,14 @@ export function Reveal2({
     }
   }, []);
 
-  const ariaValueText = `Space Infinity 顯示 ${Math.round(position)}%`;
+  const ariaValueText = tRv("compare_value", { percent: Math.round(position) });
 
   return (
     <div className={cn("relative w-full", className)}>
       <div
         ref={containerRef}
         role="slider"
-        aria-label="拖動比較兩個包廂"
+        aria-label={tRv("compare_aria")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(position)}
@@ -166,7 +168,7 @@ export function Reveal2({
           className="text-center text-white/50 text-sm mt-3 transition-opacity duration-500"
           style={{ opacity: hasInteracted ? 0 : 1 }}
         >
-          左右拖動，比較兩個包廂
+          {tRv("compare_hint")}
         </p>
       )}
     </div>
