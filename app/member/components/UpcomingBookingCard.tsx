@@ -1,5 +1,6 @@
 'use client'
 
+import { intlTag } from '@/lib/i18n/client-locale'
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
@@ -129,7 +130,7 @@ export function UpcomingBookingCard({ userId, profile }: Props) {
             </div>
             {bookingDate && (
               <p className="mt-1 text-sm text-white/60">
-                {bookingDate.toLocaleDateString('zh-HK', {
+                {bookingDate.toLocaleDateString(intlTag(locale), {
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric',

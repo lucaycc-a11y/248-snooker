@@ -50,7 +50,7 @@ export default function GuidesIndex({ cards, startHere, popular }: Props) {
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-5 pb-24 md:px-8">
-      <div className="sticky top-[72px] z-20 -mx-5 border-b border-white/5 bg-black/85 px-5 py-4 backdrop-blur-xl md:-mx-8 md:px-8">
+      <div className="relative z-10 border-b border-white/5 py-4">
         <form role="search" onSubmit={(e) => e.preventDefault()} className="relative">
           <label htmlFor="guide-search" className="sr-only">{t('search_label')}</label>
           <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/45" />
