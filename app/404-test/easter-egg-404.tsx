@@ -16,7 +16,35 @@ const BACKGROUNDS = [
 const BOOK = 'flex min-h-11 items-center justify-center rounded-[14px] bg-[#25D366] px-8 text-base font-bold text-black'
 const HOME = 'flex min-h-11 items-center justify-center rounded-[14px] border border-white/25 px-8 text-base text-white'
 
-/** Shows the normal 404 first; tapping the big number opens the hidden scoreboard. */
+/** The ball nudges now and then to invite a tap; when potted it rolls down into a pocket. */
+function EightBall({ potting, still }: { potting: boolean; still: boolean }) {
+  return (
+    <span aria-hidden className="relative block h-[0.74em] w-[0.74em]">
+      <motion.span
+        className="absolute inset-x-0 -bottom-[0.24em] mx-auto h-[0.32em] w-[0.72em] rounded-[50%] bg-black shadow-[0_0_0_3px_rgba(34,184,107,0.7)]"
+        initial={false}
+        animate={{ opacity: potting ? 1 : 0, scale: potting ? 1 : 0.4 }}
+        transition={{ duration: 0.2 }}
+      />
+      <motion.span
+        className="absolute inset-0 block"
+        animate={
+          potting
+            ? { x: 0, y: ['0em', '-0.12em', '0.5em'], rotate: 360, scale: [1, 1.05, 0] }
+            : still
+              ? {}
+              : { x: [0, -7, 6, -3, 0], rotate: [0, -22, 18, -8, 0] }
+        }
+        transition={potting ? { duration: 0.65, times: [0, 0.3, 1], ease: 'easeIn' } : { duration: 0.8, delay: 1.2, repeat: Infinity, repeatDelay: 2 }}
+      >
+        {/* Same ball as the About page; scaled up to crop the photo's transparent padding. */}
+        <Image src="/images/space8-about-photos/images/about-8ball.webp" alt="" fill priority sizes="160px" className="scale-[1.203] select-none object-contain" />
+      </motion.span>
+    </span>
+  )
+}
+
+/** Shows the normal 404 first; potting the 8-ball (the "0") opens the hidden scoreboard. */
 export function EasterEgg404({
   page,
   labels,
@@ -24,9 +52,9 @@ export function EasterEgg404({
 }: {
   page: PageText
   labels: Pilot404Labels
-  intro: Record<'title' | 'tagline', string>
+  intro: Record<'title' | 'tagline' | 'hint', string>
 }) {
-  // 'leaving' plays the zoom-away on the 404 before the iPad comes in.
+  // 'leaving' pots the 8-ball, then zooms the 404 away before the iPad comes in.
   const [stage, setStage] = useState<'404' | 'leaving' | 'open'>('404')
   const reduceMotion = useReducedMotion()
   const leaving = stage === 'leaving'
@@ -67,7 +95,7 @@ export function EasterEgg404({
       <motion.section
         className="relative z-10 flex w-full max-w-2xl flex-col items-center text-center"
         animate={leaving ? { opacity: 0, scale: 1.8 } : { opacity: 1, scale: 1 }}
-        transition={{ duration: 0.45, ease: [0.7, 0, 0.84, 0] }}
+        transition={{ duration: 0.4, delay: leaving ? 0.7 : 0, ease: [0.7, 0, 0.84, 0] }}
         onAnimationComplete={() => {
           if (leaving) setStage('open')
         }}
@@ -78,13 +106,25 @@ export function EasterEgg404({
         <h1>
           <button
             type="button"
-            data-cms-key="404.code"
+            aria-label={`${page.code} ${intro.hint}`}
+            disabled={leaving}
             onClick={() => setStage(reduceMotion ? 'open' : 'leaving')}
-            className="font-code text-[clamp(6rem,25vw,10rem)] leading-none text-[#22b86b] transition-transform duration-150 [text-shadow:0_0_32px_rgba(34,184,107,0.35)] active:scale-95"
+            className="font-code flex items-center gap-[0.08em] text-[clamp(6rem,25vw,10rem)] leading-none text-[#22b86b] [text-shadow:0_0_32px_rgba(34,184,107,0.35)]"
           >
-            {page.code}
+            <span aria-hidden>{page.code.slice(0, 1)}</span>
+            <EightBall potting={leaving} still={Boolean(reduceMotion)} />
+            <span aria-hidden>{page.code.slice(2)}</span>
           </button>
         </h1>
+        <motion.p
+          data-cms-key="pilot404.hint"
+          className="mt-6 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm text-white/85 backdrop-blur"
+          initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+          animate={{ opacity: leaving ? 0 : 1, y: 0 }}
+          transition={{ delay: leaving ? 0 : 1, duration: 0.4 }}
+        >
+          {intro.hint}
+        </motion.p>
         <p data-cms-key="404.subtitle" className="mt-5 text-balance text-lg leading-relaxed text-white/80 sm:text-xl">{page.subtitle}</p>
         <p data-cms-key="404.description" className="mt-2 max-w-md text-sm leading-relaxed text-white/60 sm:text-base">{page.description}</p>
         <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
