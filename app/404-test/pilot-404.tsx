@@ -16,8 +16,9 @@ type Screen = 'idle' | 'setup' | 'match' | 'winner'
 
 // The app is laid out on the same 1180 x 820 reference canvas as the iPad build.
 const CANVAS = { width: 1180, height: 820 }
-const BEZEL = 24
-const FRAME = { width: CANVAS.width + BEZEL * 2, height: CANVAS.height + BEZEL * 2 }
+// The landing page's iPad, with its screen cut out so the live demo shows through.
+const FRAME = { src: '/pilot-intro/ipad-frame.webp', width: 1241, height: 884 }
+const SCREEN = { left: 46, top: 46, width: 1151, height: 794 }
 
 const SIDE_STYLE: Record<Side, { card: string; lead: string; dot: string; avatar: string }> = {
   a: { card: 'bg-[#230a10]/85', lead: 'border-[#e5484d]', dot: 'bg-[#e5484d]', avatar: 'border-[#e5484d] bg-[#a2566e]' },
@@ -121,18 +122,25 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
   return (
     <div ref={stageRef} className="relative min-h-0 w-full flex-1 [font-family:'Good_Times',sans-serif]">
       <div
-        className="absolute left-1/2 top-1/2 rounded-[60px] border-[3px] border-[#8d8f94] bg-[#050506] ring-1 ring-black"
+        className="absolute left-1/2 top-1/2"
         style={{
           width: FRAME.width,
           height: FRAME.height,
-          padding: BEZEL - 3,
           visibility: fit.scale ? 'visible' : 'hidden',
           transform: `translate(-50%, -50%) rotate(${fit.rotated ? 90 : 0}deg) scale(${fit.scale})`,
         }}
       >
-        <span aria-hidden className="absolute -top-[7px] right-[120px] h-[5px] w-[90px] rounded-t-md bg-[#8d8f94]" />
-        <span aria-hidden className="absolute left-[8px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-[#1d2430]" />
-        <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[32px] p-9" style={{ background: AMBIENT }}>
+        <div
+          className="absolute flex origin-top-left flex-col overflow-hidden p-9"
+          style={{
+            left: SCREEN.left,
+            top: SCREEN.top,
+            width: CANVAS.width,
+            height: CANVAS.height,
+            transform: `scale(${SCREEN.width / CANVAS.width}, ${SCREEN.height / CANVAS.height})`,
+            background: AMBIENT,
+          }}
+        >
           <header className="relative flex h-14 shrink-0 items-center justify-between text-xl tracking-widest">
             <span data-cms-key="pilot404.game">
               {screen === 'match' ? `${labels.game} - ${labels.race_to} ${raceTo}` : screen === 'winner' ? labels.game : ''}
@@ -289,6 +297,8 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
             </div>
           )}
         </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={FRAME.src} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none" />
       </div>
     </div>
   )
