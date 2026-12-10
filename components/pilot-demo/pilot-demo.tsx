@@ -61,7 +61,7 @@ function FlipClock({ time }: { time: string }) {
   )
 }
 
-const AMBIENT =
+export const AMBIENT =
   'radial-gradient(circle at 100% 0%, #005c12 0%, transparent 60%), radial-gradient(circle at 0% 100%, #5c0088 0%, transparent 65%), radial-gradient(circle at 100% 100%, #1a0068 0%, transparent 70%), #000'
 
 const PRIMARY =
@@ -83,7 +83,7 @@ function useClock(): string {
   return time
 }
 
-export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate: boolean }) {
+export function PilotDemo({ labels, rotate, framed = true }: { labels: PilotDemoLabels; rotate: boolean; framed?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState({ scale: 0, rotated: false })
   const [screen, setScreen] = useState<Screen>('idle')
@@ -113,16 +113,18 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
       lastWidth = w
       // On a phone held upright, turn the iPad sideways so the buttons stay tappable.
       const rotated = rotate && w < 640 && h > w
+      // Without the frame (on a tablet) the app screen itself fills the space.
+      const box = framed ? FRAME : CANVAS
       const scale = rotated
-        ? Math.min(w / FRAME.height, h / FRAME.width)
-        : Math.min(w / FRAME.width, h / FRAME.height, MAX_SCALE)
+        ? Math.min(w / box.height, h / box.width)
+        : Math.min(w / box.width, h / box.height, framed ? MAX_SCALE : Infinity)
       setFit({ scale, rotated })
     }
     update()
     const observer = new ResizeObserver(update)
     observer.observe(stage)
     return () => observer.disconnect()
-  }, [rotate])
+  }, [rotate, framed])
 
   const score = (side: Side) => racks.filter((r) => r === side).length
   const defaultName = (side: Side) => (side === 'a' ? labels.player_a : labels.player_b)
@@ -145,8 +147,8 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
       <div
         className="absolute left-1/2 top-1/2"
         style={{
-          width: FRAME.width,
-          height: FRAME.height,
+          width: framed ? FRAME.width : CANVAS.width,
+          height: framed ? FRAME.height : CANVAS.height,
           visibility: fit.scale ? 'visible' : 'hidden',
           transform: `translate(-50%, -50%) rotate(${fit.rotated ? 90 : 0}deg) scale(${fit.scale})`,
         }}
@@ -154,12 +156,13 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
         <div
           className="absolute flex origin-top-left flex-col overflow-hidden p-9"
           style={{
-            left: SCREEN.left,
-            top: SCREEN.top,
+            left: framed ? SCREEN.left : 0,
+            top: framed ? SCREEN.top : 0,
             width: CANVAS.width,
             height: CANVAS.height,
-            transform: `scale(${SCREEN.width / CANVAS.width}, ${SCREEN.height / CANVAS.height})`,
-            background: AMBIENT,
+            transform: framed ? `scale(${SCREEN.width / CANVAS.width}, ${SCREEN.height / CANVAS.height})` : undefined,
+            // Frameless, the parent paints the background so there are no bars around the screen.
+            background: framed ? AMBIENT : undefined,
           }}
         >
           <header className="relative z-[1] flex h-14 shrink-0 items-center justify-between text-xl tracking-widest">
@@ -345,7 +348,7 @@ export function PilotDemo({ labels, rotate }: { labels: PilotDemoLabels; rotate:
           )}
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={FRAME.src} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none" />
+        {framed ? <img src={FRAME.src} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none" /> : null}
       </div>
     </div>
   )

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Maximize2, Minimize2, Smartphone } from 'lucide-react'
 import type { PilotDemoLabels, PilotPlayerText } from './label-keys'
-import { PilotDemo } from './pilot-demo'
+import { AMBIENT, PilotDemo } from './pilot-demo'
+import { useIsTablet } from './use-is-tablet'
 
 type LockableOrientation = ScreenOrientation & { lock?: (orientation: 'landscape') => Promise<void> }
 
@@ -11,7 +12,8 @@ const BUTTON = 'flex min-h-11 items-center gap-2 rounded-full border border-whit
 
 /**
  * The demo scoreboard with its "not the real version" label and a full-screen mode.
- * The iPad stays upright on the page. `fill` takes the parent's height and stays playable; without it a phone tap opens full screen.
+ * The iPad stays upright on the page. On a tablet, full screen drops the frame, and `fill` opens that way.
+ * `fill` takes the parent's height and stays playable; without it a phone tap opens full screen.
  */
 export function PilotPlayer({
   labels,
@@ -26,6 +28,13 @@ export function PilotPlayer({
 }) {
   const [full, setFull] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const tablet = useIsTablet()
+  const frameless = full && tablet
+
+  // The visitor already asked to play, so a tablet goes straight to the full screen.
+  useEffect(() => {
+    if (fill && tablet) setFull(true)
+  }, [fill, tablet])
 
   const exit = useCallback(() => {
     setFull(false)
@@ -60,6 +69,7 @@ export function PilotPlayer({
   return (
     <div
       ref={rootRef}
+      style={frameless ? { background: AMBIENT } : undefined}
       className={
         full
           ? 'fixed inset-0 z-[2000] flex flex-col gap-2 bg-black p-2 text-white'
@@ -77,10 +87,10 @@ export function PilotPlayer({
       </div>
 
       <div className={`relative flex w-full flex-col ${full || fill ? 'min-h-0 flex-1' : 'aspect-[1241/884]'}`}>
-        <PilotDemo labels={labels} rotate={full} />
+        <PilotDemo labels={labels} rotate={full} framed={!frameless} />
         {!full && !fill && (
-          // Too small to play on a phone, so the whole iPad opens full screen.
-          <button type="button" onClick={enter} className="absolute inset-0 flex items-center justify-center bg-black/30 sm:hidden">
+          // Phones are too small to play inline and tablets are the device itself, so both open full screen.
+          <button type="button" onClick={enter} className={`absolute inset-0 flex items-center justify-center bg-black/30 ${tablet ? '' : 'sm:hidden'}`}>
             <span data-cms-key="pilotTry.tap" className="rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-black shadow-lg">{text.tap}</span>
           </button>
         )}
