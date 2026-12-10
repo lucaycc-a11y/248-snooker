@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { intlTag } from '@/lib/i18n/client-locale'
 import type {
   WalletApiResponse,
   WalletBalance,
@@ -20,6 +21,7 @@ type LoadState = 'loading' | 'loaded' | 'error'
 
 export default function WalletPage() {
   const t = useTranslations('wallet')
+  const locale = useLocale()
   const router = useRouter()
 
   // Balance state
@@ -173,7 +175,7 @@ export default function WalletPage() {
   const formatMonthHeading = (monthKey: string): string => {
     const [year, month] = monthKey.split('-')
     const date = new Date(Number(year), Number(month) - 1, 1)
-    return date.toLocaleDateString('zh-HK', { year: 'numeric', month: 'long' })
+    return date.toLocaleDateString(intlTag(locale), { year: 'numeric', month: 'long' })
   }
 
   // Ledger row icon

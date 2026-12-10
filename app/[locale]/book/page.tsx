@@ -3171,7 +3171,7 @@ function Screen3({
                         agreedToTerms={agreedToTerms}
                         labels={{
                           title: t("kpay_title"),
-                          pending: t("kpay_qr_scan") || `請用 ${paymentMethodLabel(kpaySendMethod)} 掃描以下二維碼`,
+                          pending: t("kpay_qr_scan") || `請用 ${paymentMethodLabel(kpaySendMethod, locale)} 掃描以下二維碼`,
                           pending_desc: t("kpay_pending_desc") || "請在手機上完成付款，二維碼將於 {time} 後過期",
                           err_init: t("kpay_err_init"),
                           err_unauthorized: t("kpay_err_unauthorized"),
@@ -3628,7 +3628,7 @@ function Screen3({
               }}
             >
               {paymentMethod ? (
-                <>{t("pay_with", { method: paymentMethodLabel(paymentMethod) })} · <BookingPrice amount={total} /></>
+                <>{t("pay_with", { method: paymentMethodLabel(paymentMethod, locale) })} · <BookingPrice amount={total} /></>
               ) : t("select_payment_method")}
             </button>
           </div>
