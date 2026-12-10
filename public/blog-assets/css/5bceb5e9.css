@@ -149,5 +149,5 @@
 .guide-root .iphone::after{content:"";position:absolute;inset:0;background:var(--iphone-frame) center/100% 100% no-repeat;pointer-events:none}
 .guide-root .ixcta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:14px auto 4px;max-width:420px;padding:0 24px;border-radius:999px;background:#25D366;color:#04130A!important;font-weight:900;font-size:16px;text-decoration:none!important;box-shadow:0 10px 24px rgba(37,211,102,.28);text-align:center}
 .guide-root .ixcta:hover{filter:brightness(1.07)}.guide-root .ixcta:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.guide-root .shot-team{background-image:url(/guides/img/340b62d370.webp)}
-.guide-root{--ipad-frame:url(/guides/img/1af253d2b5.webp);--iphone-frame:url(/guides/img/dc51f8c0eb.webp)}
+.guide-root .shot-team{background-image:url(/blog-assets/img/340b62d370.webp)}
+.guide-root{--ipad-frame:url(/blog-assets/img/1af253d2b5.webp);--iphone-frame:url(/blog-assets/img/dc51f8c0eb.webp)}

@@ -9,7 +9,7 @@ type IxWindow = Window & { IX?: { go: () => void } }
 export default function GuideWidgets() {
   return (
     <Script
-      src="/guides/widgets.js"
+      src="/blog-assets/widgets.js"
       strategy="afterInteractive"
       onReady={() => {
         ;(window as IxWindow).IX?.go()
