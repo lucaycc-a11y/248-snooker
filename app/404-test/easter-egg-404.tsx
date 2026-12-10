@@ -27,7 +27,7 @@ function EightBall({ potting, still }: { potting: boolean; still: boolean }) {
         transition={{ duration: 0.2 }}
       />
       <motion.span
-        className="absolute inset-0 flex items-center justify-center rounded-full bg-[radial-gradient(circle_at_32%_28%,#6b6f76,#17181b_45%,#000_80%)] shadow-[0_0.08em_0.16em_rgba(0,0,0,0.6),0_0_0.2em_rgba(34,184,107,0.45)]"
+        className="absolute inset-0 block"
         animate={
           potting
             ? { x: 0, y: ['0em', '-0.12em', '0.5em'], rotate: 360, scale: [1, 1.05, 0] }
@@ -37,9 +37,8 @@ function EightBall({ potting, still }: { potting: boolean; still: boolean }) {
         }
         transition={potting ? { duration: 0.65, times: [0, 0.3, 1], ease: 'easeIn' } : { duration: 0.8, delay: 1.2, repeat: Infinity, repeatDelay: 2 }}
       >
-        <span className="flex h-[52%] w-[52%] items-center justify-center rounded-full bg-white">
-          <span className="font-sans text-[0.26em] font-bold leading-none text-black [text-shadow:none]">8</span>
-        </span>
+        {/* Same ball as the About page; scaled up to crop the photo's transparent padding. */}
+        <Image src="/images/space8-about-photos/images/about-8ball.webp" alt="" fill priority sizes="160px" className="scale-[1.203] select-none object-contain" />
       </motion.span>
     </span>
   )
