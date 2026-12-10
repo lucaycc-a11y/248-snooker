@@ -8,6 +8,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { Logo } from '@/components/brand'
 import { SITE_CONTACT } from '@/lib/site/contact'
 import { MAPS_URL } from '@/lib/site/nap'
+import { venueMapSrc } from '@/lib/site/map-image'
 import { GUIDES_PUBLIC } from '@/lib/guides/config'
 import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
 import { useIsAdmin } from '@/lib/feature/use-is-admin'
@@ -179,7 +180,7 @@ export default function Footer() {
                 {/* Public map: building level only, no floor/unit (see lib/site/nap.ts). */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/venue/s8-map-dark-public.webp"
+                  src={venueMapSrc(locale, 'public')}
                   alt={t('footer.address')}
                   width={320}
                   height={230}
