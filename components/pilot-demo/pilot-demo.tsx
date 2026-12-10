@@ -34,17 +34,10 @@ const initials = (name: string) => name.split(' ').map((w) => w[0]).join('').sli
 
 // Left edges of the four digit cards on the 1180px screen; the colon sits between the pairs.
 const DIGIT_LEFT = [48, 309, 627, 888]
-// Liquid glass as the room iPad draws it: a faint fill that brightens downwards and a hairline rim.
-const SHEEN = 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.085) 55%, rgba(255,255,255,0.12) 100%)'
-const RIM =
-  'inset 0 0 0 1px rgba(255,255,255,0.09), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1.5px 0 rgba(255,255,255,0.16), 0 18px 44px rgba(0,0,0,0.28)'
-const GLASS_SURFACE: CSSProperties = {
-  background: SHEEN,
-  backdropFilter: 'blur(14px) saturate(140%)',
-  WebkitBackdropFilter: 'blur(14px) saturate(140%)',
-  boxShadow: RIM,
-}
-const GREEN_GLASS: CSSProperties = { ...GLASS_SURFACE, background: 'rgba(90,140,46,0.96)' }
+// Flat frosted panels: an even white tint and a hairline border.
+const RIM = 'inset 0 0 0 1px rgba(255,255,255,0.10)'
+const GLASS_SURFACE: CSSProperties = { background: 'rgba(255,255,255,0.10)', boxShadow: RIM }
+const GREEN_GLASS: CSSProperties = { background: '#5a9a22' }
 
 function FlipClock({ time }: { time: string }) {
   return (
@@ -58,11 +51,11 @@ function FlipClock({ time }: { time: string }) {
           style={{ ...GLASS_SURFACE, left: DIGIT_LEFT[i] }}
         >
           <span className="absolute left-[9px] right-[9px] top-1/2 h-[3px] bg-black/40" />
-          <span className="relative translate-y-[11px] [text-shadow:0_8px_18px_rgba(0,0,0,0.25)]">{char}</span>
+          <span className="relative translate-y-[11px]">{char}</span>
         </span>
       ))}
       {[340, 422].map((top) => (
-        <span key={top} aria-hidden className="absolute left-[579px] h-[22px] w-[22px] rounded-full bg-white/10" style={{ top, boxShadow: RIM }} />
+        <span key={top} aria-hidden className="absolute left-[579px] h-[22px] w-[22px] rounded-full bg-white/25" style={{ top }} />
       ))}
     </>
   )
