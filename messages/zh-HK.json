@@ -4768,5 +4768,27 @@
     "restored_title": "帳戶已恢復",
     "restored_body": "歡迎回來。閣下的 Space8 帳戶已恢復，積分及優惠券可照常使用。停用時已取消的預約不會恢復。",
     "restored_not_you": "如非閣下本人登入，請立即聯絡我們。"
+  },
+  "pilot404": {
+    "scan": "掃描會員碼",
+    "new_match": "新對戰",
+    "race_to": "先到",
+    "start": "開始",
+    "back": "返回",
+    "win": "勝出",
+    "racks": "局",
+    "undo": "撤銷上一局",
+    "end": "結束",
+    "match_log": "對戰紀錄",
+    "won_rack": "贏咗一局",
+    "winner": "勝方",
+    "beat": "擊敗",
+    "next_match": "下一場",
+    "done": "完成",
+    "title": "SPACE PILOT",
+    "tagline": "場內每間房嘅 iPad 計分系統，喺度試玩一場。",
+    "game": "八球",
+    "player_a": "陳大文",
+    "player_b": "林小美"
   }
 }

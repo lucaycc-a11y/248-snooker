@@ -4768,5 +4768,27 @@
   "kpayMaintenanceMeta": {
     "title": "SPACE8 | A new way to pay",
     "description": "SPACE8 is upgrading its payment system."
+  },
+  "pilot404": {
+    "scan": "SCAN YOUR MEMBER CODE",
+    "new_match": "NEW MATCH",
+    "race_to": "RACE TO",
+    "start": "START",
+    "back": "BACK",
+    "win": "WIN",
+    "racks": "RACKS",
+    "undo": "UNDO LAST",
+    "end": "END",
+    "match_log": "MATCH LOG",
+    "won_rack": "WON A RACK",
+    "winner": "WINNER",
+    "beat": "BEAT",
+    "next_match": "NEXT MATCH",
+    "done": "DONE",
+    "title": "SPACE PILOT",
+    "tagline": "The iPad scoreboard in every SPACE8 room. Try a match.",
+    "game": "8-BALL",
+    "player_a": "ALEX CHAN",
+    "player_b": "CHLOE LAM"
   }
 }
