@@ -174,8 +174,11 @@ export function Pilot404({ labels }: { labels: Pilot404Labels }) {
           </header>
 
           {screen === 'idle' && (
-            <div className="flex flex-1 flex-col items-center justify-center gap-28 pb-8">
-              <FlipClock time={time} />
+            <div className="flex flex-1 flex-col items-center justify-end pb-6">
+              {/* Centred on the whole screen, not the space left between logo and button. */}
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <FlipClock time={time} />
+              </div>
               <motion.button
                 type="button"
                 data-cms-key="pilot404.scan"
