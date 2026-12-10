@@ -1,6 +1,7 @@
 'use client'
 
-import { Link } from '@/i18n/navigation'
+import { Link, usePathname } from '@/i18n/navigation'
+import { ENABLED_LOCALES } from '@/i18n/enabled-locales'
 import { Clock, Instagram, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { tokens } from '@/app/styles/tokens'
 import { useTranslations, useLocale } from 'next-intl'
@@ -13,10 +14,13 @@ import { useIsAdmin } from '@/lib/feature/use-is-admin'
 
 const WHATSAPP_URL = SITE_CONTACT.whatsappUrl
 const INSTAGRAM_URL = 'https://instagram.com/space8.com.hk'
+// Each language is written in its own script, so these are not translated.
+const LANGUAGE_NAMES = { 'zh-HK': '繁中', 'zh-CN': '简中', en: 'English' } as const
 
 export default function Footer() {
   const t = useTranslations()
   const locale = useLocale()
+  const pathname = usePathname()
   const isAdmin = useIsAdmin()
 
   const navLinks: { label: string; href: string }[] = [
@@ -30,6 +34,8 @@ export default function Footer() {
     { label: t('footer.legal'), href: '/legal' },
     { label: t('footer.privacy'), href: '/privacy' },
   ]
+  // Everything from the legal link on goes in the second group.
+  const legalStart = navLinks.findIndex((link) => link.href === '/legal')
   return (
     <footer
       data-nav-theme="dark"
@@ -358,7 +364,7 @@ export default function Footer() {
           <div className="footer-link-group">
             <span className="footer-link-group-label">{t('footer.group_nav_label')}</span>
             <div className="footer-links-row">
-              {navLinks.slice(0, 5).map((link) => (
+              {navLinks.slice(0, legalStart).map((link) => (
                 <Link key={link.href} href={link.href} className="footer-link">
                   {link.label}
                 </Link>
@@ -368,9 +374,27 @@ export default function Footer() {
           <div className="footer-link-group">
             <span className="footer-link-group-label">{t('footer.group_legal_label')}</span>
             <div className="footer-links-row">
-              {navLinks.slice(5).map((link) => (
+              {navLinks.slice(legalStart).map((link) => (
                 <Link key={link.href} href={link.href} className="footer-link">
                   {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="footer-link-group">
+            <span className="footer-link-group-label" data-cms-key="footer.language">{t('footer.language')}</span>
+            <div className="footer-links-row">
+              {ENABLED_LOCALES.map((code) => (
+                <Link
+                  key={code}
+                  href={pathname}
+                  locale={code}
+                  hrefLang={code}
+                  lang={code}
+                  aria-current={code === locale ? 'true' : undefined}
+                  className="footer-link"
+                >
+                  {LANGUAGE_NAMES[code]}
                 </Link>
               ))}
             </div>
@@ -412,6 +436,12 @@ export default function Footer() {
           }
           .footer-links :global(.footer-link):hover {
             color: ${tokens.colors.text};
+          }
+          .footer-links :global(.footer-link[aria-current='true']) {
+            color: ${tokens.colors.text};
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 6px;
           }
           @media (min-width: 768px) {
             .footer-links {
