@@ -6,7 +6,6 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import Velaris from "@/components/ui/velaris";
 import { MemberCardPremier } from "@/app/member/components/MemberCardPremier";
-import { AppleWalletButton } from "@/app/member/components/apple-wallet-button";
 
 // ─── Design tokens ───────────────────────────────────────────────────────────
 const COLORS = {
@@ -276,8 +275,6 @@ function MemberCardSection({ t }: { t: ReturnType<typeof useTranslations> }) {
         <Reveal delay={100}>
           <MemberCardPremier profile={demoProfile} />
         </Reveal>
-        {/* Renders for admins only (Apple Wallet beta). */}
-        <AppleWalletButton />
 
         {/* Description */}
         <Reveal delay={200}>
