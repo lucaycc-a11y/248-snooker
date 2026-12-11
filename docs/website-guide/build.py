@@ -94,6 +94,12 @@ def screen_sheet(number, p):
                  f'<div class="shots"><div class="desks">{part_list(names(boxes))}</div>{phone}</div>', p['id'])
 
 
+def states_404_sheet(number):
+    figs = ''.join(f'<figure><div class="desk" style="width:150mm;margin:0 auto"><img src="{uri(HERE / "shots" / (n + ".jpg"))}"></div><figcaption>{c}</figcaption></figure>'
+                   for n, c in (('404-public', 'What visitors see (not signed in as admin)'), ('404-game', 'After tapping the 8-ball: the Space Pilot demo (admins)')))
+    return sheet(f'<h2><span class="num">{number}</span> Page not found: other views</h2><div class="zh">404 頁面的其他狀態</div><div style="margin-top:5mm">{figs}</div>')
+
+
 def common_sheet(number):
     rows = [tuple(c[1:4]) for c in P.COMMON]
     shots = [uri(HERE / 'shots' / f'common-{i}.jpg') for i in range(1, len(rows) + 1)]
@@ -145,7 +151,7 @@ def admin_card(number, p):
     bullets = ' '.join(p['bullets'])
     return (f'<div class="arow"><h3><span class="num">{number}</span> {e(p["title"])} {badges(p["badges"])} '
             f'<span class="zh">{e(p["zh"])} · <code>{e(p["url"])}</code></span></h3><p>{e(bullets)}</p>'
-            f'{marked(HERE / "shots" / (p["id"] + "-desk.jpg"), boxes, P.ADMIN_CONTENT)}{part_list(names(boxes), "plist two")}</div>')
+            f'{marked(HERE / "shots" / (p["id"] + "-desk.jpg"), boxes, None if p["id"] == "a-404" else P.ADMIN_CONTENT)}{part_list(names(boxes), "plist two")}</div>')
 
 
 def status_badge(v, latest):
@@ -200,6 +206,8 @@ def build_html():
             for i, p in enumerate(pages, 1):
                 if p['id'] in P.BOXES:
                     parts.append(screen_sheet(f'{n}.{i}', p))
+                    if p['id'] == '404':
+                        parts.append(states_404_sheet(f'{n}.{i}'))
                 else:
                     parts.append(public_sheet(f'{n}.{i}', p))
                     parts.extend(part_sheets(f'{n}.{i}', p))

@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '1.1'
-SITE_VERSION = '8.1.7'
+GUIDE_VERSION = '1.2'
+SITE_VERSION = '8.1.8'
 UPDATED = ('11 December 2026', '2026年12月11日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.7', '8.1.6', '8.1.5', '8.1.4', '8.1.3', '8.1.2']
+WHATS_NEW = ['8.1.8', '8.1.7', '8.1.6', '8.1.5', '8.1.4', '8.1.3']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -61,9 +61,10 @@ SECTIONS = [
         page('legal', 'Legal', '法律文件', '/legal', [
             'Search box and tabs: venue rules, refunds, delivery, privacy, cookies, Space Pilot, site terms, accessibility.',
             '/terms and /privacy open the matching tab.'], BOTH),
-        page('404', 'Page not found', '404 頁面', '/404-test', [
-            '404 with Book now and Back home buttons.',
-            'Hidden Easter egg with the scoreboard demo (the only place the demo remains).'], ('desk', 'phone'), ['new']),
+        page('404', 'Page not found', '404 頁面', '/any-wrong-address', [
+            'Shown for any address that does not exist, with Book now and Back home buttons.',
+            'Signed-in admins see the new version: an 8-ball in place of the 0. Visitors still see a plain 404.',
+            'Tap the 8-ball to open the hidden Space Pilot scoreboard demo.'], ('desk', 'phone'), ['new', 'beta'], signed_in=True),
     ]),
     dict(id='member', title='Member Area', zh='會員專區', intro='Signed-in members, phone view. All names and numbers shown are demo data.', pages=[
         page('m-home', 'Member home', '會員主頁', '/member', [
@@ -186,3 +187,8 @@ GLOSSARY = [
         ('KPay', 'KPay 支付', 'One of the payment systems.'),
     ]),
 ]
+
+# The admin area has no 404 of its own: a wrong admin address shows the website's 404, full screen.
+next(s for s in SECTIONS if s['id'] == 'admin')['pages'].append(
+    page('a-404', 'Page not found', '404 頁面', '/admin/any-wrong-address',
+         ['A wrong admin address opens the same 8-ball 404, full screen without the menu.'], ('desk',), ['new']))

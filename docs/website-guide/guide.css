@@ -92,4 +92,4 @@ table.gloss td { padding: 1.2mm 1.5mm; font-size: 8.6pt }
 .cover .pill { border: .4mm solid rgba(255,255,255,.55); border-radius: 10mm; padding: 2.4mm 5mm; margin-top: 12mm; font-size: 10pt }
 .cover .cfoot { position: absolute; bottom: 12mm; left: 18mm; font-size: 8pt; letter-spacing: .14em; color: rgba(255,255,255,.72) }
 /* The admin list is long: tighter rows keep it on one sheet. */
-table.admin td { padding: .65mm 1.5mm; font-size: 8.4pt }
+table.admin td { padding: .45mm 1.5mm; font-size: 8.2pt }

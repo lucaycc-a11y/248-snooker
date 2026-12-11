@@ -105,10 +105,11 @@ BOXES = {
         B(153, 335, 707, 508, 'Document body', '條款內文', 'Title, important notice and numbered clauses.'),
     ],
     '404': [
-        B(280, 150, 580, 280, 'Error code', '錯誤代碼', 'Logo and large 404 (hidden Easter egg here).'),
-        B(298, 302, 562, 346, 'Message', '提示文字', 'Explains the page does not exist.'),
-        B(339, 365, 425, 395, 'Primary button', '主要按鈕', 'Book now.'),
-        B(433, 365, 521, 395, 'Secondary button', '次要按鈕', 'Back to the home page.'),
+        B(284, 126, 566, 253, 'Error code with 8-ball', '8 號球錯誤代碼', 'Logo and 404; tapping the ball pots it and opens the demo.'),
+        B(378, 285, 482, 310, 'Hint pill', '提示膠囊標籤', 'Invites you to tap the ball.'),
+        B(300, 322, 560, 363, 'Message', '提示文字', 'Explains the page does not exist.'),
+        B(339, 384, 426, 415, 'Primary button', '主要按鈕', 'Book now.'),
+        B(433, 384, 522, 415, 'Secondary button', '次要按鈕', 'Back to the home page.'),
     ],
     # ---- member (390px-wide phone screenshot) ----
     'm-home': [
@@ -376,3 +377,5 @@ BOXES = {
 
 # Area of the admin screenshot without the sidebar and top bar (x, y, w, h).
 ADMIN_CONTENT = (172, 64, 688, 474)
+
+BOXES['a-404'] = BOXES['404']

@@ -138,6 +138,17 @@ def save(page, name, width, clip=None):
     image.save(SHOTS / f'{name}.jpg', quality=78)
 
 
+def capture_404_states(browser, entry):
+    """What visitors see, and the demo behind the 8-ball."""
+    for name, signed_in in (('404-public', False), ('404-game', True)):
+        context, page = open_page(browser, entry['url'], signed_in=signed_in)
+        if signed_in:
+            page.locator('main h1 button').click(timeout=60000)
+            page.wait_for_timeout(6000)
+        save(page, name, 1100)
+        context.close()
+
+
 def main(only):
     SHOTS.mkdir(exist_ok=True)
     with sync_playwright() as p:
@@ -158,10 +169,15 @@ def main(only):
                     page.goto(BASE + entry['url'], timeout=170000)
                     page.wait_for_timeout(3500)
                     page.add_style_tag(content='nextjs-portal{display:none!important}')
+                    if name.endswith('404'):  # the 8-ball appears once the admin check returns
+                        page.wait_for_selector('main h1 button', timeout=60000)
+                        page.wait_for_timeout(2500)
                     if section['id'] == 'public':
                         scroll_through(page)
                     save(page, f'{name}-{kind}', 600 if phone else 1400)
                     context.close()
+                if name == '404':
+                    capture_404_states(browser, entry)
                 if name in SECTIONS_BY_PAGE:
                     capture_sections(browser, entry)
                 print(name, flush=True)
