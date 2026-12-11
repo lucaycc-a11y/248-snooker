@@ -14,8 +14,7 @@
 4. Re-take screenshots of changed pages (below).
 5. `parts.py`: update the part names of changed pages, and re-check the numbered
    boxes of any screenshot you re-took. New terms go in `GLOSSARY` in `content.py`.
-6. `python3 build.py` and `python3 build_admin.py` (`SPACE8-Admin-Guide.pdf`,
-   bump `ADMIN_GUIDE_VERSION`), then look through both PDFs before committing them.
+6. `python3 build.py`, then look through the PDF before committing it.
 
 ## Screenshots (demo data only, never a real database)
 

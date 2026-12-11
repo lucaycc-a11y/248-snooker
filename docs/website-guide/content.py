@@ -3,7 +3,7 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '1.5'
+GUIDE_VERSION = '1.6'
 SITE_VERSION = '8.1.15'
 UPDATED = ('11 December 2026', '2026年12月11日')
 # Versions listed on the "What's new" page.
@@ -194,8 +194,6 @@ next(s for s in SECTIONS if s['id'] == 'admin')['pages'].append(
     page('a-404', 'Page not found', '404 頁面', '/admin/any-wrong-address',
          ['A wrong admin address opens the same 8-ball 404, full screen without the menu.'], ('desk',), ['new']))
 
-ADMIN_GUIDE_VERSION = '1.0'
-
 # Booking confirmation e-mail: numbered parts on shots/email-zh.jpg (box units: 390 wide).
 EMAIL_INTRO = [
     'Sent after every confirmed booking, including admin test bookings.',
@@ -211,7 +209,7 @@ EMAIL_BOXES = [
     (8, 1505, 374, 110, 'Help and footer', '協助及頁尾', 'WhatsApp, refund policy and notification settings.'),
 ]
 
-# Daily tasks for the admin guide: (title, 中文, steps)
+# Admin daily tasks: (title, 中文, steps)
 TASKS = [
     ('Make a test booking', '測試預訂', ['Book as usual on /book while signed in as admin.',
         'At payment choose 不佔時段 (slot stays open) then 付費 or 免費, or choose 維修測試 (slot shows as booked, no payment).',

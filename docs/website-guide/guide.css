@@ -99,3 +99,6 @@ table.admin td { padding: .45mm 1.5mm; font-size: 8.2pt }
 .mail { display: grid; grid-template-columns: 50mm 50mm 1fr; gap: 5mm; margin-top: 4mm; align-items: start }
 .mail table.plist { margin-top: 0; font-size: 7.6pt }
 .mail table.plist td:nth-child(2) { width: 38% }
+
+.task h3 { margin: 4mm 0 1mm }
+.task ol { margin: 0 0 0 5mm }

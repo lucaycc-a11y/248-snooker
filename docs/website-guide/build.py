@@ -231,6 +231,12 @@ def build_html():
         toc.append((n, section['title'], section['zh'], section['id'], subs))
 
     n += 1
+    tasks = ''.join(f'<div class="task"><h3>{e(t)} <span class="grey">{e(z)}</span></h3><ol>{"".join(f"<li>{e(s)}</li>" for s in steps)}</ol></div>'
+                    for t, z, steps in C.TASKS)
+    parts.append(sheet(heading(n, 'Admin Daily Tasks', '管理員日常工作') + tasks, 'tasks'))
+    toc.append((n, 'Admin Daily Tasks', '管理員日常工作', 'tasks', []))
+
+    n += 1
     parts.append(sheet(email_sheet(n), 'email'))
     toc.append((n, 'Booking Confirmation E-mail', '預訂確認電郵', 'email', []))
 
