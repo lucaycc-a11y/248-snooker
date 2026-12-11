@@ -25,8 +25,10 @@
 .spg .k.w{background:rgba(255,255,255,.06);color:#e9edf2;border-color:var(--line2)}
 
 /* ---------- hero ---------- */
-.spg .hero{position:relative;overflow:hidden;border-radius:0 0 40px 40px;
+/* The last background layer drawn on top fades the header into the page colour (漸變). */
+.spg .hero{position:relative;overflow:hidden;
   background:
+    linear-gradient(180deg,transparent 54%,rgba(7,9,13,.42) 76%,rgba(7,9,13,.85) 91%,var(--bg) 100%),
     radial-gradient(800px 520px at 88% -8%,rgba(46,190,80,.55),transparent 62%),
     radial-gradient(760px 560px at 6% 112%,rgba(120,46,235,.62),transparent 62%),
     linear-gradient(165deg,#0b3d17 0%,#07170d 40%,#140a30 72%,#2d0f66 100%);}
