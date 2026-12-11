@@ -3,7 +3,7 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '1.4'
+GUIDE_VERSION = '1.5'
 SITE_VERSION = '8.1.15'
 UPDATED = ('11 December 2026', '2026年12月11日')
 # Versions listed on the "What's new" page.
@@ -120,7 +120,7 @@ SECTIONS = [
             ('a-qr-generator', 'QR generator', 'QR 產生器', '/admin/qr-generator', 'Create a QR code for a booking or member.', ()),
             ('a-lockers', 'Lockers', '儲物櫃', '/admin/lockers', 'Add lockers and see which are free or in use.', ()),
             ('a-door-lock', 'Door lock', '門鎖', '/admin/door-lock', 'Device status, open doors and backup codes.', ()),
-            ('a-wallet-beta', 'Apple Wallet test', 'Apple Wallet 測試', '/admin/wallet-beta', 'Choose which members can add the pass.', ('beta',)),
+            ('a-wallet-beta', 'Apple Wallet test', 'Apple Wallet 測試', '/admin/wallet-beta', 'Choose which members can add the pass. Not working yet: its database table is missing.', ('beta',)),
             ('a-hidden-users', 'Hidden accounts', '隱藏帳戶', '/admin/hidden-users', 'Accounts left out of statistics.', ()),
             ('a-christmas', 'Christmas preview', '聖誕預覽', '/admin/christmas', 'Pick admins who can see the Christmas theme.', ('beta',)),
         ]
@@ -193,3 +193,33 @@ GLOSSARY = [
 next(s for s in SECTIONS if s['id'] == 'admin')['pages'].append(
     page('a-404', 'Page not found', '404 頁面', '/admin/any-wrong-address',
          ['A wrong admin address opens the same 8-ball 404, full screen without the menu.'], ('desk',), ['new']))
+
+ADMIN_GUIDE_VERSION = '1.0'
+
+# Booking confirmation e-mail: numbered parts on shots/email-zh.jpg (box units: 390 wide).
+EMAIL_INTRO = [
+    'Sent after every confirmed booking, including admin test bookings.',
+    'Written in the language of the site the member booked on: Chinese or English.',
+    'Admins also get Add to Apple Wallet (beta) under the card. If the card cannot be drawn, the plain QR is sent.',
+]
+EMAIL_BOXES = [
+    (8, 12, 374, 134, 'Title and reference', '標題及預訂編號', 'Booking confirmed and the booking number.'),
+    (11, 163, 368, 340, 'Member card', '會員卡', 'Name, member ID and entry QR code, with a link to the member page.'),
+    (11, 514, 368, 374, 'Booking details', '預訂詳情', 'Room, date, time, member, payment, points, total and View booking.'),
+    (11, 900, 368, 140, 'Venue address', '場地地址', 'Building, unit and Google Maps link.'),
+    (11, 1045, 368, 442, 'How to find us', '到達指引', 'Entrance map and three steps to the door.'),
+    (8, 1505, 374, 110, 'Help and footer', '協助及頁尾', 'WhatsApp, refund policy and notification settings.'),
+]
+
+# Daily tasks for the admin guide: (title, 中文, steps)
+TASKS = [
+    ('Make a test booking', '測試預訂', ['Book as usual on /book while signed in as admin.',
+        'At payment choose 不佔時段 (slot stays open) then 付費 or 免費, or choose 維修測試 (slot shows as booked, no payment).',
+        'Check the confirmation e-mail. Test bookings are not counted in revenue.']),
+    ('Add a booking by hand', '手動新增預約', ['Open Today or Bookings.', 'Add the booking and check it on the Calendar.']),
+    ('Block a table', '封枱', ['Open Block a table (/admin/maintenance).', 'Choose the room and time, or schedule maintenance.']),
+    ('Find a payment', '查付款', ['Open Payments (/admin/payment-log).', 'Look up the order and check it against the booking.']),
+    ('Handle a violation', '處理違規', ['Open Violation cases.', 'Record smoking, damage or overtime, then follow notice and payment.']),
+    ('E-mail members', '發送電郵', ['Open E-mail (/admin/email).', 'Write and preview before you send.']),
+    ('Release a test version', '發佈版本', ['Open Version history (/admin/versions).', 'Press 發佈給所有人 on the test version. No redeploy is needed.']),
+]

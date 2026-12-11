@@ -94,3 +94,8 @@ table.gloss td { padding: 1.2mm 1.5mm; font-size: 8.6pt }
 .cover .cfoot { position: absolute; bottom: 12mm; left: 18mm; font-size: 8pt; letter-spacing: .14em; color: rgba(255,255,255,.72) }
 /* The admin list is long: tighter rows keep it on one sheet. */
 table.admin td { padding: .45mm 1.5mm; font-size: 8.2pt }
+
+/* Booking e-mail: two tall screenshots and the part names. */
+.mail { display: grid; grid-template-columns: 50mm 50mm 1fr; gap: 5mm; margin-top: 4mm; align-items: start }
+.mail table.plist { margin-top: 0; font-size: 7.6pt }
+.mail table.plist td:nth-child(2) { width: 38% }

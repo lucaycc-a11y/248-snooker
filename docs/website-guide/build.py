@@ -43,6 +43,15 @@ def sheet(body, anchor=''):
             f'<main>{body}</main><footer><span>SPACE8 · Internal website guide</span><span class="pno"></span></footer></section>')
 
 
+def email_sheet(number):
+    bullets = ''.join(f'<li>{e(b)}</li>' for b in C.EMAIL_INTRO)
+    zh, en = HERE / 'shots' / 'email-zh.jpg', HERE / 'shots' / 'email-en.jpg'
+    return (f'<h2><span class="num">{number}</span> Booking confirmation e-mail</h2><div class="zh">預訂確認電郵 · demo data</div><ul>{bullets}</ul>'
+            f'<div class="mail"><figure>{marked(zh, C.EMAIL_BOXES)}<figcaption>Chinese</figcaption></figure>'
+            f'<figure><div class="marked"><img src="{uri(en)}"></div><figcaption>English</figcaption></figure>'
+            f'<div>{part_list(names(C.EMAIL_BOXES))}</div></div>')
+
+
 def part_list(rows, cls='plist'):
     """Numbered table of (name, 中文, description)."""
     items = ''.join(f'<tr><td><span class="dot">{i}</span></td><td><b>{e(n)}</b><br><span class="grey">{e(z)}</span></td><td>{e(d)}</td></tr>'
@@ -220,6 +229,10 @@ def build_html():
                 cards = ''.join(card(f'{n}.{start + i + 1}', p) for i, p in enumerate(pages[start:start + 2]))
                 parts.append(sheet(cards))
         toc.append((n, section['title'], section['zh'], section['id'], subs))
+
+    n += 1
+    parts.append(sheet(email_sheet(n), 'email'))
+    toc.append((n, 'Booking Confirmation E-mail', '預訂確認電郵', 'email', []))
 
     n += 1
     parts.extend(glossary_sheets(n))
