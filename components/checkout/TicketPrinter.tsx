@@ -11,6 +11,7 @@ import { QRCode } from "@/components/shared/QRCode"
 import { getTableName } from "@/lib/booking/constants"
 import type { OrderTicket } from "@/app/[locale]/book/page"
 import { MemberCardPremier } from "@/app/member/components/MemberCardPremier"
+import { AppleWalletButton } from "@/app/member/components/apple-wallet-button"
 import type { MemberProfile } from "@/lib/data/memberRedesignTypes"
 
 type TicketPrinterProps = {
@@ -474,6 +475,7 @@ function OrderedTicketCard({
               >
                 {t_ticket("member_card_caption")}
               </div>
+              <AppleWalletButton className="mt-4" />
             </>
           ) : (
             <>

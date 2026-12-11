@@ -9,6 +9,7 @@ import {
   bookingConfirmationMemberCardHtml,
   bookingConfirmationQrImageHtml,
   bookingConfirmationQrUnavailableHtml,
+  bookingConfirmationWalletButtonHtml,
   venueAddressBlockHtml,
   toBookingEmailLocale,
   escapeHtml,
@@ -16,6 +17,7 @@ import {
   type EmailLocale,
 } from './templates/booking-confirmation'
 import { renderMemberCardImage } from './member-card-image'
+import { isWalletEnabled } from '@/lib/wallet/apple-gate'
 import { SITE_CONTACT } from '@/lib/site/contact'
 import { ADDRESS, MAPS_URL } from '@/lib/site/nap'
 
@@ -305,6 +307,9 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     }
   }
 
+  // Apple Wallet is in beta: super admins and listed beta members only.
+  const walletButtonHtml = (await isWalletEnabled(booking.user_id)) ? bookingConfirmationWalletButtonHtml(locale) : ''
+
   // Booking detail URL — link to member dashboard
   const bookingDetailUrl = `https://space8.com.hk/member`
 
@@ -333,6 +338,7 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     '{{bookingReference}}': booking.booking_reference ?? '',
     '{{humanCode}}': booking.human_code ?? '',
     '{{qrImageHtml}}': qrImageHtml,
+    '{{walletButtonHtml}}': walletButtonHtml,
     '{{totalPrice}}': String(totalPrice),
     '{{paymentMethod}}': paymentMethodDisplay,
     '{{paymentMethodIconHtml}}': paymentMethodIconHtml,

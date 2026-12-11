@@ -58,6 +58,18 @@ export const escapeHtml = (value: string) =>
 export const bookingConfirmationMemberCardHtml = (cid: string, locale: EmailLocale) =>
   `<img src="cid:${cid}" alt="${BOOKING_EMAIL_COPY[locale].cardHeading}" width="416" style="display:block;width:100%;max-width:416px;height:auto;margin:0 auto;border:0;" />`
 
+/**
+ * "Add to Apple Wallet" (beta) under the card; only sent to wallet-enabled accounts.
+ * The Apple badge artwork we hold is Chinese, so English gets a plain button.
+ */
+export const bookingConfirmationWalletButtonHtml = (locale: EmailLocale) => {
+  const link = 'https://space8.com.hk/api/wallet/apple-pass'
+  const inner = locale === 'en'
+    ? `<a href="${link}" style="display:inline-block;background-color:#000000;border:1px solid #6b6b6b;border-radius:10px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;padding:12px 22px;">Add to Apple Wallet</a>`
+    : `<a href="${link}" style="display:inline-block;text-decoration:none;"><img src="https://space8.com.hk/wallet/add-to-apple-wallet-zh-hk.png" alt="加至 Apple 銀包" height="48" style="display:block;height:48px;width:auto;border:0;" /></a>`
+  return `<div style="margin-top:16px;">${inner}<div style="color:#8a8a8a;font-size:10px;font-weight:700;letter-spacing:2px;margin-top:6px;">BETA</div></div>`
+}
+
 /** Fallback when the card cannot be drawn: the QR alone on white, so dark mode cannot invert it. */
 export const bookingConfirmationQrImageHtml = (cid: string, locale: EmailLocale = 'zh-HK') =>
   `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="margin:0 auto;background-color:#ffffff;border-radius:16px;"><tr><td bgcolor="#ffffff" style="padding:12px;background-color:#ffffff;border-radius:16px;"><img src="cid:${cid}" alt="${BOOKING_EMAIL_COPY[locale].qrHeading}" width="240" height="240" style="display:block;width:240px;height:240px;border:0;" /></td></tr></table>`
@@ -96,7 +108,7 @@ export function bookingConfirmationTemplate(locale: EmailLocale): string {
   <h1 style="color:#ffffff;font-size:26px;font-weight:700;margin:20px 0 6px;">${c.title}</h1>
   <p style="color:#8a8a8a;font-size:13px;margin:0;">${c.reference} <span style="font-family:monospace;letter-spacing:1px;color:#ffffff;">{{humanCode}}</span></p>
 </td></tr>
-${section(`<div style="text-align:center;">${heading(c.cardHeading)}{{qrImageHtml}}<p style="color:#8a8a8a;font-size:13px;line-height:1.5;margin:14px 0 10px;">${c.cardHint}</p><a href="{{memberEntryUrl}}" style="color:#22c55e;font-size:13px;font-weight:600;text-decoration:none;">${c.openMember} →</a></div>`)}
+${section(`<div style="text-align:center;">${heading(c.cardHeading)}{{qrImageHtml}}{{walletButtonHtml}}<p style="color:#8a8a8a;font-size:13px;line-height:1.5;margin:14px 0 10px;">${c.cardHint}</p><a href="{{memberEntryUrl}}" style="color:#22c55e;font-size:13px;font-weight:600;text-decoration:none;">${c.openMember} →</a></div>`)}
 ${section(`<p style="color:#ffffff;font-size:18px;font-weight:700;margin:0 0 10px;">{{venueDisplayName}}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${row(c.date, '{{bookingDate}}')}
