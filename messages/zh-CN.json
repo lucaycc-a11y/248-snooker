@@ -1237,7 +1237,7 @@
       },
       "pilot": {
         "title": "Space Pilot",
-        "subtitle": "战绩与录像"
+        "subtitle": "查看战绩"
       }
     },
     "wallet_explainer": {
@@ -4747,7 +4747,7 @@
     "cta": "完成手机验证后才可预约"
   },
   "memberExtra": {
-    "pilot_records": "战绩与录像",
+    "pilot_records": "查看战绩",
     "back_home": "返回首页",
     "back_account": "返回我的账户",
     "open_maps": "在 Google 地图中打开 →",
@@ -4877,5 +4877,12 @@
     "a6": "可以，在新对战画面点名字就能修改。",
     "q7": "这和场内的 Space Pilot 一样吗？",
     "a7": "不一样。这是简化试玩版，场内版本功能更多。"
+  },
+  "pilotGuide": {
+    "eyebrow": "SPACE PILOT 专区",
+    "title": "SPACE PILOT 使用指南",
+    "description": "从签到、开新对局、计分，到上网查看战绩，一页看完 Space Pilot 的用法。",
+    "cta": "阅读使用指南",
+    "link": "Space Pilot 使用指南"
   }
 }

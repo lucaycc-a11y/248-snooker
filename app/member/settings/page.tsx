@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { IdentityLockedNote } from '@/components/member/IdentityLockedNote'
 import { useTranslations } from 'next-intl'
+import { MemberLanguage } from '@/components/member/member-language'
 import DeleteDataModal from '@/components/member/DeleteDataModal'
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -31,7 +32,6 @@ export default function SettingsPage() {
     offers: true,
   })
 
-  const [locale, setLocale] = useState('zh-HK')
   const isAdmin = useIsAdmin()
 
   useEffect(() => {
@@ -85,13 +85,6 @@ export default function SettingsPage() {
     console.warn('[Settings] notification_preferences column does not exist in users table')
   }
 
-  const handleLocaleChange = async (newLocale: string) => {
-    setLocale(newLocale)
-
-    // Note: preferred_locale column doesn't exist in users table schema
-    // This is client-side state only until the column is added
-    console.warn('[Settings] preferred_locale column does not exist in users table')
-  }
 
   if (loading) {
     return (
@@ -162,14 +155,7 @@ export default function SettingsPage() {
               {isAdmin ? (
                 <div className="border-t border-white/10 pt-4">
                   <label className="text-sm text-white/50">{tx("memberSettings.language")}</label>
-                  <select
-                    value={locale}
-                    onChange={(e) => handleLocaleChange(e.target.value)}
-                    className="mt-2 w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white focus:border-[#22c55e] focus:outline-none"
-                  >
-                    <option value="zh-HK">{tx("memberSettings.language_zh_hk")}</option>
-                    <option value="en">English</option>
-                  </select>
+                  <MemberLanguage className="mt-2 !justify-start" />
                 </div>
               ) : null}
             </div>

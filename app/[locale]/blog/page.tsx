@@ -5,6 +5,7 @@ import Nav from '@/components/layout/Nav'
 import Footer from '@/components/layout/Footer'
 import GuidesIndex from '@/components/guides/GuidesIndex'
 import GuideLangSwitch from '@/components/guides/GuideLangSwitch'
+import { PilotGuideCta } from '@/components/guides/pilot-guide-cta'
 import { assertGuidesAccess } from '@/lib/guides/access'
 import { guidesPublic } from '@/lib/guides/config'
 import { getGuideIndex, localeKey, toCard } from '@/lib/guides/data'
@@ -63,6 +64,9 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
         <h1 className="mt-4 text-4xl font-black leading-tight text-white md:text-6xl">{t('title')}</h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/65 md:text-lg">{t('subtitle')}</p>
       </header>
+      <section className="mx-auto w-full max-w-[1100px] px-5 pb-10 md:px-8">
+        <PilotGuideCta />
+      </section>
       <Suspense fallback={null}>
         <GuidesIndex cards={cards} startHere={START_HERE} popular={POPULAR[locale] ?? POPULAR.en} />
       </Suspense>

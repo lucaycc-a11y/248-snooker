@@ -6,6 +6,8 @@ import { type MemberDashboardData } from '@/lib/data/memberRedesignTypes'
 import { MemberCardPremier } from './components/MemberCardPremier'
 import { MemberVenueAddress } from './components/MemberVenueAddress'
 import { HorizontalActionTiles } from './components/HorizontalActionTiles'
+import { PilotGuideCta } from '@/components/guides/pilot-guide-cta'
+import { MemberLanguage } from '@/components/member/member-language'
 
 // Lazy load below-fold components
 const UpcomingBookingCard = dynamic(
@@ -86,6 +88,7 @@ export function MemberPageClient({ initialData }: Props) {
             {/* Action tiles — no section heading */}
             <section>
               <HorizontalActionTiles />
+              <PilotGuideCta variant="row" className="mx-4 mt-3" />
             </section>
 
             {/* Upcoming Booking - Hidden */}
@@ -117,6 +120,8 @@ export function MemberPageClient({ initialData }: Props) {
             <section className="px-4 pb-4 lg:hidden">
               <MemberVenueAddress />
             </section>
+
+            <MemberLanguage className="px-4 pb-8" />
           </div>
 
         </div>

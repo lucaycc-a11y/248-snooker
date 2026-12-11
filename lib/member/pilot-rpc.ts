@@ -194,13 +194,14 @@ function parseRotationPlayer(v: unknown): RotationPlayer | null {
   return {
     side: num(v.side),
     name: name || '—',
-    userId: typeof v.user_id === 'string' ? v.user_id : null,
-    isMe: v.is_me === true,
+    userId: str(v.user_id ?? v.userId) || null,
+    isMe: (v.is_me ?? v.isMe) === true,
     score: num(v.score),
-    isWinner: v.is_winner === true,
+    isWinner: (v.is_winner ?? v.isWinner) === true,
   }
 }
 
+// Reads both the database rows (snake_case) and the API answer (already parsed, camelCase).
 export function parseRotations(data: unknown): { enabled: boolean; rotations: PilotRotation[] } {
   if (!isRecord(data) || data.enabled !== true) return { enabled: false, rotations: [] }
   const rows = Array.isArray(data.rotations) ? data.rotations : []
@@ -213,11 +214,11 @@ export function parseRotations(data: unknown): { enabled: boolean; rotations: Pi
       const players = (Array.isArray(m.players) ? m.players : [])
         .map(parseRotationPlayer)
         .filter((p): p is RotationPlayer => p !== null)
-      matches.push({ id: m.id, seq: num(m.seq), startedAt: str(m.started_at), scoreA: num(m.score_a), scoreB: num(m.score_b), players })
+      matches.push({ id: m.id, seq: num(m.seq), startedAt: str(m.started_at ?? m.startedAt), scoreA: num(m.score_a ?? m.scoreA), scoreB: num(m.score_b ?? m.scoreB), players })
     }
     matches.sort((a, b) => a.seq - b.seq || a.startedAt.localeCompare(b.startedAt))
     const style: RotationStyle = row.style === 'winnerStays' || row.style === 'roundRobin' ? row.style : 'other'
-    rotations.push({ id: row.id, style, startedAt: str(row.started_at), roomName: str(row.room_name), matches })
+    rotations.push({ id: row.id, style, startedAt: str(row.started_at ?? row.startedAt), roomName: str(row.room_name ?? row.roomName), matches })
   }
   return { enabled: true, rotations }
 }

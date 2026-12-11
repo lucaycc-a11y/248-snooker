@@ -34,6 +34,12 @@ import { fitHero, type HeroLayout } from "./about-hero-layout";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Outer white stroke drawn with shadows (a CSS text stroke would eat into the letters).
+const OUTLINE = [
+  "-2px -2px 0 #fff", "0 -2px 0 #fff", "2px -2px 0 #fff", "2px 0 0 #fff",
+  "2px 2px 0 #fff", "0 2px 0 #fff", "-2px 2px 0 #fff", "-2px 0 0 #fff", "0 0 8px #fff",
+].join(", ");
+
 // ─── Photos and ring slots ───────────────────────────────────────────────────
 // The ring keeps the reference order (manifest 01→08 clockwise, 45° apart),
 // rotated so 01 sits at 135°: of the 8 rotations this gives the 3 carousel
@@ -133,6 +139,10 @@ function HeroHeading({ layout, paused }: { layout: HeroLayout | null; paused: bo
           lineHeight: 1.3,
           color: "#000000",
           margin: 0,
+          // White outline so the slogan stays readable where the photos pass behind it.
+          textShadow: OUTLINE,
+          position: "relative",
+          zIndex: 1,
         }}
       >
         <span data-cms-key="aboutPage.hero_prefix">{t("hero_prefix")}</span>

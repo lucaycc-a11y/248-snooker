@@ -3,7 +3,7 @@ import { ENABLED_LOCALES } from '@/i18n/enabled-locales'
 import { absoluteUrl, hreflangLanguages, SITE_URL } from '@/lib/seo/site'
 import { imagesForPage } from '@/lib/seo/imageManifest'
 import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
-import { demoPublic } from '@/lib/feature/demo-release'
+import { DEMO_ON_SPACE_PILOT, demoPublic } from '@/lib/feature/demo-release'
 import { GUIDES_PUBLIC } from '@/lib/guides/config'
 import { getGuideIndex } from '@/lib/guides/data'
 
@@ -82,7 +82,7 @@ export async function buildSitemapEntries(): Promise<SitemapEntry[]> {
   return [
     ...STATIC_PAGES.map(([path, freq, priority]) => staticEntry(path, freq, priority)),
     ...(SPACEPILOT_PUBLIC ? [staticEntry('/spacepilot', 'monthly', 0.8)] : []),
-    ...(SPACEPILOT_PUBLIC && demoPublic() ? [staticEntry('/spacepilot/scoreboard', 'monthly', 0.7)] : []),
+    ...(DEMO_ON_SPACE_PILOT && SPACEPILOT_PUBLIC && demoPublic() ? [staticEntry('/spacepilot/scoreboard', 'monthly', 0.7)] : []),
     ...(GUIDES_PUBLIC ? guideEntries() : []),
   ]
 }

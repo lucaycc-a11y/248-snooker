@@ -12,7 +12,7 @@ import { venueMapSrc } from '@/lib/site/map-image'
 import { GUIDES_PUBLIC } from '@/lib/guides/config'
 import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
 import { useIsAdmin } from '@/lib/feature/use-is-admin'
-import { demoPublic } from '@/lib/feature/demo-release'
+import { DEMO_ON_SPACE_PILOT, demoPublic } from '@/lib/feature/demo-release'
 
 const WHATSAPP_URL = SITE_CONTACT.whatsappUrl
 const INSTAGRAM_URL = 'https://instagram.com/space8.com.hk'
@@ -30,10 +30,10 @@ export default function Footer() {
     { label: t('nav.book'), href: '/book' },
     { label: t('nav.venue'), href: '/venue' },
     { label: t('nav.about'), href: '/about' },
-    ...(GUIDES_PUBLIC || isAdmin ? [{ label: t('nav.blog'), href: '/blog' }] : []),
+    ...(GUIDES_PUBLIC || isAdmin ? [{ label: t('nav.blog'), href: '/blog' }, { label: t('pilotGuide.link'), href: '/blog/space-pilot-guide' }] : []),
     { label: t('nav.membership'), href: '/membership' },
     { label: t('nav.faq'), href: '/faq' },
-    ...(SPACEPILOT_PUBLIC && showDemo ? [{ label: t('footer.scoreboard'), href: '/spacepilot/scoreboard' }] : []),
+    ...(DEMO_ON_SPACE_PILOT && SPACEPILOT_PUBLIC && showDemo ? [{ label: t('footer.scoreboard'), href: '/spacepilot/scoreboard' }] : []),
     { label: t('footer.legal'), href: '/legal' },
     { label: t('footer.privacy'), href: '/privacy' },
   ]

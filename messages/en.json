@@ -1237,7 +1237,7 @@
       },
       "pilot": {
         "title": "Space Pilot",
-        "subtitle": "Stats & clips"
+        "subtitle": "View your records"
       }
     },
     "wallet_explainer": {
@@ -4747,7 +4747,7 @@
     "cta": "Verify your phone to book"
   },
   "memberExtra": {
-    "pilot_records": "Matches and clips",
+    "pilot_records": "View your records",
     "back_home": "Back to home",
     "back_account": "Back to my account",
     "open_maps": "Open in Google Maps →",
@@ -4877,5 +4877,12 @@
     "a6": "Yes, tap a name on the new match screen.",
     "q7": "Is this the same as Space Pilot in the rooms?",
     "a7": "No. This is a simplified demo; the room version does more."
+  },
+  "pilotGuide": {
+    "eyebrow": "SPACE PILOT",
+    "title": "SPACE PILOT User Guide",
+    "description": "Sign in, start a match, keep score and check your records online: everything on one page.",
+    "cta": "Read the guide",
+    "link": "Space Pilot guide"
   }
 }

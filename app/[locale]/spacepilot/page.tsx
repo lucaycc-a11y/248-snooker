@@ -7,7 +7,8 @@ import PilotIntro from "@/app/member/PilotIntro";
 import { PilotTrySection } from "@/components/pilot-demo/pilot-try-section";
 import { createClient } from "@/lib/supabase/server";
 import { canSeeDemo } from "@/lib/feature/demo-access";
-import { demoPublic } from "@/lib/feature/demo-release";
+import { DEMO_ON_SPACE_PILOT, demoPublic } from "@/lib/feature/demo-release";
+import { PilotGuideCta } from "@/components/guides/pilot-guide-cta";
 import { pageAlternates } from "@/lib/seo/site";
 import { safeJsonLd } from "@/lib/seo/jsonLd";
 import { SmoothScroll } from "@/components/ui/smooth-scroll";
@@ -63,7 +64,7 @@ const PRELAUNCH: Record<string, { title: string; description: string }> = {
 function seoFor(locale: string, launched: boolean) {
   const plain = SEO[locale] ?? SEO["zh-HK"];
   const demo = DEMO_SEO[locale] ?? DEMO_SEO["zh-HK"];
-  const base = demoPublic()
+  const base = DEMO_ON_SPACE_PILOT && demoPublic()
     ? { ...plain, description: `${plain.description}${demo.description}`, keywords: [...plain.keywords, ...demo.keywords] }
     : plain;
   if (launched) return base;
@@ -113,7 +114,7 @@ export default async function SpacePilotPage({
   const { locale } = await params;
   setRequestLocale(locale);
   if (!SPACEPILOT_PUBLIC && !(await isActiveAdmin())) notFound();
-  const showDemo = await canSeeDemo();
+  const showDemo = DEMO_ON_SPACE_PILOT && (await canSeeDemo());
   const launched = spacePilotLaunched();
   const m = seoFor(locale, launched);
   const t = await getTranslations({ locale, namespace: "memberPilotIntro" });
@@ -144,7 +145,7 @@ export default async function SpacePilotPage({
           description: launched ? "Free for SPACE8 members" : "Free for SPACE8 members. Launching 15 December 2026 (beta until then)",
         },
       },
-      ...(demoPublic() ? [{
+      ...(DEMO_ON_SPACE_PILOT && demoPublic() ? [{
         "@type": "WebApplication",
         "@id": `${pageUrl}#demo`,
         name: tryText("title"),
@@ -184,8 +185,9 @@ export default async function SpacePilotPage({
       <PilotIntro
         variant="page"
         launch={{ at: new Date(SPACEPILOT_LAUNCH_AT).getTime(), launched }}
-        afterHero={showDemo ? <PilotTrySection locale={locale} /> : undefined}
+        afterHero={showDemo ? <PilotTrySection locale={locale} /> : <PilotGuideCta className="mx-4 my-10 lg:mx-auto lg:max-w-[1000px]" />}
       />
+      <PilotGuideCta className="mx-4 my-10 lg:mx-auto lg:max-w-[1000px]" />
       <Footer />
     </main>
   );

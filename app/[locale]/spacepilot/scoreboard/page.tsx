@@ -7,7 +7,7 @@ import { PILOT_LABEL_KEYS, PILOT_PLAYER_KEYS, type PilotDemoLabels, type PilotPl
 import { PilotPlayer } from '@/components/pilot-demo/pilot-player'
 import { RoomFeatures } from '@/components/pilot-demo/room-features'
 import { canSeeDemo } from '@/lib/feature/demo-access'
-import { demoPublic } from '@/lib/feature/demo-release'
+import { DEMO_ON_SPACE_PILOT, demoPublic } from '@/lib/feature/demo-release'
 import { safeJsonLd } from '@/lib/seo/jsonLd'
 import { pageAlternates } from '@/lib/seo/site'
 import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
@@ -33,7 +33,7 @@ type Params = { params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale } = await params
   // While admin-only, visitors must not see the scoreboard's title or description either.
-  if (!SPACEPILOT_PUBLIC || !(await canSeeDemo())) return { robots: { index: false, follow: false } }
+  if (!DEMO_ON_SPACE_PILOT || !SPACEPILOT_PUBLIC || !(await canSeeDemo())) return { robots: { index: false, follow: false } }
   const t = await getTranslations({ locale, namespace: 'pilotBoard' })
   const title = t('meta_title')
   const description = t('meta_description')
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function ScoreboardPage({ params }: Params) {
   const { locale } = await params
   setRequestLocale(locale)
-  if (!SPACEPILOT_PUBLIC || !(await canSeeDemo())) notFound()
+  if (!DEMO_ON_SPACE_PILOT || !SPACEPILOT_PUBLIC || !(await canSeeDemo())) notFound()
 
   const [t, demo, player] = await Promise.all([
     getTranslations({ locale, namespace: 'pilotBoard' }),

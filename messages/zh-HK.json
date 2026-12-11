@@ -1237,7 +1237,7 @@
       },
       "pilot": {
         "title": "Space Pilot",
-        "subtitle": "戰績與錄影"
+        "subtitle": "查看戰績"
       }
     },
     "wallet_explainer": {
@@ -4231,7 +4231,7 @@
     "app_settings_heading": "應用程式設定"
   },
   "memberExtra": {
-    "pilot_records": "戰績與錄影",
+    "pilot_records": "查看戰績",
     "back_home": "返回首頁",
     "back_account": "返回我的帳戶",
     "open_maps": "在 Google Maps 打開 →",
@@ -4877,5 +4877,12 @@
     "a6": "可以，在新對戰畫面按名字即可修改。",
     "q7": "這與場內的 Space Pilot 相同嗎？",
     "a7": "不相同。此為簡化試玩版，場內版本功能更多。"
+  },
+  "pilotGuide": {
+    "eyebrow": "SPACE PILOT 專區",
+    "title": "SPACE PILOT 使用指南",
+    "description": "由簽到、開新對局、計分，到上網查看戰績，一頁看完 Space Pilot 的用法。",
+    "cta": "閱讀使用指南",
+    "link": "Space Pilot 使用指南"
   }
 }

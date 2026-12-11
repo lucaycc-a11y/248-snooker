@@ -11,6 +11,7 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation'
 // next-intl Link prefixes the active locale (/en/member), which 404s since those
 // routes live at the root, outside [locale].
 import PlainLink from 'next/link'
+import { LanguageList, LanguageMenu } from './language-menu'
 import { ENABLED_LOCALES, DEFAULT_LOCALE } from '@/i18n/enabled-locales'
 import { tokens } from '@/app/styles/tokens'
 import { Logo } from '@/components/brand'
@@ -81,21 +82,13 @@ export default function Nav() {
     const value = t.has(key) ? t(key) : fallback
     return value
   }
-  const LOCALE_LABELS: Record<string, string> = {
-    'zh-HK': '繁',
-    'zh-CN': '简',
-    en: 'EN',
-  }
-
   // Language switching is admin-only for now.
   const showLanguageSwitcher = isAdmin && ENABLED_LOCALES.length > 1
 
-  const toggleLocale = () => {
+  const selectLocale = (next: string) => {
     if (!showLanguageSwitcher) return
-    const locales = ENABLED_LOCALES
-    const idx = locales.indexOf(locale as (typeof locales)[number])
-    const next = locales[(idx + 1) % locales.length]
-    router.replace(pathname, { locale: next })
+    const target = ENABLED_LOCALES.find((code) => code === next)
+    if (target) router.replace(pathname, { locale: target })
   }
 
   useEffect(() => {
@@ -410,24 +403,7 @@ export default function Nav() {
                 }}
               />
 
-              <button
-                onClick={toggleLocale}
-                aria-label="Switch language"
-                style={{
-                  color: linkColor,
-                  fontSize: 13,
-                  fontWeight: 500,
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: '4px 8px',
-                  borderRadius: 6,
-                  opacity: 0.7,
-                  transition: PILL_TRANSITION,
-                }}
-              >
-                {LOCALE_LABELS[locale] ?? '中'}
-              </button>
+              <LanguageMenu current={locale} onSelect={selectLocale} color={linkColor} />
             </>
           )}
         </div>
@@ -445,6 +421,17 @@ export default function Nav() {
             pointerEvents: 'auto',
           }}
         >
+          {menuOpen && showLanguageSwitcher ? (
+            <LanguageMenu
+              current={locale}
+              onSelect={(next) => {
+                setMenuOpen(false)
+                selectLocale(next)
+              }}
+              color={linkColor}
+              className="!min-h-[46px] !min-w-[46px] border border-current/30"
+            />
+          ) : null}
           {/* Same session-resolved gate as DesktopMemberCta — avoids a logged-out
               flash for already-authenticated visitors. */}
           {!sessionResolved ? null : loggedIn ? (
@@ -611,22 +598,28 @@ export default function Nav() {
               WebkitBackdropFilter: 'blur(16px)',
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'center',
               alignItems: 'center',
-              padding: '112px 24px 40px',
+              padding: 'calc(88px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px))',
             }}
           >
             <div
               style={{
                 flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: 24,
+                minHeight: 0,
+                overflowY: 'auto',
                 width: '100%',
               }}
             >
+              <div
+                style={{
+                  minHeight: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: 'clamp(12px, 2.4vh, 24px)',
+                }}
+              >
               {links.map((item) => (
                 <Link
                   key={item.href}
@@ -635,7 +628,7 @@ export default function Nav() {
                   data-cms-key={`nav.link.${item.key}`}
                   style={{
                     ...(item.key === 'spacepilot' ? { fontFamily: "'Good Times', sans-serif", letterSpacing: '0.04em' } : {}),
-                    fontSize: 30,
+                    fontSize: 'clamp(22px, 3.8vh, 30px)',
                     fontWeight: 600,
                     color: pathname === item.href ? tokens.colors.brand : tokens.colors.text,
                     textDecoration: 'none',
@@ -652,7 +645,7 @@ export default function Nav() {
                   onClick={() => setMenuOpen(false)}
                   data-cms-key="nav.link.member"
                   style={{
-                    fontSize: 30,
+                    fontSize: 'clamp(22px, 3.8vh, 30px)',
                     fontWeight: 600,
                     color: pathname === '/member' ? tokens.colors.brand : tokens.colors.text,
                     textDecoration: 'none',
@@ -668,30 +661,19 @@ export default function Nav() {
               )}
 
               {showLanguageSwitcher && (
-                <button
-                  onClick={() => {
+                <LanguageList
+                  current={locale}
+                  onSelect={(next) => {
                     setMenuOpen(false)
-                    toggleLocale()
+                    selectLocale(next)
                   }}
-                  aria-label="Switch language"
-                  style={{
-                    marginTop: 8,
-                    minHeight: 44,
-                    fontSize: 18,
-                    fontWeight: 500,
-                    color: tokens.colors.brand,
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    padding: 8,
-                  }}
-                >
-                  {locale === 'zh-HK' ? '繁中' : locale === 'zh-CN' ? '简中' : 'English'}
-                </button>
+                  className="mt-2"
+                />
               )}
+              </div>
             </div>
 
-            <div style={{ width: '100%', paddingTop: 24 }}>
+            <div style={{ width: '100%', paddingTop: 16 }}>
               <Link href="/book" onClick={() => setMenuOpen(false)} style={{ textDecoration: 'none' }}>
                 <Button variant="default" size="lg" className="w-full">
                   {t('book')}

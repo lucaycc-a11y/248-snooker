@@ -11,6 +11,7 @@ const nextConfig = {
     serverComponentsExternalPackages: ['@react-pdf/renderer'],
     outputFileTracingIncludes: {
       '/api/wallet/apple-pass': ['./pass-templates/**/*'],
+      '/[locale]/blog/space-pilot-guide': ['./content/pilot-guide/**/*'],
       '/api/admin/report/monthly-pdf': ['./assets/fonts/**/*'],
       '/api/cron/monthly-report': ['./assets/fonts/**/*'],
     },
