@@ -50,3 +50,8 @@ When the user types `/graphify`, use the installed graphify skill or instruction
 - Every push adds a row to `public.app_versions` (new migration, `INSERT ... ON CONFLICT (version) DO NOTHING`) with `adds` / `changes` / `removes`, (next patch after the newest row; `app_versions` is the source of truth for the admin version, not `package.json`). The admin header and `/admin/versions` show it as `vX.X.X`.
 - Test version (admin-only): insert with a **future** `released_at`; the admin UI then shows `vX.X.X（test）` (see `lib/data/getAppVersion.ts`). Normal release: `released_at` = now/past.
 - A test version is released to everyone from the admin dashboard (`/admin/versions` → 發佈給所有人), which sets `released_at` to now. No redeploy.
+
+## Website Guide (MANDATORY on every push)
+- Update `docs/website-guide/` and rebuild `SPACE8-Website-Guide.pdf` with every release (steps in `docs/website-guide/README.md`): What's New, NEW / BETA badges, changed pages and their screenshots, version history.
+- Demo data only. Never include PINs, passwords, keys or customer details.
+

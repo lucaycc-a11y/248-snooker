@@ -1,0 +1,72 @@
+@page { size: A4; margin: 0 }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+body { font-family: 'TC', sans-serif; color: #17181c; font-size: 9.6pt; line-height: 1.5; -webkit-print-color-adjust: exact }
+.sheet { width: 210mm; height: 296.8mm; position: relative; overflow: hidden; break-after: page; background: #fff; display: flex; flex-direction: column; padding: 10mm 15mm 8mm }
+header, footer { display: flex; justify-content: space-between; color: #8b8f98; font-size: 7.6pt }
+header { border-bottom: .3mm solid #e6e7ea; padding-bottom: 2mm }
+footer { border-top: .3mm solid #e6e7ea; padding-top: 2mm }
+main { flex: 1; min-height: 0; padding: 6mm 0 2mm; overflow: hidden }
+h1 { font-family: 'Good', 'TC'; font-weight: 400; font-size: 21pt; line-height: 1.25 }
+h2 { font-family: 'Good', 'TC'; font-weight: 400; font-size: 16pt }
+h3 { font-size: 10.5pt; margin: 3mm 0 .5mm }
+.num { color: #d2620c; font-weight: 700 }
+.zh, .grey { color: #8b8f98 }
+code { font-family: ui-monospace, monospace; font-size: 8pt }
+.rule { height: .8mm; background: #e5741a; margin: 3mm 0 5mm }
+p { margin: 2mm 0 }
+p.big { font-size: 12pt; line-height: 1.7; margin: 5mm 0; padding-left: 4mm; border-left: 1mm solid #e5741a }
+ul { margin: 2mm 0 2mm 4.5mm }
+.badge { display: inline-block; font: 700 6.4pt/1 'TC'; color: #fff; border-radius: 3mm; padding: 1.1mm 2mm; vertical-align: middle; margin-right: 1mm; letter-spacing: .04em }
+.badge.new { background: #3f9d14 }
+.badge.beta { background: #7c4ddb }
+.note { border-left: 1mm solid #e5741a; background: #fdf3ea; padding: 3mm 4mm; margin-bottom: 4mm; font-size: 8.6pt }
+table { width: 100%; border-collapse: collapse; margin-top: 3mm }
+th { text-align: left; color: #8b8f98; font-size: 7.4pt; text-transform: uppercase; border-bottom: .4mm solid #ccc; padding: 1mm 1.5mm }
+td { border-bottom: .2mm solid #eee; padding: 1.5mm }
+.t1, .t2 { display: grid; grid-template-columns: 12mm 1fr 8mm; border-bottom: .2mm solid #eee }
+.t1 { font-weight: 700; font-size: 11pt; padding: 2.2mm 0 1.4mm }
+.t1 i { font-style: normal; font-weight: 400; color: #8b8f98; margin-left: 2mm }
+.t2 { font-size: 8.8pt; padding: .55mm 0 }
+.pg { text-align: right; color: #8b8f98 }
+figure { margin-bottom: 3mm }
+figcaption { text-align: center; color: #8b8f98; font-size: 7.4pt; margin-top: 1mm }
+.shots { display: flex; gap: 5mm; margin-top: 4mm; align-items: flex-start }
+.desks { flex: 1; min-width: 0 }
+.ph { width: 52mm; flex: none }
+.desk { border: .3mm solid #d9dbe0; border-radius: 2mm; overflow: hidden }
+.desk img { display: block; width: 100% }
+/* iPhone frame supplied for the blog; screen inset measured on that artwork. */
+.iphone { position: relative; width: 100%; aspect-ratio: 628 / 1191 }
+.iphone .screen { position: absolute; left: 7.3%; top: 2.7%; width: 83.9%; height: 95.1%; border-radius: 12% / 6%; overflow: hidden; background: #000; padding-top: 11% }
+.iphone .screen img { display: block; width: 100% }
+.iphone .frame { position: absolute; inset: 0; width: 100%; height: 100% }
+.mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 8mm }
+.mcard { text-align: center; font-size: 8.4pt }
+.mcard .iphone { width: 48mm; margin: 0 auto }
+.mcard ul { text-align: left }
+.agrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm }
+.acard { font-size: 8.4pt }
+.acard h3 { margin-top: 1.5mm }
+.flow { overflow: hidden }
+.flow.cols { column-count: 2; column-gap: 7mm; column-fill: auto }
+.ver { break-inside: avoid; margin-bottom: 3.2mm }
+.vhead { display: flex; align-items: center; gap: 2mm; font-weight: 700; border-bottom: .3mm solid #e5741a; padding-bottom: .6mm }
+.vhead span:last-child { margin-left: auto; font-weight: 400; color: #8b8f98; font-size: 7.4pt }
+.vrow { display: grid; grid-template-columns: 14mm 1fr; font-size: 8pt; margin-top: .8mm }
+.vrow b { color: #8b8f98; font-size: 7pt; text-transform: uppercase }
+.vrow ul { margin: 0 0 0 3.5mm }
+/* Cover: warm orange and rose, so it is not mistaken for the green Space Pilot guide. */
+.cover { background: #140a07; color: #fff; justify-content: center; align-items: flex-start; padding: 0 18mm }
+.cover .glow { position: absolute; inset: 0; background:
+  radial-gradient(circle at 88% 8%, rgba(255,140,26,.85), transparent 48%),
+  radial-gradient(circle at 100% 62%, rgba(232,52,98,.62), transparent 46%),
+  radial-gradient(circle at 2% 100%, rgba(255,194,51,.48), transparent 48%) }
+.cover > :not(.glow) { position: relative }
+.cover .logo { width: 82mm; margin-bottom: 16mm }
+.cover .title { font-family: 'Good'; font-size: 52pt; line-height: 1.1; margin-bottom: 8mm }
+.cover p { font-size: 12.5pt; margin: 1mm 0; max-width: 130mm }
+.cover .czh { color: #ffd9bd; font-size: 15pt }
+.cover .pill { border: .4mm solid rgba(255,255,255,.55); border-radius: 10mm; padding: 2.4mm 5mm; margin-top: 12mm; font-size: 10pt }
+.cover .cfoot { position: absolute; bottom: 12mm; left: 18mm; font-size: 8pt; letter-spacing: .14em; color: rgba(255,255,255,.72) }
+/* The admin list is long: tighter rows keep it on one sheet. */
+table.admin td { padding: .65mm 1.5mm; font-size: 8.4pt }

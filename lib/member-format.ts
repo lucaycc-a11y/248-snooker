@@ -50,22 +50,28 @@ export function formatHkd(n: number): string {
   return `HK$${n.toLocaleString('en-HK')}`
 }
 
+/** Year, month and day in Hong Kong. Read by name: zh-HK numeric dates are day-first. */
+function hkDateParts(d: Date): { year: string; month: string; day: string } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    timeZone: 'Asia/Hong_Kong',
+  }).formatToParts(d)
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? ''
+  return { year: get('year'), month: get('month'), day: get('day') }
+}
+
 /**
  * Format a date as "YYYY年M月" in Hong Kong timezone.
  * Example: "2026-10-03T10:30:00Z" → "2026年10月"
  */
 export function formatMonth(date: Date | string, locale?: UiLocale): string {
   const d = typeof date === 'string' ? new Date(date) : date
-  const hkTime = new Intl.DateTimeFormat('zh-HK', {
-    year: 'numeric',
-    month: 'numeric',
-    timeZone: 'Asia/Hong_Kong',
-  }).format(d)
-  // Result: "2026/10" → "2026年10月"
-  const [year, month] = hkTime.split('/')
   if (loc(locale) === 'en') {
     return new Intl.DateTimeFormat('en-HK', { year: 'numeric', month: 'long', timeZone: 'Asia/Hong_Kong' }).format(d)
   }
+  const { year, month } = hkDateParts(d)
   return `${year}年${month}月`
 }
 
@@ -92,14 +98,7 @@ export function relativeTime(date: Date | string, now: Date = new Date(), locale
     return l === 'en' ? `${diffHours} h ago` : l === 'zh-CN' ? `${diffHours} 小时前` : `${diffHours} 小時前`
   }
 
-  // Format as "M月D日" in Hong Kong timezone
-  const hkTime = new Intl.DateTimeFormat('zh-HK', {
-    month: 'numeric',
-    day: 'numeric',
-    timeZone: 'Asia/Hong_Kong',
-  }).format(d)
-  // Result: "10/3" → "10月3日"
-  const [month, day] = hkTime.split('/')
+  const { month, day } = hkDateParts(d)
   return l === 'en' ? enDayMonth(d) : `${month}月${day}日`
 }
 
@@ -117,12 +116,7 @@ export function formatTimeRange(startTime: string, endTime: string): string {
 export function formatDayMonth(date: Date | string, locale?: UiLocale): string {
   const d = typeof date === 'string' ? new Date(date) : date
   if (loc(locale) === 'en') return enDayMonth(d)
-  const hkTime = new Intl.DateTimeFormat('zh-HK', {
-    month: 'numeric',
-    day: 'numeric',
-    timeZone: 'Asia/Hong_Kong',
-  }).format(d)
-  const [month, day] = hkTime.split('/')
+  const { month, day } = hkDateParts(d)
   return `${month}月${day}日`
 }
 

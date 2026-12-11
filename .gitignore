@@ -42,3 +42,5 @@ next-env.d.ts
 cms-sync-report.json
 cms-sync-migration-snapshot.sql
 .env*
+docs/website-guide/__pycache__/
+docs/website-guide/.build.html
