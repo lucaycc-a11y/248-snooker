@@ -1,9 +1,11 @@
 """Build SPACE8-Website-Guide.pdf from content.py, shots/ and the version records."""
 import html, json, pathlib
 
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 import content as C
+import parts as P
 import versions
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -41,6 +43,83 @@ def sheet(body, anchor=''):
             f'<main>{body}</main><footer><span>SPACE8 · Internal website guide</span><span class="pno"></span></footer></section>')
 
 
+def part_list(rows, cls='plist'):
+    """Numbered table of (name, 中文, description)."""
+    items = ''.join(f'<tr><td><span class="dot">{i}</span></td><td><b>{e(n)}</b><br><span class="grey">{e(z)}</span></td><td>{e(d)}</td></tr>'
+                    for i, (n, z, d) in enumerate(rows, 1))
+    return f'<table class="{cls}">{items}</table>'
+
+
+def marked(path, boxes, area=None):
+    """Screenshot with numbered outlines; area crops to (x, y, w, h) in box units."""
+    width, height = Image.open(path).size
+    base = 390 if width <= 600 else 860
+    ax, ay, aw, ah = area or (0, 0, base, base * height / width)
+    marks = ''.join(f'<i class="box{" out" if x - ax > 14 and y - ay > 14 else ""}" style="left:{(x - ax) / aw:.3%};top:{(y - ay) / ah:.3%};width:{w / aw:.3%};height:{h / ah:.3%}"><span class="dot">{n}</span></i>'
+                    for n, (x, y, w, h, *_) in enumerate(boxes, 1))
+    img = f'<img src="{uri(path)}">'
+    if area:
+        img = f'<img src="{uri(path)}" style="width:{base / aw:.3%};margin-left:{-ax / aw:.3%};margin-top:{-ay / aw:.3%}">'
+        return f'<div class="marked crop" style="aspect-ratio:{aw}/{ah}">{img}{marks}</div>'
+    return f'<div class="marked">{img}{marks}</div>'
+
+
+def names(boxes):
+    return [tuple(b[4:7]) for b in boxes]
+
+
+def part_sheets(number, p):
+    """One thumbnail card per part of a long page, six to a sheet."""
+    rows = P.SECTIONS_BY_PAGE[p['id']]
+    sheets = []
+    for start in range(0, len(rows), 6):
+        cards = ''
+        for i, (_loc, _off, name, zh, desc) in enumerate(rows[start:start + 6], start + 1):
+            path = HERE / 'shots' / f'{p["id"]}-part{i}.jpg'
+            cards += (f'<div class="pcard"><div class="thumb"><img src="{uri(path)}"></div>'
+                      f'<h3><span class="dot">{i}</span> {e(name)} <span class="grey">{e(zh)}</span></h3><p>{e(desc)}</p></div>')
+        sheets.append(sheet(f'<h2><span class="num">{number}</span> {e(p["title"])}: parts of this page</h2>'
+                            f'<div class="zh">{e(p["zh"])} · 頁面分部名稱</div><div class="pgrid">{cards}</div>'))
+    return sheets
+
+
+def screen_sheet(number, p):
+    """A single-screen page: one marked screenshot, then the part names."""
+    boxes = P.BOXES[p['id']]
+    bullets = ''.join(f'<li>{e(b)}</li>' for b in p['bullets'])
+    phone = f'<figure class="ph">{shot(p["id"], "phone")}<figcaption>Phone</figcaption></figure>' if 'phone' in p['shots'] else ''
+    return sheet(f'<h2><span class="num">{number}</span> {e(p["title"])} {badges(p["badges"])}</h2>'
+                 f'<div class="zh">{e(p["zh"])} · <code>{e(p["url"])}</code></div><ul>{bullets}</ul>'
+                 f'{marked(HERE / "shots" / (p["id"] + "-desk.jpg"), boxes)}'
+                 f'<div class="shots"><div class="desks">{part_list(names(boxes))}</div>{phone}</div>', p['id'])
+
+
+def common_sheet(number):
+    rows = [tuple(c[1:4]) for c in P.COMMON]
+    shots = [uri(HERE / 'shots' / f'common-{i}.jpg') for i in range(1, len(rows) + 1)]
+    return sheet(f'<h2><span class="num">{number}</span> Parts on every page</h2><div class="zh">每頁共用部件</div>'
+                 f'<div class="marked" style="margin:4mm 0"><img src="{shots[0]}"></div>'
+                 f'<div class="shots"><div class="desks"><div class="marked"><img src="{shots[1]}"></div>{part_list(rows)}</div>'
+                 f'<div class="ph"><div class="marked"><img src="{shots[2]}"></div></div></div>')
+
+
+def admin_layout_sheet(number):
+    boxes = P.BOXES['a-layout']
+    return sheet(f'<h2><span class="num">{number}</span> Admin layout</h2><div class="zh">管理後台版面（每一頁相同）</div>'
+                 f'<p>Every admin page has the same frame. The pages that follow show only the area to the right of the menu.</p>'
+                 f'{marked(HERE / "shots" / "a-home-desk.jpg", boxes)}{part_list(names(boxes), "plist two")}')
+
+
+def glossary_sheets(number):
+    sheets = []
+    for i, (title, rows) in enumerate(C.GLOSSARY):
+        body = heading(number, 'Glossary', '術語表') if i == 0 else ''
+        items = ''.join(f'<tr><td><b>{e(a)}</b></td><td>{e(b)}</td><td>{e(c)}</td></tr>' for a, b, c in rows)
+        body += f'<h3>{e(title)}</h3><table class="gloss"><tr><th>Term</th><th>中文術語</th><th>Meaning</th></tr>{items}</table>'
+        sheets.append(body)
+    return [sheet(sheets[0], 'glossary'), sheet(''.join(sheets[1:]))]
+
+
 def public_sheet(number, p):
     bullets = ''.join(f'<li>{e(b)}</li>' for b in p['bullets'])
     desks = ''.join(f'<figure>{shot(p["id"], k)}<figcaption>{"Desktop, top of page" if k == "desk" else "Desktop, further down"}</figcaption></figure>'
@@ -53,13 +132,20 @@ def public_sheet(number, p):
 
 def member_card(number, p):
     bullets = ''.join(f'<li>{e(b)}</li>' for b in p['bullets'])
-    return (f'<div class="mcard">{shot(p["id"], "phone")}<h3><span class="num">{number}</span> {e(p["title"])}</h3>'
-            f'<div>{badges(p["badges"])}</div><div class="zh">{e(p["zh"])} · <code>{e(p["url"])}</code></div><ul>{bullets}</ul></div>')
+    boxes = P.BOXES[p['id']]
+    frame = ROOT / 'public/images/pilot-guide/iphone-frame.webp'
+    phone = (f'<div class="iphone"><div class="screen">{marked(HERE / "shots" / (p["id"] + "-phone.jpg"), boxes)}</div>'
+             f'<img class="frame" src="{uri(frame)}"></div>')
+    return (f'<div class="mrow">{phone}<div><h3><span class="num">{number}</span> {e(p["title"])} {badges(p["badges"])}</h3>'
+            f'<div class="zh">{e(p["zh"])} · <code>{e(p["url"])}</code></div><ul>{bullets}</ul>{part_list(names(boxes))}</div></div>')
 
 
 def admin_card(number, p):
-    return (f'<div class="acard">{shot(p["id"], "desk")}<h3><span class="num">{number}</span> {e(p["title"])} {badges(p["badges"])}</h3>'
-            f'<div class="zh">{e(p["zh"])} · <code>{e(p["url"])}</code></div><p>{e(p["bullets"][0])}</p></div>')
+    boxes = P.BOXES[p['id']]
+    bullets = ' '.join(p['bullets'])
+    return (f'<div class="arow"><h3><span class="num">{number}</span> {e(p["title"])} {badges(p["badges"])} '
+            f'<span class="zh">{e(p["zh"])} · <code>{e(p["url"])}</code></span></h3><p>{e(bullets)}</p>'
+            f'{marked(HERE / "shots" / (p["id"] + "-desk.jpg"), boxes, P.ADMIN_CONTENT)}{part_list(names(boxes), "plist two")}</div>')
 
 
 def status_badge(v, latest):
@@ -87,7 +173,7 @@ def build_html():
     parts, toc = [], []
 
     cover = (f'<section class="sheet cover"><div class="glow"></div><img class="logo" src="{uri(ROOT / "public/logos/logo-white-horizontal.svg")}">'
-             f'<div class="title">WEBSITE<br>GUIDE</div><p>Every page of space8.com.hk, with screenshots and what changed.</p>'
+             f'<div class="title">WEBSITE<br>GUIDE</div><p>Every page of space8.com.hk: screenshots, the name of each part, and what changed.</p>'
              f'<p class="czh">SPACE8 網站指南</p><div class="pill">Updated {C.UPDATED[0]} · 更新日期 {C.UPDATED[1]}</div>'
              f'<div class="cfoot">SPACE8 · INTERNAL · GUIDE V{C.GUIDE_VERSION} · WEBSITE V{C.SITE_VERSION}</div></section>')
 
@@ -110,16 +196,26 @@ def build_html():
             extra = '<h3>On every page</h3>' + ''.join(f'<p><b>{e(t)}</b> {badges(b)} <span class="grey">{e(z)}</span><br>{e(d)}</p>' for t, z, d, b in C.EVERYWHERE)
         parts.append(sheet(intro + f'<table class="{section["id"]}"><tr><th></th><th>Page</th><th>中文</th><th>Address</th></tr>{listing}</table>' + extra, section['id']))
         if section['id'] == 'public':
+            parts.append(common_sheet(f'{n}.0'))
             for i, p in enumerate(pages, 1):
-                parts.append(public_sheet(f'{n}.{i}', p))
+                if p['id'] in P.BOXES:
+                    parts.append(screen_sheet(f'{n}.{i}', p))
+                else:
+                    parts.append(public_sheet(f'{n}.{i}', p))
+                    parts.extend(part_sheets(f'{n}.{i}', p))
                 subs.append((f'{n}.{i}', p['title'], p['id'], p['badges']))
         else:
-            card, per, grid = (member_card, 4, 'mgrid') if section['id'] == 'member' else (admin_card, 6, 'agrid')
-            for start in range(0, len(pages), per):
-                cards = ''.join(card(f'{n}.{start + i + 1}', p) for i, p in enumerate(pages[start:start + per]))
-                parts.append(sheet(f'<div class="{grid}">{cards}</div>'))
+            card = member_card if section['id'] == 'member' else admin_card
+            if section['id'] == 'admin':
+                parts.append(admin_layout_sheet(f'{n}.0'))
+            for start in range(0, len(pages), 2):
+                cards = ''.join(card(f'{n}.{start + i + 1}', p) for i, p in enumerate(pages[start:start + 2]))
+                parts.append(sheet(cards))
         toc.append((n, section['title'], section['zh'], section['id'], subs))
 
+    n += 1
+    parts.extend(glossary_sheets(n))
+    toc.append((n, 'Glossary', '術語表', 'glossary', []))
     n += 1
     all_rows = ''.join(version_block(r, latest) for r in history)
     parts.append(sheet(heading(n, 'All Version Updates', '版本紀錄') +

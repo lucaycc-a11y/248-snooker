@@ -48,7 +48,7 @@ export function MemberVenueAddress({ className }: { className?: string }) {
           alt={en ? 'Map to SPACE8: main entrance, side entrance, Unit 05, 3/F' : tx("memberExtra.map_alt")}
           loading="lazy"
           width={1200}
-          height={861}
+          height={858}
           style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 12 }}
         />
       </a>

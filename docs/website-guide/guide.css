@@ -40,13 +40,36 @@ figcaption { text-align: center; color: #8b8f98; font-size: 7.4pt; margin-top: 1
 .iphone .screen { position: absolute; left: 7.3%; top: 2.7%; width: 83.9%; height: 95.1%; border-radius: 12% / 6%; overflow: hidden; background: #000; padding-top: 11% }
 .iphone .screen img { display: block; width: 100% }
 .iphone .frame { position: absolute; inset: 0; width: 100%; height: 100% }
-.mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 8mm }
-.mcard { text-align: center; font-size: 8.4pt }
-.mcard .iphone { width: 48mm; margin: 0 auto }
-.mcard ul { text-align: left }
-.agrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm }
-.acard { font-size: 8.4pt }
-.acard h3 { margin-top: 1.5mm }
+.dot { display: inline-flex; align-items: center; justify-content: center; width: 4.4mm; height: 4.4mm; border-radius: 50%; background: #e5741a; color: #fff; font: 700 6.8pt/1 'TC'; flex: none }
+.marked { position: relative; border: .3mm solid #d9dbe0; border-radius: 2mm; overflow: hidden }
+.marked > img { display: block; width: 100% }
+.marked .box { position: absolute; border: .5mm solid #e5741a; border-radius: 1mm }
+.marked .box .dot { position: absolute; left: -.5mm; top: -.5mm; border-radius: 0 0 1mm 0 }
+table.plist { margin-top: 3mm; font-size: 8.2pt; line-height: 1.35 }
+table.plist td { vertical-align: top; padding: 1.1mm 1.2mm }
+table.plist td:first-child { width: 7mm }
+table.plist td:nth-child(2) { width: 34% }
+table.plist.two { display: block }
+table.plist.two tbody { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5mm }
+table.plist.two tr { display: grid; grid-template-columns: 7mm 30mm 1fr; border-bottom: .2mm solid #eee }
+table.plist.two td { border: 0; width: auto !important; padding: .8mm .6mm; font-size: 7.4pt }
+.pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 7mm; margin-top: 4mm }
+.pcard h3 { margin-top: 1.5mm; font-size: 9.4pt; display: flex; gap: 1.5mm; align-items: center }
+.pcard p { margin: .5mm 0; font-size: 8.4pt }
+.thumb { height: 57mm; background: #101114; border-radius: 2mm; overflow: hidden; display: flex; align-items: center; justify-content: center; border: .3mm solid #d9dbe0 }
+.thumb img { max-width: 100%; max-height: 100%; display: block }
+.mrow { display: grid; grid-template-columns: 62mm 1fr; gap: 7mm; height: 50%; align-items: start; font-size: 8.4pt }
+.mrow h3 { margin-top: 0 }
+.mrow .iphone { width: 60mm }
+.mrow .screen .marked { border: 0; border-radius: 0 }
+.arow { height: 50%; font-size: 8.2pt }
+.arow h3 { margin: 0 }
+.arow p { margin: .5mm 0 1.5mm }
+.arow .marked { width: 128mm; margin: 0 auto }
+.arow table.plist { margin-top: 1.5mm }
+.marked .box.out .dot { left: -2.4mm; top: -2.4mm; border-radius: 50% }
+.crop > img { max-width: none }
+table.gloss td { padding: 1.2mm 1.5mm; font-size: 8.6pt }
 .flow { overflow: hidden }
 .flow.cols { column-count: 2; column-gap: 7mm; column-fill: auto }
 .ver { break-inside: avoid; margin-bottom: 3.2mm }

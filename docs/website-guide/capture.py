@@ -2,7 +2,7 @@
 
 Usage (see README.md for starting the two local servers):
     python3 capture.py            # every page
-    python3 capture.py home m-points a-versions
+    python3 capture.py home m-points a-versions common
 """
 import base64, io, json, pathlib, sys, time
 
@@ -10,6 +10,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 from content import SECTIONS
+from parts import COMMON, SECTIONS_BY_PAGE
 
 HERE = pathlib.Path(__file__).resolve().parent
 SHOTS = HERE / 'shots'
@@ -62,8 +63,77 @@ def new_context(browser, phone, signed_in):
     return context
 
 
-def save(page, name, width):
-    image = Image.open(io.BytesIO(page.screenshot())).convert('RGB')
+def scroll_through(page):
+    """Scroll once so scroll-triggered blocks appear."""
+    for y in range(0, min(page.evaluate('document.body.scrollHeight'), 12000), 500):
+        page.evaluate(f'window.scrollTo(0,{y})')
+        page.wait_for_timeout(120)
+    page.evaluate('window.scrollTo(0,0)')
+    page.wait_for_timeout(1200)
+
+
+def open_page(browser, path, phone=False, signed_in=False):
+    context = new_context(browser, phone, signed_in)
+    page = context.new_page()
+    page.goto(BASE + path, timeout=170000)
+    page.wait_for_timeout(3500)
+    page.add_style_tag(content='nextjs-portal{display:none!important}')
+    return context, page
+
+
+def capture_sections(browser, entry):
+    """One thumbnail per named part of a long page."""
+    context, page = open_page(browser, entry['url'], signed_in=entry.get('signed_in', False))
+    scroll_through(page)
+    for number, (locator, offset, *_names) in enumerate(SECTIONS_BY_PAGE[entry['id']], 1):
+        element = page.locator(locator).first
+        if not element.count():
+            print(f"  NOT FOUND {entry['id']} part {number}: {locator}")
+            continue
+        if offset is None:  # entrance animation never fires headless
+            element.evaluate("e => [e, ...e.querySelectorAll('*')].forEach(n => { n.style.setProperty('opacity', '1', 'important'); n.style.setProperty('transform', 'none', 'important') })")
+            element.scroll_into_view_if_needed()
+            page.wait_for_timeout(2500)
+            image = Image.open(io.BytesIO(element.screenshot())).convert('RGB')
+            image.resize((900, round(image.height * 900 / image.width)), Image.LANCZOS).save(SHOTS / f"{entry['id']}-part{number}.jpg", quality=78)
+            continue
+        top, height = element.evaluate('e => [e.getBoundingClientRect().top + window.scrollY, e.getBoundingClientRect().height]')
+        for _ in range(0, int(max(top + offset, 0)), 400):  # real wheel events drive scroll stories
+            page.mouse.wheel(0, 400)
+            page.wait_for_timeout(100)
+        page.evaluate(f'window.scrollTo(0,{max(top + offset, 0)})')
+        page.wait_for_timeout(1300)
+        clip = None
+        if offset == 0 and locator != 'body' and 420 <= height < 800:
+            clip = {'x': 0, 'y': 0, 'width': 1280, 'height': height}
+        save(page, f"{entry['id']}-part{number}", 900, clip)
+    context.close()
+
+
+def capture_common(browser):
+    """Navigation bar, footer and phone menu, shared by the public pages."""
+    for number, (locator, _name, _zh, _desc, path, phone) in enumerate(COMMON, 1):
+        context, page = open_page(browser, path, phone=phone)
+        if locator == 'viewport':
+            page.locator('.nav-hamburger').first.click()
+            page.wait_for_timeout(1200)
+            save(page, f'common-{number}', 450)
+        else:
+            scroll_through(page)
+            element = page.locator(locator).first
+            if locator.startswith('footer'):
+                page.add_style_tag(content='nav,.nav-bar,[class*=chat],[class*=Chat]{visibility:hidden!important}')
+                element.scroll_into_view_if_needed()
+                page.wait_for_timeout(1200)
+            image = Image.open(io.BytesIO(element.screenshot())).convert('RGB')
+            if image.height < 150:  # the bar floats: take the full strip around it
+                image = Image.open(io.BytesIO(page.screenshot(clip={'x': 0, 'y': 0, 'width': 1280, 'height': 84}))).convert('RGB')
+            image.resize((1400, round(image.height * 1400 / image.width)), Image.LANCZOS).save(SHOTS / f'common-{number}.jpg', quality=78)
+        context.close()
+
+
+def save(page, name, width, clip=None):
+    image = Image.open(io.BytesIO(page.screenshot(clip=clip) if clip else page.screenshot())).convert('RGB')
     image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
     image.save(SHOTS / f'{name}.jpg', quality=78)
 
@@ -72,6 +142,8 @@ def main(only):
     SHOTS.mkdir(exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch()
+        if not only or 'common' in only:
+            capture_common(browser)
         for section in SECTIONS:
             for entry in section['pages']:
                 name = entry['id']
@@ -87,17 +159,11 @@ def main(only):
                     page.wait_for_timeout(3500)
                     page.add_style_tag(content='nextjs-portal{display:none!important}')
                     if section['id'] == 'public':
-                        # Scroll through once so scroll-triggered blocks appear.
-                        for y in range(0, min(page.evaluate('document.body.scrollHeight'), 9000), 500):
-                            page.evaluate(f'window.scrollTo(0,{y})')
-                            page.wait_for_timeout(120)
-                        page.evaluate('window.scrollTo(0,0)')
-                        page.wait_for_timeout(1500)
-                    if kind == 'desk2':
-                        page.mouse.wheel(0, 900)
-                        page.wait_for_timeout(1800)
+                        scroll_through(page)
                     save(page, f'{name}-{kind}', 600 if phone else 1400)
                     context.close()
+                if name in SECTIONS_BY_PAGE:
+                    capture_sections(browser, entry)
                 print(name, flush=True)
         browser.close()
 

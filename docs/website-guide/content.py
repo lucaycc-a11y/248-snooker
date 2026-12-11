@@ -3,18 +3,18 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '1.0'
-SITE_VERSION = '8.1.6'
+GUIDE_VERSION = '1.1'
+SITE_VERSION = '8.1.7'
 UPDATED = ('11 December 2026', '2026年12月11日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.6', '8.1.5', '8.1.4', '8.1.3', '8.1.2', '8.1.1']
+WHATS_NEW = ['8.1.7', '8.1.6', '8.1.5', '8.1.4', '8.1.3', '8.1.2']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
     return dict(id=id, title=title, zh=zh, url=url, bullets=bullets, shots=list(shots), badges=list(badges), **extra)
 
 
-BOTH = ('desk', 'desk2', 'phone')
+BOTH = ('desk', 'phone')
 
 SECTIONS = [
     dict(id='public', title='Public Website', zh='公開網站', intro='The pages visitors see at space8.com.hk.', pages=[
@@ -64,8 +64,6 @@ SECTIONS = [
         page('404', 'Page not found', '404 頁面', '/404-test', [
             '404 with Book now and Back home buttons.',
             'Hidden Easter egg with the scoreboard demo (the only place the demo remains).'], ('desk', 'phone'), ['new']),
-        page('value', 'Value (visual page)', '視覺展示頁', '/value', [
-            'Full-screen photo transition driven by scrolling. Not in the main menu.'], ('desk',)),
     ]),
     dict(id='member', title='Member Area', zh='會員專區', intro='Signed-in members, phone view. All names and numbers shown are demo data.', pages=[
         page('m-home', 'Member home', '會員主頁', '/member', [
@@ -138,4 +136,53 @@ CONCLUSION = [
     'Space Pilot, the blog, its user guide and language switching are still marked BETA. Opening them to everyone is the next decision.',
     'The admin dashboard now handles bookings, members, support, money and system settings in one place.',
     'This guide is updated with every release: new items get a NEW badge and the version history grows at the back.',
+]
+
+# 術語表: (heading, [(English, 中文, meaning)])
+GLOSSARY = [
+    ('Screen parts 版面部件', [
+        ('Navigation bar', '導覽列', 'The menu strip at the top of a page.'),
+        ('Footer', '頁尾', 'The block at the bottom: contacts, map and legal links.'),
+        ('Hero', '主視覺區', 'The first large picture and headline.'),
+        ('Section', '區塊', 'One horizontal band of a page with its own topic.'),
+        ('Card', '卡片', 'A boxed group of related information.'),
+        ('Banner', '橫幅', 'A wide strip that announces or links to something.'),
+        ('CTA button', '行動呼籲按鈕', 'The main button we want people to press, such as Book now.'),
+        ('Floating button', '懸浮按鈕', 'A button that stays on screen, such as chat.'),
+        ('Carousel', '輪播', 'Cards that slide sideways.'),
+        ('Tabs', '分頁標籤', 'Buttons that switch the content below.'),
+        ('Segmented control', '分段切換', 'Joined buttons where one is selected.'),
+        ('Accordion', '摺疊清單', 'Rows that open to show more.'),
+        ('Hamburger menu', '漢堡選單', 'The three-line phone menu button.'),
+        ('Sidebar', '側邊欄', 'The admin menu on the left.'),
+        ('Top bar', '頂部工具列', 'Search and account tools above a page.'),
+        ('Stepper', '步驟列', 'Shows which step of a process you are on.'),
+    ]),
+    ('Controls and states 操作及狀態', [
+        ('Date picker', '日期選擇器', 'A calendar for choosing a date.'),
+        ('Dropdown', '下拉選單', 'A list that opens from a field.'),
+        ('Toggle', '開關', 'On or off switch.'),
+        ('Filter chips', '篩選標籤', 'Small buttons that narrow a list.'),
+        ('Search box', '搜尋欄', 'Type to find an item.'),
+        ('Pagination', '分頁控制', 'Previous and next for long lists.'),
+        ('Modal', '彈出視窗', 'A window over the page that must be closed.'),
+        ('Empty state', '空白狀態', 'What a list shows when it has nothing.'),
+        ('Badge', '狀態標籤', 'A small coloured label, such as NEW or BETA.'),
+        ('Stat card', '數據卡', 'One key number with its label.'),
+        ('Data table', '資料表格', 'Rows and columns of records.'),
+        ('Timeline', '時間線', 'Events or bookings in time order.'),
+    ]),
+    ('SPACE8 words 本店用語', [
+        ('SPACE INFINITY', '無限空間球室', 'One of the two private rooms.'),
+        ('SPACE ETERNITY', '永恆空間球室', 'The other private room.'),
+        ('Space Pilot', 'Space Pilot 計分系統', 'The iPad scoring system beside each table.'),
+        ('Spark', 'Spark 助手', 'The AI assistant inside admin.'),
+        ('Space Pts', '會員積分', 'Points earned by spending.'),
+        ('Space Wallet', '會員錢包', 'Balance that can pay for bookings.'),
+        ('PREMIER', '優越會員', 'The higher membership tier.'),
+        ('Site gate', '全站維修閘', 'Closes the whole site behind a password.'),
+        ('UAT', '測試環境', 'Where changes are tried before going live.'),
+        ('BETA', '測試版功能', 'Not public yet: admins and testers only.'),
+        ('KPay', 'KPay 支付', 'One of the payment systems.'),
+    ]),
 ]

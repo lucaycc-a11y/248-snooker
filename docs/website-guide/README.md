@@ -12,7 +12,9 @@
    `page(...)` entry.
 3. `version-status.json`: add the version to `beta` or `public`.
 4. Re-take screenshots of changed pages (below).
-5. `python3 build.py`, then look through the PDF before committing it.
+5. `parts.py`: update the part names of changed pages, and re-check the numbered
+   boxes of any screenshot you re-took. New terms go in `GLOSSARY` in `content.py`.
+6. `python3 build.py`, then look through the PDF before committing it.
 
 ## Screenshots (demo data only, never a real database)
 
