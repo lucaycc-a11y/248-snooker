@@ -78,17 +78,17 @@ table.gloss td { padding: 1.2mm 1.5mm; font-size: 8.6pt }
 .vrow { display: grid; grid-template-columns: 14mm 1fr; font-size: 8pt; margin-top: .8mm }
 .vrow b { color: #8b8f98; font-size: 7pt; text-transform: uppercase }
 .vrow ul { margin: 0 0 0 3.5mm }
-/* Cover: warm orange and rose, so it is not mistaken for the green Space Pilot guide. */
-.cover { background: #140a07; color: #fff; justify-content: center; align-items: flex-start; padding: 0 18mm }
+/* Cover: the green of the membership page hero. */
+.cover { background: #050b07; color: #fff; justify-content: center; align-items: flex-start; padding: 0 18mm }
 .cover .glow { position: absolute; inset: 0; background:
-  radial-gradient(circle at 88% 8%, rgba(255,140,26,.85), transparent 48%),
-  radial-gradient(circle at 100% 62%, rgba(232,52,98,.62), transparent 46%),
-  radial-gradient(circle at 2% 100%, rgba(255,194,51,.48), transparent 48%) }
+  radial-gradient(ellipse 75% 62% at 92% 38%, rgba(82,165,109,.98), transparent 100%),
+  radial-gradient(ellipse 90% 45% at 62% 100%, rgba(64,121,80,.95), transparent 100%),
+  radial-gradient(circle at 70% 0%, rgba(69,142,97,.6), transparent 45%) }
 .cover > :not(.glow) { position: relative }
 .cover .logo { width: 82mm; margin-bottom: 16mm }
 .cover .title { font-family: 'Good'; font-size: 52pt; line-height: 1.1; margin-bottom: 8mm }
 .cover p { font-size: 12.5pt; margin: 1mm 0; max-width: 130mm }
-.cover .czh { color: #ffd9bd; font-size: 15pt }
+.cover .czh { color: #d3f5de; font-size: 15pt }
 .cover .pill { border: .4mm solid rgba(255,255,255,.55); border-radius: 10mm; padding: 2.4mm 5mm; margin-top: 12mm; font-size: 10pt }
 .cover .cfoot { position: absolute; bottom: 12mm; left: 18mm; font-size: 8pt; letter-spacing: .14em; color: rgba(255,255,255,.72) }
 /* The admin list is long: tighter rows keep it on one sheet. */
