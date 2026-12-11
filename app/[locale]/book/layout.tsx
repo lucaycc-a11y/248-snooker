@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { indexingMeta } from "@/lib/env/app-env";
 import { getTranslations } from "next-intl/server";
 import { pageAlternates } from "@/lib/seo/site";
+import { RememberLocale } from "@/components/booking/remember-locale";
 
 // /book/page.tsx is a Client Component and cannot export metadata, so the
 // route's title, description and canonical live here. Checkout/confirm steps
@@ -21,5 +22,10 @@ export async function generateMetadata({
 }
 
 export default function BookLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <RememberLocale />
+      {children}
+    </>
+  );
 }

@@ -6,18 +6,23 @@ import QRCode from 'qrcode'
 import { getStripe } from '@/lib/stripe/server'
 import {
   bookingConfirmationTemplate,
+  bookingConfirmationMemberCardHtml,
   bookingConfirmationQrImageHtml,
   bookingConfirmationQrUnavailableHtml,
+  venueAddressBlockHtml,
+  toBookingEmailLocale,
+  escapeHtml,
+  BOOKING_EMAIL_COPY,
+  type EmailLocale,
 } from './templates/booking-confirmation'
+import { renderMemberCardImage } from './member-card-image'
 import { SITE_CONTACT } from '@/lib/site/contact'
 import { ADDRESS, MAPS_URL } from '@/lib/site/nap'
-import { venueAddressBlockNewHtml, arrivalPhotosHtmlNew } from './templates/booking-confirmation'
 
 /* ── Constants ────────────────────────────────────────────────────────────── */
 
 // Address + map link come from lib/site/nap so transactional email, the footer
-// and JSON-LD cannot drift. This previously said "Tai Lik Industrial Centre".
-const VENUE_ADDRESS = ADDRESS.displayEn
+// and JSON-LD cannot drift.
 const GOOGLE_MAPS_URL = MAPS_URL
 const WHATSAPP_FALLBACK = SITE_CONTACT.phoneDigits
 const QR_CONTENT_ID = 'space8-entry-qr'
@@ -80,11 +85,15 @@ function getPaymentMethodIconUrl(method: string | null): string {
  * Directly parses the date string without timezone conversion to avoid
  * off-by-one errors when server timezone (UTC) differs from HK timezone (+08:00).
  */
-function formatDate(dateStr: string): string {
+function formatDate(dateStr: string, locale: EmailLocale): string {
   const [year, month, day] = dateStr.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  const weekday = date.getUTCDay()
+  if (locale === 'en') {
+    return new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date)
+  }
   const zhDay = ['日', '一', '二', '三', '四', '五', '六']
-  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay()
-  return `${year}年${month}月${day}日 (週${zhDay[weekday]})`
+  return `${year}年${month}月${day}日 (${locale === 'zh-CN' ? '周' : '週'}${zhDay[weekday]})`
 }
 
 function formatTime(time: string): string {
@@ -98,6 +107,7 @@ function formatTime(time: string): string {
 async function formatPaymentMethod(
   paymentMethod: string | null,
   stripePaymentIntent: string | null,
+  locale: EmailLocale,
 ): Promise<string> {
   const label = PAYMENT_METHOD_LABELS[paymentMethod ?? '']
   if (!label) return paymentMethod ?? '—'
@@ -111,7 +121,7 @@ async function formatPaymentMethod(
         const charge = await stripe.charges.retrieve(pi.latest_charge)
         const last4 = charge.payment_method_details?.card?.last4
         if (last4) {
-          return `${label.zh} (尾號 ${last4})`
+          return locale === 'en' ? `${label.en} (ending ${last4})` : `${label.zh} (${locale === 'zh-CN' ? '尾号' : '尾號'} ${last4})`
         }
       }
     } catch {
@@ -119,7 +129,7 @@ async function formatPaymentMethod(
     }
   }
 
-  return label.zh
+  return locale === 'en' ? label.en : label.zh
 }
 
 /**
@@ -162,31 +172,31 @@ async function logQrFailure(userId: string, bookingId: string, errorMessage: str
 
 /* ── Template rendering ───────────────────────────────────────────────────── */
 
-/**
- * Load an HTML template from the compiled template string and substitute {{variable}} placeholders.
- * No runtime file I/O — the template is a TypeScript string constant compiled at build time.
- */
-function renderTemplate(templateName: string, replacements: Record<string, string>): string {
-  const templates: Record<string, string> = {
-    'booking-confirmation.html': bookingConfirmationTemplate,
-  }
-
-  let html = templates[templateName]
-  if (!html) {
-    throw new Error(`Unknown template: ${templateName}`)
-  }
-
+/** Substitute {{variable}} placeholders in the booking e-mail of one language. */
+function renderTemplate(locale: EmailLocale, replacements: Record<string, string>): string {
+  let html = bookingConfirmationTemplate(locale)
   for (const [key, value] of Object.entries(replacements)) {
-    html = html.replaceAll(key, value)
+    html = html.replaceAll(key, () => value)
   }
 
   // Warn about unsubstituted variables
   const unsubstituted = html.match(/\{\{.+?\}\}/g)
   if (unsubstituted && unsubstituted.length > 0) {
-    console.warn(`[template-send] unsubstituted variables in ${templateName}:`, unsubstituted)
+    console.warn('[template-send] unsubstituted variables in booking confirmation:', unsubstituted)
   }
 
   return html
+}
+
+/** The language the member last booked in (saved by the booking page). */
+async function getMemberEmailLocale(userId: string): Promise<EmailLocale> {
+  try {
+    const { data } = await getLegacyServiceSupabase().auth.admin.getUserById(userId)
+    return toBookingEmailLocale(data.user?.user_metadata?.locale)
+  } catch (err) {
+    console.error('[template-send] locale lookup failed', err)
+    return 'zh-HK'
+  }
 }
 
 /* ── Confirmation Email ───────────────────────────────────────────────────── */
@@ -195,7 +205,7 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
   html: string
   subject: string
   to: string
-  locale: string
+  locale: EmailLocale
   attachments: InlineAttachment[]
   userId: string
 }> {
@@ -236,12 +246,12 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
   // ── Derive values ──────────────────────────────────────────────────────────
   const customerName = user.display_name ?? user.phone ?? ''
   const customerEmail = user.email ?? ''
-  const locale = 'zh-HK' // default locale for email
+  const locale = await getMemberEmailLocale(booking.user_id)
 
   // Room name using the shared getTableName helper
   const venueDisplayName = getTableName(booking.table_number, locale)
 
-  const bookingDate = formatDate(booking.date)
+  const bookingDate = formatDate(booking.date, locale)
   const startTime = formatTime(booking.start_time)
   const endTime = formatTime(booking.end_time)
   const durationHours = Number(booking.duration_hours)
@@ -250,6 +260,7 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
   const paymentMethodDisplay = await formatPaymentMethod(
     booking.payment_method,
     booking.stripe_payment_intent,
+    locale,
   )
   const paymentMethodIconUrl = getPaymentMethodIconUrl(booking.payment_method)
   const paymentMethodIconHtml = paymentMethodIconUrl
@@ -263,31 +274,35 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     throw new Error(`missing_member_code: user ${booking.user_id} has no member_code`)
   }
 
-  // PNG sent as an inline (cid:) attachment. Gmail strips data: URIs and inline SVG,
-  // and the payload must never appear in a public URL. On failure the email still
-  // sends with a text fallback instead of a broken <img>, and the error is logged.
+  // Images are inline (cid:) attachments: mail apps strip data: URIs and SVG, and the
+  // QR payload must never appear in a public URL. The member card is tried first, then
+  // the plain QR, then a text line, so the confirmation always goes out.
   let attachments: InlineAttachment[] = []
   let qrImageHtml: string
   try {
-    const png = await QRCode.toBuffer(qrContent, {
-      type: 'png',
-      errorCorrectionLevel: 'M',
-      margin: 4,
-      width: QR_PNG_WIDTH,
-      color: { dark: '#000000', light: '#ffffff' },
-    })
-    attachments = [{
-      filename: 'space8-entry-qr.png',
-      content: png,
-      contentType: 'image/png',
-      inlineContentId: QR_CONTENT_ID,
-    }]
-    qrImageHtml = bookingConfirmationQrImageHtml(QR_CONTENT_ID)
-  } catch (qrErr) {
-    const message = qrErr instanceof Error ? qrErr.message : String(qrErr)
-    console.error('[template-send] QR PNG generation failed, sending without QR', { bookingId, error: message })
-    await logQrFailure(booking.user_id, bookingId, `qr_generation_failed: ${message}`)
-    qrImageHtml = bookingConfirmationQrUnavailableHtml
+    const card = await renderMemberCardImage({ name: customerName, memberCode: qrContent, locale })
+    attachments = [{ filename: 'space8-member-card.jpg', content: card, contentType: 'image/jpeg', inlineContentId: QR_CONTENT_ID }]
+    qrImageHtml = bookingConfirmationMemberCardHtml(QR_CONTENT_ID, locale)
+  } catch (cardErr) {
+    const message = cardErr instanceof Error ? cardErr.message : String(cardErr)
+    console.error('[template-send] member card render failed, using plain QR', { bookingId, error: message })
+    await logQrFailure(booking.user_id, bookingId, `member_card_failed: ${message}`)
+    try {
+      const png = await QRCode.toBuffer(qrContent, {
+        type: 'png',
+        errorCorrectionLevel: 'M',
+        margin: 4,
+        width: QR_PNG_WIDTH,
+        color: { dark: '#000000', light: '#ffffff' },
+      })
+      attachments = [{ filename: 'space8-entry-qr.png', content: png, contentType: 'image/png', inlineContentId: QR_CONTENT_ID }]
+      qrImageHtml = bookingConfirmationQrImageHtml(QR_CONTENT_ID, locale)
+    } catch (qrErr) {
+      const qrMessage = qrErr instanceof Error ? qrErr.message : String(qrErr)
+      console.error('[template-send] QR PNG generation failed, sending without QR', { bookingId, error: qrMessage })
+      await logQrFailure(booking.user_id, bookingId, `qr_generation_failed: ${qrMessage}`)
+      qrImageHtml = bookingConfirmationQrUnavailableHtml(locale)
+    }
   }
 
   // Booking detail URL — link to member dashboard
@@ -296,8 +311,9 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
   // Member access deep-link — open the access guide tab directly.
   const memberEntryUrl = `https://space8.com.hk/member?tab=access`
 
-  const venueAddressBlockHtml = venueAddressBlockNewHtml(ADDRESS.venuePageZh, ADDRESS.unitZh, VENUE_ADDRESS)
-  const arrivalPhotosHtml = arrivalPhotosHtmlNew
+  const addressHtml = locale === 'en'
+    ? venueAddressBlockHtml(ADDRESS.venuePageEn, ADDRESS.unitEn)
+    : venueAddressBlockHtml(ADDRESS.venuePageZh, ADDRESS.unitZh)
 
   // WhatsApp number
   const whatsappNumber = await getWhatsAppNumber()
@@ -306,9 +322,9 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
   const currentYear = String(new Date().getFullYear())
 
   // ── Load template and substitute ───────────────────────────────────────────
-  let html = renderTemplate('booking-confirmation.html', {
-    '{{customerName}}': customerName,
-    '{{customerEmail}}': customerEmail,
+  let html = renderTemplate(locale, {
+    '{{customerName}}': escapeHtml(customerName),
+    '{{customerEmail}}': escapeHtml(customerEmail),
     '{{venueDisplayName}}': venueDisplayName,
     '{{bookingDate}}': bookingDate,
     '{{startTime}}': startTime,
@@ -324,14 +340,12 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     '{{whatsappNumber}}': whatsappNumber,
     '{{bookingDetailUrl}}': bookingDetailUrl,
     '{{memberEntryUrl}}': memberEntryUrl,
-    '{{venueAddress}}': VENUE_ADDRESS,
-    '{{venueAddressBlockHtml}}': venueAddressBlockHtml,
-    '{{arrivalPhotosHtml}}': arrivalPhotosHtml,
+    '{{venueAddressBlockHtml}}': addressHtml,
     '{{googleMapsUrl}}': GOOGLE_MAPS_URL,
     '{{currentYear}}': currentYear,
   })
 
-  const subject = `預約確認 · Space8 · ${bookingDate} ${startTime}–${endTime}`
+  const subject = `${BOOKING_EMAIL_COPY[locale].title} · SPACE8 · ${bookingDate} ${startTime}–${endTime}`
 
   return { html, subject, to: customerEmail, locale, attachments, userId: booking.user_id }
 }
@@ -342,7 +356,7 @@ export async function sendBookingConfirmation(bookingId: string): Promise<{ emai
   await notifyNewBooking(bookingId)
 
   const rendered = await renderBookingConfirmationHtml(bookingId)
-  const { subject, to, userId } = rendered
+  const { subject, to, userId, locale } = rendered
   let { html, attachments } = rendered
 
   if (!to) {
@@ -362,7 +376,10 @@ export async function sendBookingConfirmation(bookingId: string): Promise<{ emai
     const firstError = result.error.message
     console.error('[template-send] send with QR attachment failed, retrying without QR', { bookingId, error: firstError })
     await logQrFailure(userId, bookingId, `qr_attachment_failed: ${firstError}`)
-    html = html.replace(bookingConfirmationQrImageHtml(QR_CONTENT_ID), bookingConfirmationQrUnavailableHtml)
+    const fallback = bookingConfirmationQrUnavailableHtml(locale)
+    html = html
+      .replace(bookingConfirmationMemberCardHtml(QR_CONTENT_ID, locale), fallback)
+      .replace(bookingConfirmationQrImageHtml(QR_CONTENT_ID, locale), fallback)
     attachments = []
     result = await resend.emails.send({ from, to, subject, html })
   }

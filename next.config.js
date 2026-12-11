@@ -14,6 +14,8 @@ const nextConfig = {
       '/[locale]/blog/space-pilot-guide': ['./content/pilot-guide/**/*'],
       '/api/admin/report/monthly-pdf': ['./assets/fonts/**/*'],
       '/api/cron/monthly-report': ['./assets/fonts/**/*'],
+      // Booking e-mail member card (lib/resend/member-card-image); many routes can send it.
+      '/api/**/*': ['./assets/email/**/*', './assets/fonts/**/*'],
     },
   },
   async headers() {
