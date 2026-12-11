@@ -10,7 +10,6 @@ import { Starfield } from "@/app/[locale]/Starfield"
 import { QRCode } from "@/components/shared/QRCode"
 import { getTableName } from "@/lib/booking/constants"
 import type { OrderTicket } from "@/app/[locale]/book/page"
-import { useIsAdmin } from "@/lib/feature/use-is-admin"
 import { MemberCardPremier } from "@/app/member/components/MemberCardPremier"
 import type { MemberProfile } from "@/lib/data/memberRedesignTypes"
 
@@ -296,12 +295,11 @@ function OrderedTicketCard({
     const tx = useTranslations()
   const t = useTranslations("book")
   const t_ticket = useTranslations("ticket")
-  // Admin-only (while the new design is tested): show the membership card instead of the plain QR.
-  const isAdmin = useIsAdmin()
+  // The membership card replaces the plain QR once the profile loads; the QR stays if it cannot.
   const [cardProfile, setCardProfile] = useState<MemberProfile | null>(null)
   const memberCode = orderTicket.memberCode
   useEffect(() => {
-    if (!isAdmin || !memberCode) return
+    if (!memberCode) return
     let alive = true
     fetch("/api/member/profile", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -325,7 +323,7 @@ function OrderedTicketCard({
     return () => {
       alive = false
     }
-  }, [isAdmin, memberCode])
+  }, [memberCode])
   // Format first line's date as header
   const firstLine = orderTicket.lines[0]
   const dateObj = firstLine ? new Date(`${firstLine.date}T00:00:00`) : new Date()
@@ -465,7 +463,7 @@ function OrderedTicketCard({
             marginBottom: 20,
           }}
         >
-          {isAdmin && cardProfile ? (
+          {cardProfile ? (
             <>
               <div style={{ width: "100%", maxWidth: 340 }}>
                 <MemberCardPremier profile={cardProfile} />

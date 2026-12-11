@@ -26,8 +26,7 @@ const escapeHtml = (v: string) =>
 export const MEMBER_CARD_QR_TILE_RE = /<!--qr-tile-->[\s\S]*?<!--\/qr-tile-->/g
 
 /**
- * Membership-card block, substituted into {{qrImageHtml}} for admins only (while the
- * new design is being tested). Same QR PNG (cid:) as the plain block. Table layout with
+ * Membership-card block, substituted into {{qrImageHtml}}. Table layout with
  * a solid bgcolor fallback because many clients ignore CSS gradients.
  */
 export const bookingConfirmationMemberCardHtml = (opts: { name: string; memberCode: string; cid: string }) => `<table role="presentation" align="center" width="340" cellpadding="0" cellspacing="0" border="0" bgcolor="#2f2466" style="margin:0 auto;width:340px;max-width:100%;border-radius:18px;background-color:#2f2466;background-image:linear-gradient(135deg,#4c2f8f 0%,#2a1f55 60%,#14401f 130%);">
