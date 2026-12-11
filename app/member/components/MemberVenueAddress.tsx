@@ -7,7 +7,7 @@ import { venueMapSrc } from '@/lib/site/map-image'
 // Full venue address incl. floor/unit. Shown ONLY here (logged-in member page,
 // below the member card) and in the booking confirmation email — public pages
 // show the area line only. The website uses one dark map (with unit); the
-// confirmation email keeps its three step photos.
+// confirmation email shows the same map without the unit pin.
 
 export function MemberVenueAddress({ className }: { className?: string }) {
     const tx = useTranslations()
