@@ -4,10 +4,10 @@ badges: 'new'  = changed in the latest release (move it off older pages each tim
         'beta' = not public yet: admins / testers only
 """
 GUIDE_VERSION = '1.4'
-SITE_VERSION = '8.1.10'
+SITE_VERSION = '8.1.11'
 UPDATED = ('11 December 2026', '2026年12月11日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.10', '8.1.9', '8.1.8', '8.1.7', '8.1.6', '8.1.5']
+WHATS_NEW = ['8.1.11', '8.1.10', '8.1.9', '8.1.8', '8.1.7', '8.1.6']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -34,7 +34,7 @@ SECTIONS = [
         page('book', 'Booking', '預約', '/book', [
             'Step 1 of 4: pick a date, then one or more start times for either room.',
             'Free, selected and booked slots are marked; longer bookings get a discount.',
-            'Then sign in, pay, and get your member card on screen and by e-mail. Admin test modes at payment.'], BOTH),
+            'Then sign in and pay; the confirmation shows your member card. Admin test modes at payment.'], BOTH),
         page('membership', 'Membership', '會員', '/membership', [
             'One membership with a QR code for the whole venue.',
             'Points: HK$1 earns 1 point, 100 points = HK$10, 100-point welcome bonus.',
@@ -68,6 +68,7 @@ SECTIONS = [
     ]),
     dict(id='member', title='Member Area', zh='會員專區', intro='Signed-in members, phone view. All names and numbers shown are demo data.', pages=[
         page('m-home', 'Member home', '會員主頁', '/member', [
+            'Admins also see Add to Apple Wallet under the card (the pass installs on iPhone).',
             'Membership card with QR code, Help, Space Pilot, Space Pts, Inbox.',
             'Space Pilot guide shortcut and booking history.'], ('phone',), ['new']),
         page('m-history', 'Past bookings', '過去的預訂', '/member/bookings/history', ['Past bookings, with a Book now button when empty.'], ('phone',)),
