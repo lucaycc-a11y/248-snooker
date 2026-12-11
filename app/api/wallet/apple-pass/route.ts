@@ -11,25 +11,38 @@ import { ADDRESS } from '@/lib/site/nap'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-type Booking = { start_time: string; end_time: string; table_number: number; status: string }
+type Booking = { date: string; start_time: string; end_time: string; table_number: number; status: string }
 
 const day = new Intl.DateTimeFormat('zh-HK', { timeZone: 'Asia/Hong_Kong', month: 'numeric', day: 'numeric' })
 const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Hong_Kong', hour: '2-digit', minute: '2-digit', hour12: false })
-const when = (b: Booking) =>
-  `${day.format(new Date(b.start_time))} ${clock.format(new Date(b.start_time))}–${clock.format(new Date(b.end_time))}`
+// bookings keeps a date and Hong Kong clock times in separate columns.
+const at = (date: string, time: string) => new Date(`${date}T${time}+08:00`)
+const startOf = (b: Booking) => at(b.date, b.start_time)
+const endOf = (b: Booking) => {
+  const end = at(b.date, b.end_time)
+  return end > startOf(b) ? end : new Date(end.getTime() + 86_400_000) // runs past midnight
+}
+const when = (b: Booking) => `${day.format(startOf(b))} ${clock.format(startOf(b))}–${clock.format(endOf(b))}`
 const line = (b: Booking) => `${when(b)} · ${roomName(b.table_number)}`
 
 async function loadBookings(userId: string): Promise<{ upcoming: Booking[]; past: Booking[] }> {
   const supabase = await createClient()
-  const now = new Date().toISOString()
+  const now = new Date()
+  const hkDate = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(d)
   const base = () =>
-    supabase.from('bookings').select('start_time, end_time, table_number, status').eq('user_id', userId)
+    supabase.from('bookings').select('date, start_time, end_time, table_number, status').eq('user_id', userId)
   const [next, last] = await Promise.all([
-    base().eq('status', 'confirmed').gte('end_time', now).order('start_time', { ascending: true }).limit(2),
-    base().in('status', ['confirmed', 'completed']).lt('end_time', now).order('start_time', { ascending: false }).limit(1),
+    // From yesterday, so a booking that runs past midnight still counts.
+    base().eq('status', 'confirmed').gte('date', hkDate(new Date(now.getTime() - 86_400_000)))
+      .order('date', { ascending: true }).order('start_time', { ascending: true }).limit(10),
+    base().in('status', ['confirmed', 'completed']).lte('date', hkDate(now))
+      .order('date', { ascending: false }).order('start_time', { ascending: false }).limit(10),
   ])
   if (next.error || last.error) console.error('[wallet/apple-pass] bookings:', next.error ?? last.error)
-  return { upcoming: (next.data ?? []) as Booking[], past: (last.data ?? []) as Booking[] }
+  return {
+    upcoming: ((next.data ?? []) as Booking[]).filter((b) => endOf(b) >= now).slice(0, 2),
+    past: ((last.data ?? []) as Booking[]).filter((b) => endOf(b) < now).slice(0, 1),
+  }
 }
 
 async function templateFiles(tierId: string): Promise<Record<string, Buffer>> {
