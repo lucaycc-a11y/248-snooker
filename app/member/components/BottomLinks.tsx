@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Settings, User, Shield, FileText, Trophy, type LucideIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { BrandText } from '@/components/shared/brand-text'
 
 // ════════════════════════════════════════════════════════════════════════════
 // BottomLinks — Settings / Manage Account / Safety / Legal + version
@@ -119,7 +120,7 @@ function BottomLink({ href, icon: Icon, title, subtitle, disabled = false, badge
           </div>
           <div>
             <p className="flex items-center gap-2 font-medium text-white">
-              {title}
+              <BrandText text={title} />
               {badge && (
                 <span className="rounded-full border border-white/30 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white/80">
                   {badge}
@@ -142,7 +143,7 @@ function BottomLink({ href, icon: Icon, title, subtitle, disabled = false, badge
           <Icon className="h-5 w-5 text-white" strokeWidth={1.5} />
         </div>
         <div>
-          <p className="font-medium text-white">{title}</p>
+          <p className="font-medium text-white"><BrandText text={title} /></p>
           <p className="text-xs text-white/50">{subtitle}</p>
         </div>
       </div>

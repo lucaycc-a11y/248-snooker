@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import '@/app/[locale]/value/value-s4.css';
+import { BrandText } from '@/components/shared/brand-text'
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -97,7 +98,7 @@ export default function ValueSection4() {
                 fill="black"
                 data-cms-key="valuePage.space_infinity"
               >
-                {t('space_infinity')}
+                <BrandText text={t('space_infinity')} />
               </text>
             </mask>
           </defs>

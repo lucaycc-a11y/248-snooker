@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { BrandText } from '@/components/shared/brand-text'
 
 const ROOM_IMAGES = [
   "/gallery/Space_Infinity.PNG",
@@ -59,7 +60,7 @@ export default function HomeRooms() {
               </div>
               <div className="p-5 md:p-6">
                 <p data-cms-key={`homeRooms.items.${index}.subtitle`} className="m-0 font-label text-[11px] tracking-[0.12em] text-white/45">{room.subtitle}</p>
-                <h3 data-cms-key={`homeRooms.items.${index}.title`} className="mt-2 text-xl font-semibold tracking-[-0.02em]">{room.title}</h3>
+                <h3 data-cms-key={`homeRooms.items.${index}.title`} className="mt-2 text-xl font-semibold tracking-[-0.02em]"><BrandText text={room.title} /></h3>
               </div>
             </motion.article>
           ))}

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { BrainCircuit, MonitorPlay, Trophy, Video } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAnimeReveal } from "@/lib/anime-reveal";
+import { BrandText } from '@/components/shared/brand-text'
 
 const ICONS = [BrainCircuit, MonitorPlay, Trophy, Video] as const;
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -36,7 +37,7 @@ export default function SpacePilotHomepage() {
             {t("eyebrow")}
           </p>
           <h2 data-anime-pilot-item id="space-pilot-title" data-cms-key="spacePilot.title" className="m-0 text-[clamp(2rem,5vw,4rem)] font-bold leading-[1.08] tracking-[-0.04em]">
-            {t("title")}
+            <BrandText text={t("title")} />
           </h2>
           <p data-anime-pilot-item data-cms-key="spacePilot.intro" className="mt-5 max-w-2xl text-[16px] leading-[1.75] text-black/60 md:text-[18px]">
             {t("intro")}

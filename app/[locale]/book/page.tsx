@@ -67,6 +67,7 @@ import LegalDocumentRenderer from "@/components/legal/LegalDocumentRenderer"
 import { getLegalDocument } from "@/content/legal"
 // @ts-ignore
 import confetti from "canvas-confetti"
+import { BrandText } from '@/components/shared/brand-text'
 
 function BookingPrice({ amount, struck }: { amount: number; struck?: boolean }) {
   // `struck` keeps the wrapper a plain inline box and draws the line on it
@@ -1005,7 +1006,7 @@ function SelectedPicksCard({
                   {padTime(r.startHour)} – {padTime(r.startHour + r.duration)}
                 </div>
                 <div style={{ color: tokens.colors.textFaint, fontSize: 12, marginTop: 3 }}>
-                  {getTableName(r.tableNumber, locale)} ·{" "}
+                  <BrandText text={getTableName(r.tableNumber, locale)} /> ·{" "}
                   <span style={{ color: "#fff", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
                     <BookingPrice amount={blockQuote.total} />
                   </span>
@@ -2401,7 +2402,7 @@ function Screen3({
               {t("venue") || "SPACE8"}
             </div>
             <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em", marginBottom: 4 }}>
-              {tableName}
+              <BrandText text={tableName} />
             </div>
             <div style={{ fontSize: 14, color: tokens.colors.textMuted }}>
               {t("snooker")}
@@ -2442,7 +2443,7 @@ function Screen3({
                       <span>{Number(m)}/{Number(d)} · {padTime(b.startHour)}–{padTime(blockEnd)}{blockEnd >= 24 ? " +1" : ""}</span>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: tokens.colors.textMuted, flexWrap: "wrap" }}>
-                      <span>{displayName}</span>
+                      <span><BrandText text={displayName} /></span>
                       <span style={{ color: tokens.colors.textFaint }}>·</span>
                       <span>{b.duration}{t("hours")}</span>
                     </div>

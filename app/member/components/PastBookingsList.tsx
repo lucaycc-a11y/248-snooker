@@ -7,6 +7,7 @@ import { FileText, CircleDot } from 'lucide-react'
 import { getTableName } from '@/lib/booking/constants'
 import { useLocale, useTranslations } from 'next-intl'
 import { splitMemberBookings } from '@/lib/booking/member-booking-split'
+import { BrandText } from '@/components/shared/brand-text'
 
 // ════════════════════════════════════════════════════════════════════════════
 // PastBookingsList — Upcoming + past bookings (read-only, no QR here — the
@@ -96,7 +97,7 @@ export function PastBookingsList({ userId }: Props) {
             <div className="flex items-center gap-2">
               <CircleDot className="h-5 w-5 text-white" strokeWidth={1.5} />
               <p className="font-medium text-white">
-                {booking.tableId ? getTableName(parseInt(booking.tableId), locale) : '--'}
+                {booking.tableId ? <BrandText text={getTableName(parseInt(booking.tableId), locale)} /> : '--'}
               </p>
             </div>
             {bookingDate && (

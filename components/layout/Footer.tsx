@@ -13,6 +13,7 @@ import { GUIDES_PUBLIC } from '@/lib/guides/config'
 import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
 import { useIsAdmin } from '@/lib/feature/use-is-admin'
 import { DEMO_ON_SPACE_PILOT, demoPublic } from '@/lib/feature/demo-release'
+import { BrandText } from '@/components/shared/brand-text'
 
 const WHATSAPP_URL = SITE_CONTACT.whatsappUrl
 const INSTAGRAM_URL = 'https://instagram.com/space8.com.hk'
@@ -369,7 +370,7 @@ export default function Footer() {
             <div className="footer-links-row">
               {navLinks.slice(0, legalStart).map((link) => (
                 <Link key={link.href} href={link.href} className="footer-link">
-                  {link.label}
+                  <BrandText text={link.label} />
                 </Link>
               ))}
             </div>
@@ -379,7 +380,7 @@ export default function Footer() {
             <div className="footer-links-row">
               {navLinks.slice(legalStart).map((link) => (
                 <Link key={link.href} href={link.href} className="footer-link">
-                  {link.label}
+                  <BrandText text={link.label} />
                 </Link>
               ))}
             </div>

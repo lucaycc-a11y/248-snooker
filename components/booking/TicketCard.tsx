@@ -9,6 +9,7 @@ import { tokens } from "@/app/styles/tokens"
 import { Starfield } from "@/app/[locale]/Starfield"
 import { QRCode } from "@/components/shared/QRCode"
 import { getTableName } from "@/lib/booking/constants"
+import { BrandText } from '@/components/shared/brand-text'
 
 function padTime(h: number): string {
   return String(((h % 24) + 24) % 24).padStart(2, "0") + ":00"
@@ -380,7 +381,7 @@ export function TicketCard({
             {crossDay ? tx("book.next_day_suffix") : ""}
           </div>
           <div style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", marginTop: 2 }}>
-            {dateStr} · {tableName}
+            {dateStr} · <BrandText text={tableName} />
           </div>
         </div>
         <motion.div

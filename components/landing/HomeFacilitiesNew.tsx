@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { AppleCardsCarousel } from "@/components/ui/apple-cards-carousel";
 import { Link } from "@/i18n/navigation";
 import { Reveal } from "@/components/shared/Reveal";
+import { BrandText } from '@/components/shared/brand-text'
 
 const FACILITY_IMAGES = [
   "/images/pool-table-closeup-中八桌球-香港新蒲崗.webp",
@@ -41,7 +42,7 @@ export default function HomeFacilitiesNew() {
       title: facility.title,
       caption: isSpacePilot ? (
         <>
-          {facility.title}
+          <BrandText text={facility.title} />
           <span
             style={{
               display: "inline-block",

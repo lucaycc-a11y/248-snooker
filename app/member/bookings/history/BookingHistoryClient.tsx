@@ -8,6 +8,7 @@ import { CircleDot, Calendar } from 'lucide-react'
 import { getTableName } from '@/lib/booking/constants'
 import { useLocale, useTranslations } from 'next-intl'
 import { splitMemberBookings } from '@/lib/booking/member-booking-split'
+import { BrandText } from '@/components/shared/brand-text'
 
 // ════════════════════════════════════════════════════════════════════════════
 // BookingHistoryClient — Full booking history list
@@ -125,7 +126,7 @@ export function BookingHistoryClient({ userId }: Props) {
                           <CircleDot className="h-6 w-6 text-white" strokeWidth={1.5} />
                           <div>
                             <h3 className="text-lg font-bold text-white">
-                              {booking.tableId ? getTableName(parseInt(booking.tableId), locale) : '--'}
+                              {booking.tableId ? <BrandText text={getTableName(parseInt(booking.tableId), locale)} /> : '--'}
                             </h3>
                             {bookingDate && (
                               <p className="mt-1 text-sm text-white/60">

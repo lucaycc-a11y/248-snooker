@@ -478,14 +478,14 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
             </div>
           </div>
           <button type="button" data-rv-label="" className={`${styles.label} ${styles.labelL}`} aria-label={`${rooms.infinity.name} ${rooms.infinity.zh} ${rooms.infinity.label}`} onClick={() => { touchedRef.current = true; tween(100) }}>
-            <b>{rooms.infinity.name}</b>
+            <b className="font-gt">{rooms.infinity.name}</b>
             <span>
               {rooms.infinity.zh}
               <i>{rooms.infinity.label}</i>
             </span>
           </button>
           <button type="button" data-rv-label="" className={`${styles.label} ${styles.labelR}`} aria-label={`${rooms.eternity.name} ${rooms.eternity.zh} ${rooms.eternity.label}`} onClick={() => { touchedRef.current = true; tween(0) }}>
-            <b>{rooms.eternity.name}</b>
+            <b className="font-gt">{rooms.eternity.name}</b>
             <span>
               {rooms.eternity.zh}
               <i>{rooms.eternity.label}</i>

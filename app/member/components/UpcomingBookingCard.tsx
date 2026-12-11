@@ -9,6 +9,7 @@ import { Calendar, CircleDot } from 'lucide-react'
 import { getTableName } from '@/lib/booking/constants'
 import { useLocale, useTranslations } from 'next-intl'
 import { type MemberProfile } from '@/lib/data/memberRedesignTypes'
+import { BrandText } from '@/components/shared/brand-text'
 
 // ════════════════════════════════════════════════════════════════════════════
 // UpcomingBookingCard — Next booking with QR code
@@ -126,7 +127,7 @@ export function UpcomingBookingCard({ userId, profile }: Props) {
             <div className="flex items-center gap-2">
               <CircleDot className="h-6 w-6 text-white" strokeWidth={1.5} />
               <h4 className="text-xl font-bold text-white">
-                {booking.tableId ? getTableName(parseInt(booking.tableId), locale) : '--'}
+                {booking.tableId ? <BrandText text={getTableName(parseInt(booking.tableId), locale)} /> : '--'}
               </h4>
             </div>
             {bookingDate && (

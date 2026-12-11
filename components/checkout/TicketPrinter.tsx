@@ -13,6 +13,7 @@ import type { OrderTicket } from "@/app/[locale]/book/page"
 import { MemberCardPremier } from "@/app/member/components/MemberCardPremier"
 import { AppleWalletButton } from "@/app/member/components/apple-wallet-button"
 import type { MemberProfile } from "@/lib/data/memberRedesignTypes"
+import { BrandText } from '@/components/shared/brand-text'
 
 type TicketPrinterProps = {
   orderTicket: OrderTicket | null
@@ -380,7 +381,7 @@ function OrderedTicketCard({
                 lineHeight: 1.4,
               }}
             >
-              <span className="font-gt">{start} - {end}</span> · {tableName}
+              <span className="font-gt">{start} - {end}</span> · <BrandText text={tableName} />
             </div>
           )
         })}
