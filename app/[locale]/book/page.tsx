@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   Lock,
   ShieldCheck,
-  AlertTriangle,
   CigaretteOff,
   Clock,
 } from "lucide-react"
@@ -43,6 +42,7 @@ import CheckoutWalletRow, { type WalletResult } from "@/components/checkout/Chec
 import { creditToApply } from "@/lib/checkout/credit-rule"
 import { checkoutErrorText } from "@/lib/checkout/error-text"
 import { TicketCard } from "@/components/booking/TicketCard"
+import { AdminTestOptions, type AdminTestChoice } from "@/components/booking/admin-test-options"
 import { TicketPrinter } from "@/components/checkout/TicketPrinter"
 import { getTableName, TABLE_NAMES } from "@/lib/booking/constants"
 import { createClient } from "@/lib/supabase/client"
@@ -1952,7 +1952,9 @@ function Screen3({
 
   // Admin test mode
   const [isAdmin, setIsAdmin] = useState(false)
-  const [testMode, setTestMode] = useState(false)
+  const [testChoice, setTestChoice] = useState<AdminTestChoice>("paid")
+  // Free and maintenance tests are confirmed directly, without the payment gateway.
+  const testMode = testChoice !== "paid"
   // Admin-only gateway switch. React state only — per session and per tab.
   // Never written to config, env, localStorage or sessionStorage.
   //
@@ -2012,7 +2014,7 @@ function Screen3({
       // An admin whose payment system is PaymentX gets the public checkout, which renders the
       // PaymentX "confirm price, go to KPay" step, not the admin KPay method picker.
       setAdminGateway(paySystem === "paymentx" ? "stripe" : "kpay")
-      setTestMode(false)
+      setTestChoice("paid")
     }
   }, [isAdmin, adminDevUi, adminGateway, paySystem, paySystemLoaded])
   const showPublicGateway = adminChecked && (!isAdmin || adminGateway === "stripe")
@@ -2260,7 +2262,7 @@ function Screen3({
       const res = await fetch("/api/booking/admin-test-confirm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, mode: testChoice === "maintenance" ? "maintenance" : "hidden" }),
       })
       const json = await res.json()
       if (!res.ok) {
@@ -2274,7 +2276,7 @@ function Screen3({
       setTestError((e as Error).message)
       setTestConfirming(false)
     }
-  }, [blocks, dateStr, startHour, duration, tableNumber, agreedToTerms, flagTermsRequired])
+  }, [blocks, dateStr, startHour, duration, tableNumber, agreedToTerms, flagTermsRequired, testChoice])
 
   // Free booking confirm handler (when promo brings total to $0)
   const [freeConfirming, setFreeConfirming] = useState(false)
@@ -2357,7 +2359,7 @@ function Screen3({
           // KPay mode is a real gateway test. Leaving the Test Mode toggle on
           // would make it ambiguous whether a confirmation came from KPay or
           // from the bypass, so drop the bypass when entering KPay.
-          if (g === "kpay") setTestMode(false)
+          if (g === "kpay") setTestChoice("paid")
         }}
       />
 
@@ -2747,49 +2749,10 @@ function Screen3({
             <div style={{ fontSize: 13, color: tokens.colors.textMuted }}>{isPaymentXSystem ? t("paymentx_subtitle") : (t("payment_subtitle") || "Choose your payment method")}</div>
           </div>
 
-          {/* Admin Test Mode banner. Hidden in admin KPay mode so the bypass
-              cannot be confused with a real KPay test charge. */}
+          {/* Admin test choices. Hidden in the admin KPay dev UI so the direct
+              confirm cannot be confused with a real KPay test charge. */}
           {isAdmin && !(adminDevUi && adminKpayMode) && (
-            <div
-              style={{
-                background: "rgba(255,159,10,0.08)",
-                border: "1px solid rgba(255,159,10,0.3)",
-                borderRadius: tokens.radius.input,
-                padding: "12px 16px",
-                marginBottom: 20,
-              }}
-            >
-              <label
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  cursor: "pointer",
-                  minHeight: 44,
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={testMode}
-                  onChange={(e) => setTestMode(e.target.checked)}
-                  style={{
-                    width: 18, height: 18,
-                    accentColor: "#FF9F0A",
-                    cursor: "pointer",
-                    flexShrink: 0,
-                  }}
-                />
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600, color: "#FF9F0A" }}>
-                    <AlertTriangle size={16} />
-                    TEST · {t("test_mode_label") || "不記入營收"}
-                  </div>
-                  <div style={{ fontSize: 12, color: tokens.colors.textMuted, marginTop: 2 }}>
-                    {t("test_mode_desc") || "直接確認訂單，不經支付閘道"}
-                  </div>
-                </div>
-              </label>
-            </div>
+            <AdminTestOptions value={testChoice} onChange={setTestChoice} gatewayIsTest={adminKpayMode} />
           )}
 
           {/* Payment method selection — hidden when test mode is active or when total is $0 */}
@@ -2837,7 +2800,7 @@ function Screen3({
                       type="button"
                       onClick={() => {
                         setAdminGateway("kpay")
-                        setTestMode(false)
+                        setTestChoice("paid")
                       }}
                       style={{
                         flex: 1,

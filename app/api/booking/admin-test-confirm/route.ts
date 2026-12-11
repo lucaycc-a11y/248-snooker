@@ -18,6 +18,9 @@ export async function GET() {
 // POST /api/booking/admin-test-confirm
 // Admin-only: locks the slot, creates a pending booking, then calls confirm_booking
 // RPC directly with payment_method='test', bypassing Stripe entirely.
+// Every booking is is_test (left out of revenue). `mode` decides the slot:
+//   'maintenance' — the slot shows as booked on the website
+//   'hidden' (default) — the slot stays open to everyone else
 // Body: same as /api/booking/lock — { date, startHour, duration, tableNumber }
 //       or { blocks: [{ date, startHour, duration, tableNumber }, ...] }
 type Block = { date: string; startHour: number; duration: number; tableNumber: 1 | 2 }
@@ -52,7 +55,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
     }
 
-    console.log('[admin-test-confirm] attempt', { userId: admin.userId, blocks: blocks.length })
+    const hideSlot = body?.mode !== 'maintenance'
+
+    console.log('[admin-test-confirm] attempt', { userId: admin.userId, blocks: blocks.length, hideSlot })
 
     const service = getServiceSupabase()
     const periods = await loadPeriods()
@@ -77,6 +82,7 @@ export async function POST(req: Request) {
         p_table_number: block.tableNumber,
         p_price: quote.total,
         p_lock_minutes: 15,
+        p_is_test: hideSlot,
       })
       if (lockError) {
         console.error('[admin-test-confirm] lock_failed', { message: lockError.message, block })
@@ -114,6 +120,7 @@ export async function POST(req: Request) {
           status: 'pending',
           table_number: block.tableNumber,
           is_free_booking: false,
+          is_test: true,
           order_group_id: orderGroupId,
           human_code: humanReadableCode(newId),
         })

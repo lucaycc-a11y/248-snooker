@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '1.2'
-SITE_VERSION = '8.1.8'
+GUIDE_VERSION = '1.3'
+SITE_VERSION = '8.1.9'
 UPDATED = ('11 December 2026', '2026年12月11日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.8', '8.1.7', '8.1.6', '8.1.5', '8.1.4', '8.1.3']
+WHATS_NEW = ['8.1.9', '8.1.8', '8.1.7', '8.1.6', '8.1.5', '8.1.4']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -34,7 +34,8 @@ SECTIONS = [
         page('book', 'Booking', '預約', '/book', [
             'Step 1 of 4: pick a date, then one or more start times for either room.',
             'Free, selected and booked slots are marked; longer bookings get a discount.',
-            'Then sign in, pay and receive the confirmation.'], BOTH),
+            'Then sign in, pay and receive the confirmation.',
+            'Admins only, at payment: test with the slot left open (paid or free), or a maintenance test that shows the slot as booked.'], BOTH, ['beta']),
         page('membership', 'Membership', '會員', '/membership', [
             'One membership with a QR code for the whole venue.',
             'Points: HK$1 earns 1 point, 100 points = HK$10, 100-point welcome bonus.',

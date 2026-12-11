@@ -38,6 +38,13 @@ function monthRange(year: number, month: number): { start: string; end: string; 
   return { start, end, daysInMonth }
 }
 
+// Real bookings, plus test bookings that block a slot on the website (maintenance test).
+function takesTheSlot(row: Row): boolean {
+  if (row.is_test !== true) return true
+  const slot: unknown = Array.isArray(row.slots) ? row.slots[0] : row.slots
+  return typeof slot === 'object' && slot !== null && 'is_test' in slot && slot.is_test === false
+}
+
 export async function getMonthDensity(year: number, month: number): Promise<DayDensity[]> {
   const { start, end, daysInMonth } = monthRange(year, month)
   const service = getServiceSupabase()
@@ -50,12 +57,11 @@ export async function getMonthDensity(year: number, month: number): Promise<DayD
   try {
     const { data } = await service
       .from('bookings')
-      .select('date, duration_hours')
-      .eq('is_test', false)
+      .select('date, duration_hours, is_test, slots(is_test)')
       .eq('status', 'confirmed')
       .gte('date', start)
       .lte('date', end)
-    const rows = (data ?? []) as Row[]
+    const rows = ((data ?? []) as unknown as Row[]).filter(takesTheSlot)
     for (const r of rows) {
       const date = str(r, ['date'])
       if (!date || !byDay.has(date)) continue
@@ -94,14 +100,13 @@ export async function getDayTimeline(date: string): Promise<CalendarBooking[]> {
   try {
     const { data, error } = await service
       .from('bookings')
-      .select('id, human_code, booking_reference, table_number, start_time, end_time, status, users(email, display_name)')
+      .select('id, human_code, booking_reference, table_number, start_time, end_time, status, is_test, slots(is_test), users(email, display_name)')
       .eq('date', date)
-      .eq('is_test', false)
       .eq('status', 'confirmed')
       .order('start_time', { ascending: true })
     if (error) throw error
 
-    const rows = (data ?? []) as unknown as Row[]
+    const rows = ((data ?? []) as unknown as Row[]).filter(takesTheSlot)
     return rows.map((r) => {
       const usersField = r.users
       const userInfo = Array.isArray(usersField) ? (usersField[0] as Row | undefined) : (usersField as Row | null)
@@ -122,12 +127,11 @@ export async function getDayTimeline(date: string): Promise<CalendarBooking[]> {
     try {
       const { data } = await service
         .from('bookings')
-        .select('id, human_code, booking_reference, table_number, start_time, end_time, status, user_id')
+        .select('id, human_code, booking_reference, table_number, start_time, end_time, status, user_id, is_test, slots(is_test)')
         .eq('date', date)
-        .eq('is_test', false)
       .eq('status', 'confirmed')
         .order('start_time', { ascending: true })
-      const rows = (data ?? []) as Row[]
+      const rows = ((data ?? []) as unknown as Row[]).filter(takesTheSlot)
 
       const userIds = Array.from(new Set(rows.map((r) => r.user_id).filter((v): v is string => typeof v === 'string')))
       let usersById = new Map<string, { email: string | null; display_name: string | null }>()
