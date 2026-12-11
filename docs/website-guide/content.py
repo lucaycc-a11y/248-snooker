@@ -34,8 +34,7 @@ SECTIONS = [
         page('book', 'Booking', '預約', '/book', [
             'Step 1 of 4: pick a date, then one or more start times for either room.',
             'Free, selected and booked slots are marked; longer bookings get a discount.',
-            'Then sign in, pay and receive the confirmation.',
-            'Admins only, at payment: test with the slot left open (paid or free), or a maintenance test that shows the slot as booked.'], BOTH, ['beta']),
+            'Then sign in, pay and receive the confirmation. Admins can test: slot left open, or shown as booked.'], BOTH),
         page('membership', 'Membership', '會員', '/membership', [
             'One membership with a QR code for the whole venue.',
             'Points: HK$1 earns 1 point, 100 points = HK$10, 100-point welcome bonus.',
