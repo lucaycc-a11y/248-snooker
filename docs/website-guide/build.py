@@ -179,8 +179,8 @@ def build_html():
     parts, toc = [], []
 
     cover = (f'<section class="sheet cover"><div class="glow"></div><img class="logo" src="{uri(ROOT / "public/logos/logo-white-horizontal.svg")}">'
-             f'<div class="title">WEBSITE<br>GUIDE</div><p>Every page of space8.com.hk: screenshots, the name of each part, and what changed.</p>'
-             f'<p class="czh">SPACE8 網站指南</p><div class="pill">Updated {C.UPDATED[0]} · 更新日期 {C.UPDATED[1]}</div>'
+             f'<div class="title">WEBSITE<br>GUIDE</div><div class="vline">v{C.GUIDE_VERSION} · {C.UPDATED[0]}</div><p>Every page of space8.com.hk: screenshots, the name of each part, and what changed.</p>'
+             f'<p class="czh">SPACE8 網站指南</p><div class="pill">指南版本 v{C.GUIDE_VERSION} · 更新日期 {C.UPDATED[1]}</div>'
              f'<div class="cfoot">SPACE8 · INTERNAL · GUIDE V{C.GUIDE_VERSION} · WEBSITE V{C.SITE_VERSION}</div></section>')
 
     n = 1
@@ -240,7 +240,7 @@ def build_html():
         items += ''.join(f'<div class="t2"><span class="num">{a}</span><span>{e(b)} {badges(d)}</span><span class="pg" data-for="{c}"></span></div>' for a, b, c, d in subs)
     contents = sheet('<h1>CONTENTS</h1><div class="zh">目錄</div><div class="rule"></div>' + items)
 
-    return (f'<!doctype html><meta charset="utf-8"><style>{css()}</style>' + cover + contents + ''.join(parts))
+    return (f'<!doctype html><meta charset="utf-8"><title>SPACE8 Website Guide v{C.GUIDE_VERSION} · {C.UPDATED[0]}</title><style>{css()}</style>' + cover + contents + ''.join(parts))
 
 
 def css():

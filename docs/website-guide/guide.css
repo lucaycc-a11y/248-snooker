@@ -87,6 +87,7 @@ table.gloss td { padding: 1.2mm 1.5mm; font-size: 8.6pt }
 .cover > :not(.glow) { position: relative }
 .cover .logo { width: 82mm; margin-bottom: 16mm }
 .cover .title { font-family: 'Good'; font-size: 52pt; line-height: 1.1; margin-bottom: 8mm }
+.cover .vline { font-size: 18pt; font-weight: 700; margin: -3mm 0 8mm; color: #d3f5de }
 .cover p { font-size: 12.5pt; margin: 1mm 0; max-width: 130mm }
 .cover .czh { color: #d3f5de; font-size: 15pt }
 .cover .pill { border: .4mm solid rgba(255,255,255,.55); border-radius: 10mm; padding: 2.4mm 5mm; margin-top: 12mm; font-size: 10pt }
