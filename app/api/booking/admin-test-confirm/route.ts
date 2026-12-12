@@ -121,6 +121,7 @@ export async function POST(req: Request) {
           table_number: block.tableNumber,
           is_free_booking: false,
           is_test: true,
+          door_visible: !hideSlot, // maintenance test: the door controller receives it
           order_group_id: orderGroupId,
           human_code: humanReadableCode(newId),
         })

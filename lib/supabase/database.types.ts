@@ -608,6 +608,7 @@ export type Database = {
           human_code: string | null
           id: string
           is_free_booking: boolean | null
+          door_visible: boolean
           is_test: boolean
           member_code: string | null
           order_group_id: string | null
@@ -654,6 +655,7 @@ export type Database = {
           human_code?: string | null
           id?: string
           is_free_booking?: boolean | null
+          door_visible?: boolean
           is_test?: boolean
           member_code?: string | null
           order_group_id?: string | null
@@ -700,6 +702,7 @@ export type Database = {
           human_code?: string | null
           id?: string
           is_free_booking?: boolean | null
+          door_visible?: boolean
           is_test?: boolean
           member_code?: string | null
           order_group_id?: string | null

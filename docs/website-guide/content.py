@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '1.6'
-SITE_VERSION = '8.1.15'
+GUIDE_VERSION = '1.7'
+SITE_VERSION = '8.1.16'
 UPDATED = ('11 December 2026', '2026年12月11日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -212,7 +212,7 @@ EMAIL_BOXES = [
 # Admin daily tasks: (title, 中文, steps)
 TASKS = [
     ('Make a test booking', '測試預訂', ['Book as usual on /book while signed in as admin.',
-        'At payment choose 不佔時段 (slot stays open) then 付費 or 免費, or choose 維修測試 (slot shows as booked, no payment).',
+        'At payment choose 不佔時段 (slot stays open) then 付費 or 免費, or choose 維修測試 (slot shows as booked and syncs to the door system, no payment).',
         'Check the confirmation e-mail. Test bookings are not counted in revenue.']),
     ('Add a booking by hand', '手動新增預約', ['Open Today or Bookings.', 'Add the booking and check it on the Calendar.']),
     ('Block a table', '封枱', ['Open Block a table (/admin/maintenance).', 'Choose the room and time, or schedule maintenance.']),
