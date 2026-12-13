@@ -147,7 +147,7 @@ BOXES = {
     'm-pilot': [
         B(16, 86, 374, 155, 'Guide banner', '指南橫幅', 'Link to the user guide.'),
         B(14, 172, 335, 197, 'Section title', '區塊標題', 'Score records, marked BETA.'),
-        B(16, 222, 374, 271, 'Segmented control', '分段切換', 'Overview, matches, highlights and photos.'),
+        B(16, 222, 374, 271, 'Segmented control', '分段切換', 'Overview, matches and photos.'),
         B(16, 291, 374, 484, 'Stat tiles', '戰績方格', 'Matches, wins, win rate, longest streak.'),
         B(16, 505, 374, 584, 'Top opponent card', '最常對手卡', 'Who you play most.'),
         B(16, 604, 374, 838, 'AI analysis card', 'AI 分析卡', 'Written summary and tips; can be re-run.'),

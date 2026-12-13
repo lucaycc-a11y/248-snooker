@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '1.7'
-SITE_VERSION = '8.1.16'
-UPDATED = ('11 December 2026', '2026年12月11日')
+GUIDE_VERSION = '1.8'
+SITE_VERSION = '8.1.17'
+UPDATED = ('13 December 2026', '2026年12月13日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -68,7 +68,7 @@ SECTIONS = [
     ]),
     dict(id='member', title='Member Area', zh='會員專區', intro='Signed-in members, phone view. All names and numbers shown are demo data.', pages=[
         page('m-home', 'Member home', '會員主頁', '/member', [
-            'Admins also see Add to Apple Wallet (beta) under the card, here and after booking.',
+            'Admins also see Add to Apple Wallet (beta) under the card, here and after booking. The account menu has a Space Pilot item (admins).',
             'Membership card with QR code, Help, Space Pilot, Space Pts, Inbox.',
             'Space Pilot guide shortcut and booking history.'], ('phone',), ['new']),
         page('m-history', 'Past bookings', '過去的預訂', '/member/bookings/history', ['Past bookings, with a Book now button when empty.'], ('phone',)),
@@ -79,7 +79,7 @@ SECTIONS = [
         page('m-inbox', 'Inbox', '收件匣', '/member/inbox', ['Notices: all, wallet, offers and system.'], ('phone',)),
         page('m-pilot', 'My Space Pilot', '我的戰績', '/member/pilot', [
             'Totals, win rate, streak, top opponent and AI match analysis.',
-            'Tabs: overview, matches, highlights and photos.'], ('phone',), ['new', 'beta']),
+            'Tabs: overview, matches and photos. Matches has quick buttons for multi-player and two-player records.'], ('phone',), ['new', 'beta']),
         page('m-settings', 'Settings', '設定', '/member/settings', [
             'Profile, reminder switches and sign out.',
             'Language buttons (admins only for now).'], ('phone',), ['new']),

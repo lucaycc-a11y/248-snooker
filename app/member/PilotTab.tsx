@@ -6,7 +6,6 @@ import type { PilotMatch, PilotStats } from "@/lib/member/pilot-rpc";
 import PilotCoach from "./PilotCoach";
 import PilotInsights from "./PilotInsights";
 import PilotRotations from "./PilotRotations";
-import PilotClips from "./PilotClips";
 import { renderPosterBlob } from "./pilot-poster";
 import { PILOT_URLS, pilotCached, pilotFetch, prefetchPilot } from "@/lib/member/pilot-fetch";
 import { useIsAdmin } from "@/lib/feature/use-is-admin";
@@ -259,9 +258,24 @@ export default function PilotTab() {
 
       {tab === "matches" ? (
       <>
-      <PilotRotations key={`PilotRotations-${rev}`} />
+      <div style={{ display: "flex", gap: 8 }}>
+        {([["pilot-multi", t("quick_multi")], ["pilot-duo", t("quick_duo")]] as const).map(([target, label]) => (
+          <button
+            key={target}
+            type="button"
+            onClick={() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            style={{ flex: 1, minHeight: 40, borderRadius: 999, border: "1px solid rgba(255,255,255,0.16)", background: "rgba(255,255,255,0.06)", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <section style={CARD_STYLE} aria-label={t("records")}>
+      <div id="pilot-multi" style={{ scrollMarginTop: 130 }}>
+        <PilotRotations key={`PilotRotations-${rev}`} />
+      </div>
+
+      <section id="pilot-duo" style={{ ...CARD_STYLE, scrollMarginTop: 130 }} aria-label={t("records")}>
         <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>{t("records")}</h3>
         {data.matches.length === 0 ? (
           <p style={{ margin: 0, color: "rgba(255,255,255,0.65)", fontSize: 14 }}>{t("empty_matches")}</p>
@@ -336,8 +350,6 @@ export default function PilotTab() {
 
       {tab === "media" ? (
       <>
-      <PilotClips />
-
       <section style={CARD_STYLE} aria-label={t("photos")}>
         <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>{t("photos")}</h3>
         <p style={{ margin: "0 0 12px", fontSize: 12, color: "rgba(255,255,255,0.6)" }}>{t("photos_private")}</p>

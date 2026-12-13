@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 import { motion, AnimatePresence } from "framer-motion"
-import { User, LogOut, UserCircle, Settings, ShieldCheck } from "lucide-react"
+import { User, LogOut, UserCircle, Settings, ShieldCheck, Target } from "lucide-react"
 import { useTranslations, useLocale } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
 import { createClient } from "@/lib/supabase/client"
@@ -179,6 +179,11 @@ export function AccountMenu({
       <a href="/member" style={menuItemStyle} role="menuitem" data-cms-key="nav.my_account">
         <UserCircle size={17} /> {t("my_account")}
       </a>
+      {isAdmin && (
+        <a href="/member/pilot" style={{ ...menuItemStyle, fontFamily: "'Good Times', sans-serif", letterSpacing: "0.04em" }} role="menuitem" data-cms-key="nav.space_pilot_menu">
+          <Target size={17} /> {t("space_pilot_menu")}
+        </a>
+      )}
       <a href="/member/settings" style={menuItemStyle} role="menuitem" data-cms-key="nav.settings">
         <Settings size={17} /> {t("settings")}
       </a>
