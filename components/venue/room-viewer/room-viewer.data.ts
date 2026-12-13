@@ -226,7 +226,7 @@ export const ROOM_VIEWER_DATA: RoomViewerData = {
       id: 'pilot',
       name: '科技體驗',
       main: 'AI 智能對戰管家',
-      tag: '敬請期待',
+      tag: '即將推出',
       pilot: {
         image: IPAD,
         intro: '一套聰明的自助體驗，讓每個球室，每個球局與每一位會員都有更順暢的體驗。',
@@ -234,7 +234,7 @@ export const ROOM_VIEWER_DATA: RoomViewerData = {
           { icon: 'spark', name: 'AI 對戰系統', desc: '系統會推薦最適合公平的賽制，從雙人對戰到三五好友都有最適合的玩法。' },
           { icon: 'timer', name: '計分系統', desc: '自帶計分，計時，紅藍對戰雙方清晰醒目，隔著半個包廂也看得一清二楚。' },
           { icon: 'bars', name: '戰績自動累積', desc: '每一場勝負寫入個人總勝場，紀錄你的勝利時刻！' },
-          { icon: 'play', name: '高清入球回放', desc: '完整球局可以在對戰結束後回放，回看精彩入球。', tag: '敬請期待' },
+          { icon: 'play', name: '高清入球回放', desc: '完整球局可以在對戰結束後回放，回看精彩入球。', tag: '即將推出' },
         ],
       },
     },

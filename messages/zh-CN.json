@@ -462,7 +462,7 @@
     "cta_member_label": "加入会员",
     "by_author": "作者",
     "coming_soon_title": "即将推出",
-    "coming_soon_body": "我们正在准备精彩内容，敬请期待。",
+    "coming_soon_body": "我们正在准备精彩内容，即将推出。",
     "newsletter_placeholder": "输入邮箱订阅更新",
     "newsletter_button": "订阅",
     "back_to_blog": "返回 Blog",
@@ -635,14 +635,14 @@
     "outro_cta_line1_part1": "一键预订专属球台，",
     "outro_cta_line1_part2": "随时随地开局。",
     "outro_cta_line2": "由预订、付款到入场，全程自助，无需等候。",
-    "hero_coming_soon": "敬请期待",
+    "hero_coming_soon": "即将推出",
     "hero_description_full": "好的中式桌球室不应有多余干扰。SPACE8 自助无烟中式桌球独立球室。随时随地，网上预订专属球台。由预订、付款到入场，全程自助，无需等候。",
     "hero_point_professional_description": "精选桌球台・比赛球",
     "hero_point_professional_title": "专业",
     "hero_point_space_description": "特调灯光和氛围。\n独立球室，无多余干扰。",
     "hero_point_space_title": "空间",
     "hero_point_technology_description": "网上预订，自助入场。\nAI 智能对战管家",
-    "hero_point_technology_tag": "敬请期待",
+    "hero_point_technology_tag": "即将推出",
     "hero_point_technology_title": "科技",
     "hero_about_prefix": "关于",
     "wheel_tr": {
@@ -2200,7 +2200,7 @@
         "body": "每一场胜负写入个人总胜场，记录你的胜利时刻！"
       },
       {
-        "title": "高清进球回放（敬请期待）",
+        "title": "高清进球回放（即将推出）",
         "body": "完整球局可以在对战结束后回放，回看精彩进球"
       }
     ],
@@ -2208,7 +2208,7 @@
     "space_subtitle": "自助入场，无烟环境，专为桌球而设",
     "stat_label": "Space Pilot 智能管家",
     "stat_label_text": "AI 赛制推荐与即时计分系统",
-    "stat_main": "敬请期待",
+    "stat_main": "即将推出",
     "stat_footnote": "功能开发中，详情将于日后公布",
     "section_body": "空格",
     "admin_cta": "探索 Space Pilot（Beta）",
@@ -3716,7 +3716,7 @@
               "name": "战绩自动累积"
             }
           },
-          "tag": "敬请期待"
+          "tag": "即将推出"
         }
       },
       "slider_hint": "拖动滑杆以观看两间球室",
@@ -4042,7 +4042,7 @@
     "gallery_aria": "Space8 场地相片",
     "view_details": "查看详情",
     "close": "关闭",
-    "coming_soon": "敬请期待"
+    "coming_soon": "即将推出"
   },
   "a11y": {
     "prev_month": "上一个月",

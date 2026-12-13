@@ -462,7 +462,7 @@
     "cta_member_label": "加入會員",
     "by_author": "作者",
     "coming_soon_title": "即將推出",
-    "coming_soon_body": "我們正在準備精彩內容，敬請期待。",
+    "coming_soon_body": "我們正在準備精彩內容，即將推出。",
     "newsletter_placeholder": "輸入郵箱訂閱更新",
     "newsletter_button": "訂閱",
     "back_to_blog": "返回 Blog",
@@ -632,13 +632,13 @@
     ],
     "hero_description": "好的中式桌球室不應有多餘干擾。",
     "hero_description_full": "好的中式桌球室不應有多餘干擾。SPACE8 自助無煙中式桌球獨立球室。隨時隨地，網上預訂專屬球枱。由預訂、付款到入場，全程自助，毋需等候。",
-    "hero_coming_soon": "敬請期待",
+    "hero_coming_soon": "即將推出",
     "wheel_section_description": "好的中式桌球室不應有多餘干擾。",
     "hero_point_professional_title": "專業",
     "hero_point_professional_description": "精選桌球枱・比賽球",
     "hero_point_technology_title": "科技",
     "hero_point_technology_description": "網上預訂，自助入場。\nAI 智能對戰管家",
-    "hero_point_technology_tag": "敬請期待",
+    "hero_point_technology_tag": "即將推出",
     "hero_point_space_title": "空間",
     "hero_point_space_description": "特調燈光和氛圍。\n獨立球室，無多餘干擾。",
     "outro_cta_line1_part1": "一鍵預訂專屬球臺，",
@@ -2091,7 +2091,7 @@
         "body": "每一場勝負寫入個人總勝場，記錄你的勝利時刻！"
       },
       {
-        "title": "高清進球回放（敬請期待）",
+        "title": "高清進球回放（即將推出）",
         "body": "完整球局可以在對戰結束後回放，回看精彩進球"
       }
     ],
@@ -2099,7 +2099,7 @@
     "space_subtitle": "自助入場，無煙環境，專為桌球而設",
     "stat_label": "Space Pilot 智能管家",
     "stat_label_text": "Space Pilot 智能管家",
-    "stat_main": "敬請期待",
+    "stat_main": "即將推出",
     "stat_footnote": "功能開發中，詳情將於日後公佈",
     "section_body": "空格",
     "admin_cta": "探索 Space Pilot（Beta）",
@@ -3612,7 +3612,7 @@
         "technology": {
           "label": "科技體驗",
           "main": "AI 智能對戰管家",
-          "tag": "敬請期待",
+          "tag": "即將推出",
           "intro": "一套聰明的自助體驗，讓每個球室，每個球局與每一位會員都有更順暢的體驗。",
           "points": {
             "ai": {
@@ -3941,7 +3941,7 @@
     "compare_hint": "左右拖動，比較兩個包廂",
     "compare_value": "Space Infinity 顯示 {percent}%",
     "gallery_aria": "Space8 場地相片",
-    "coming_soon": "敬請期待"
+    "coming_soon": "即將推出"
   },
   "imageAlts": {
     "orbit_infinity": "Space Infinity 包廂內部全景",
