@@ -13,10 +13,18 @@ import {
   venueAddressBlockHtml,
   toBookingEmailLocale,
   escapeHtml,
+  MAP_FILE,
+  MAP_CONTENT_ID,
+  WALLET_BADGE_FILE,
+  WALLET_CONTENT_ID,
+  mapRemoteUrl,
+  walletRemoteUrl,
   BOOKING_EMAIL_COPY,
   type EmailLocale,
 } from './templates/booking-confirmation'
 import { renderMemberCardImage } from './member-card-image'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 import { isWalletEnabled } from '@/lib/wallet/apple-gate'
 import { SITE_CONTACT } from '@/lib/site/contact'
 import { ADDRESS, MAPS_URL } from '@/lib/site/nap'
@@ -307,8 +315,31 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     }
   }
 
+  // Entrance map and wallet badge are inline too: Gmail and others do not load
+  // remote images until the reader allows it. Reading a file can fail; then the
+  // public URL is used instead.
+  const emailAsset = async (file: string) => readFile(path.join(process.cwd(), 'assets', 'email', file))
+  let mapSrc = mapRemoteUrl(locale)
+  try {
+    attachments.push({ filename: 'space8-map.jpg', content: await emailAsset(MAP_FILE[locale]), contentType: 'image/jpeg', inlineContentId: MAP_CONTENT_ID })
+    mapSrc = `cid:${MAP_CONTENT_ID}`
+  } catch (mapErr) {
+    console.error('[template-send] map attachment failed, using remote image', { bookingId, error: mapErr instanceof Error ? mapErr.message : String(mapErr) })
+  }
+
   // Apple Wallet is in beta: super admins and listed beta members only.
-  const walletButtonHtml = (await isWalletEnabled(booking.user_id)) ? bookingConfirmationWalletButtonHtml(locale) : ''
+  let walletButtonHtml = ''
+  if (await isWalletEnabled(booking.user_id)) {
+    walletButtonHtml = bookingConfirmationWalletButtonHtml(locale)
+    if (locale !== 'en') {
+      try {
+        attachments.push({ filename: 'space8-wallet-badge.png', content: await emailAsset(WALLET_BADGE_FILE), contentType: 'image/png', inlineContentId: WALLET_CONTENT_ID })
+      } catch (walletErr) {
+        console.error('[template-send] wallet badge attachment failed, using remote image', { bookingId, error: walletErr instanceof Error ? walletErr.message : String(walletErr) })
+        walletButtonHtml = walletButtonHtml.replace(`cid:${WALLET_CONTENT_ID}`, walletRemoteUrl())
+      }
+    }
+  }
 
   // Booking detail URL — link to member dashboard
   const bookingDetailUrl = `https://space8.com.hk/member`
@@ -339,6 +370,7 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     '{{humanCode}}': booking.human_code ?? '',
     '{{qrImageHtml}}': qrImageHtml,
     '{{walletButtonHtml}}': walletButtonHtml,
+    '{{mapSrc}}': mapSrc,
     '{{totalPrice}}': String(totalPrice),
     '{{paymentMethod}}': paymentMethodDisplay,
     '{{paymentMethodIconHtml}}': paymentMethodIconHtml,
@@ -387,6 +419,10 @@ export async function sendBookingConfirmation(bookingId: string): Promise<{ emai
       .replace(bookingConfirmationMemberCardHtml(QR_CONTENT_ID, locale), fallback)
       .replace(bookingConfirmationQrImageHtml(QR_CONTENT_ID, locale), fallback)
     attachments = []
+    // The other inline images go too, so point them back at the public site.
+    html = html
+      .replace(`cid:${MAP_CONTENT_ID}`, mapRemoteUrl(locale))
+      .replace(`cid:${WALLET_CONTENT_ID}`, walletRemoteUrl())
     result = await resend.emails.send({ from, to, subject, html })
   }
 

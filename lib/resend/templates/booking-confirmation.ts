@@ -47,9 +47,16 @@ export const BOOKING_EMAIL_COPY: Record<EmailLocale, Copy> = {
   },
 }
 
-const MAP_FILE: Record<EmailLocale, string> = {
+export const MAP_FILE: Record<EmailLocale, string> = {
   'zh-HK': 's8-map-email.jpg', 'zh-CN': 's8-map-email-zh-cn.jpg', en: 's8-map-email-en.jpg',
 }
+
+/** Wallet badge file (Chinese artwork) and the cid names used for inline images. */
+export const WALLET_BADGE_FILE = 'add-to-apple-wallet-zh-hk.png'
+export const MAP_CONTENT_ID = 'space8-map'
+export const WALLET_CONTENT_ID = 'space8-wallet-badge'
+export const mapRemoteUrl = (locale: EmailLocale) => `https://space8.com.hk/images/venue/${MAP_FILE[locale]}`
+export const walletRemoteUrl = () => `https://space8.com.hk/wallet/${WALLET_BADGE_FILE}`
 
 export const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -66,7 +73,7 @@ export const bookingConfirmationWalletButtonHtml = (locale: EmailLocale) => {
   const link = 'https://space8.com.hk/api/wallet/apple-pass'
   const inner = locale === 'en'
     ? `<a href="${link}" style="display:inline-block;background-color:#000000;border:1px solid #6b6b6b;border-radius:10px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;padding:12px 22px;">Add to Apple Wallet</a>`
-    : `<a href="${link}" style="display:inline-block;text-decoration:none;"><img src="https://space8.com.hk/wallet/add-to-apple-wallet-zh-hk.png" alt="加至 Apple 銀包" height="48" style="display:block;height:48px;width:auto;border:0;" /></a>`
+    : `<a href="${link}" style="display:inline-block;text-decoration:none;"><img src="cid:${WALLET_CONTENT_ID}" alt="加至 Apple 銀包" height="48" style="display:block;height:48px;width:auto;border:0;" /></a>`
   return `<div style="margin-top:16px;">${inner}<div style="color:#8a8a8a;font-size:10px;font-weight:700;letter-spacing:2px;margin-top:6px;">BETA</div></div>`
 }
 
@@ -122,7 +129,7 @@ ${row(c.total, 'HK${{totalPrice}}', true)}
 </table>
 <div style="text-align:center;margin-top:18px;"><a href="{{bookingDetailUrl}}" style="display:block;background-color:#22c55e;color:#000000;font-size:15px;font-weight:700;text-decoration:none;padding:14px;border-radius:12px;">${c.viewBooking}</a></div>`)}
 ${section(`${heading(c.address)}{{venueAddressBlockHtml}}<a href="{{googleMapsUrl}}" style="color:#22c55e;font-size:13px;font-weight:600;text-decoration:none;">${c.maps}</a>
-<div style="margin-top:20px;">${heading(c.findUs)}<img src="https://space8.com.hk/images/venue/${MAP_FILE[locale]}" alt="${c.mapAlt}" width="440" style="display:block;width:100%;max-width:440px;height:auto;border-radius:12px;border:0;margin-bottom:12px;" />
+<div style="margin-top:20px;">${heading(c.findUs)}<img src="{{mapSrc}}" alt="${c.mapAlt}" width="440" style="display:block;width:100%;max-width:440px;height:auto;border-radius:12px;border:0;margin-bottom:12px;" />
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${step(1, c.step1, c.step1d)}${step(2, c.step2, c.step2d)}${step(3, c.step3, c.step3d)}</table></div>`)}
 <tr><td style="text-align:center;padding:12px 0 0;">
   <p style="color:#8a8a8a;font-size:13px;margin:0 0 16px;">${c.help} <a href="https://wa.me/{{whatsappNumber}}" style="color:#25d366;font-weight:600;text-decoration:none;">${c.whatsapp}</a></p>
