@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ENABLED_LOCALES } from '@/i18n/enabled-locales'
+import { liquidGlassMenu } from '@/lib/ui/liquid-glass'
 
 // Each language is always written in its own script, whatever the page language is.
 const NAMES: Record<string, string> = { 'zh-HK': '繁體中文', 'zh-CN': '简体中文', en: 'English' }
@@ -37,11 +39,13 @@ export function LanguageList({ current, onSelect, className = '', tone = 'dark' 
 export function LanguageMenu({ current, onSelect, color, className = '' }: Props & { color: string; className?: string }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null)
 
   useEffect(() => {
     if (!open) return
     const outside = (event: Event) => {
-      if (event.target instanceof Node && !box.current?.contains(event.target)) setOpen(false)
+      if (event.target instanceof Node && !box.current?.contains(event.target) && !list.current?.contains(event.target)) setOpen(false)
     }
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
@@ -61,14 +65,22 @@ export function LanguageMenu({ current, onSelect, color, className = '' }: Props
         aria-label="Switch language"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          if (!open && box.current) {
+            const r = box.current.getBoundingClientRect()
+            setAnchor({ top: r.bottom + 10, right: Math.max(12, window.innerWidth - r.right) })
+          }
+          setOpen((value) => !value)
+        }}
         className={`min-h-9 min-w-9 rounded-full px-2 text-[13px] font-semibold ${className}`}
         style={{ color }}
       >
         {SHORT[current] ?? current}
       </button>
-      {open ? (
-        <ul role="menu" className="absolute right-0 top-full z-[60] mt-2 min-w-36 rounded-2xl border border-white/15 bg-[#10131a] p-1.5 shadow-2xl">
+      {open && anchor && typeof document !== 'undefined'
+        ? createPortal(
+        // Portaled to <body>: the nav pill has its own backdrop-filter, which would stop this panel blurring the page behind it.
+        <ul ref={list} role="menu" className="fixed z-[200] min-w-36 rounded-2xl p-1.5" style={{ ...liquidGlassMenu(), top: anchor.top, right: anchor.right }}>
           {ENABLED_LOCALES.map((code) => (
             <li key={code} role="none">
               <button
@@ -80,15 +92,17 @@ export function LanguageMenu({ current, onSelect, color, className = '' }: Props
                   setOpen(false)
                   if (code !== current) onSelect(code)
                 }}
-                className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-sm ${code === current ? 'font-bold text-[#25D366]' : 'text-white'}`}
+                className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-sm transition-colors ${code === current ? 'bg-white/10 font-bold text-[#25D366]' : 'text-white hover:bg-white/10'}`}
               >
                 {NAMES[code] ?? code}
                 {code === current ? <span aria-hidden>✓</span> : null}
               </button>
             </li>
           ))}
-        </ul>
-      ) : null}
+        </ul>,
+        document.body,
+      )
+        : null}
     </div>
   )
 }

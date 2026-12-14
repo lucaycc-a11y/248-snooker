@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '1.9'
-SITE_VERSION = '8.1.18'
-UPDATED = ('13 December 2026', '2026年12月13日')
+GUIDE_VERSION = '2.0'
+SITE_VERSION = '8.1.19'
+UPDATED = ('14 December 2026', '2026年12月14日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
