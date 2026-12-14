@@ -23,7 +23,7 @@ const endOf = (b: Booking) => {
   return end > startOf(b) ? end : new Date(end.getTime() + 86_400_000) // runs past midnight
 }
 const when = (b: Booking) => `${day.format(startOf(b))} ${clock.format(startOf(b))}–${clock.format(endOf(b))}`
-const line = (b: Booking) => `${when(b)} · ${roomName(b.table_number)}`
+const line = (b: Booking) => `${when(b)} · ${roomName(b.table_number, 'zh-HK')}`
 
 async function loadBookings(userId: string): Promise<{ upcoming: Booking[]; past: Booking[] }> {
   const supabase = await createClient()
@@ -113,7 +113,7 @@ export async function GET(req: NextRequest) {
     const none = 'NONE_VALUE'
     const header = [{ key: 'member', label: 'MEMBER_LABEL', value: member.displayName }]
     const nextField = { key: 'next', label: 'NEXT_LABEL', value: next ? when(next) : none, changeMessage: '%@' }
-    const roomField = { key: 'room', label: 'ROOM_LABEL', value: next ? roomName(next.table_number) : '—' }
+    const roomField = { key: 'room', label: 'ROOM_LABEL', value: next ? roomName(next.table_number, 'zh-HK') : '—' }
     const afterField = { key: 'after', label: 'AFTER_LABEL', value: after ? when(after) : '—' }
     const lastField = { key: 'last', label: 'LAST_LABEL', value: past[0] ? line(past[0]) : '—' }
     const backFields = [
