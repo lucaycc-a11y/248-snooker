@@ -307,7 +307,7 @@ function MemberCtaButton() {
       style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 52, padding: "0 28px", borderRadius: 999, background: "#22C55E", color: "#04130A", fontSize: 16, fontWeight: 600, textDecoration: "none" }}
     >
       {t("memberCta")}
-      <span aria-hidden>→</span>
+      <span aria-hidden className="ui-arrow">→</span>
     </a>
   );
 }
@@ -681,7 +681,7 @@ function Features() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <div style={{ fontFamily: HEADING, fontSize: 12, letterSpacing: "0.2em", color: GREEN }}>{it.n}</div>
+            <div className="ui-num" style={{ fontFamily: HEADING, fontSize: 12, letterSpacing: "0.2em", color: GREEN }}>{it.n}</div>
           </div>
           <div style={{ marginTop: 40, fontSize: 22, fontWeight: 700, letterSpacing: "-0.01em", color: INK }}>{it.title}</div>
           <div style={{ marginTop: 10, fontSize: 15, lineHeight: 1.7, color: SUBTLE }}>{it.body}</div>

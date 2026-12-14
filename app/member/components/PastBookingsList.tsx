@@ -134,7 +134,7 @@ export function PastBookingsList({ userId }: Props) {
             href="/member/bookings/history"
             className="-my-2 py-2 px-1 text-xs text-white/60 transition-colors hover:text-white"
           >
-            {t('past_bookings.view_all')} →
+            {t('past_bookings.view_all')}<span aria-hidden className="ui-arrow"> →</span>
           </a>
         </div>
       </div>

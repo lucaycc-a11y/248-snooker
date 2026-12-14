@@ -1174,7 +1174,7 @@ function QuickActionCard({ icon, label, value, accent, onClick }: {
       {onClick && (
         <div style={{ fontSize: 12, color: GREEN, marginTop: 8, display: "flex", alignItems: "center", gap: 2 }}>
           {t("quick_view_details")}
-          <span aria-hidden="true">→</span>
+          <span aria-hidden="true" className="ui-arrow">→</span>
         </div>
       )}
     </div>
