@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     siteName: "SPACE8",
     images: [
       {
-        url: "/og-image.png",
+        url: "/images/og-image-中八桌球-香港新蒲崗.png",
         width: 1200,
         height: 630,
         alt: "SPACE8",
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "SPACE8",
     description: "香港新蒲崗自助中式桌球會所",
-    images: ["/og-image.png"],
+    images: ["/images/og-image-中八桌球-香港新蒲崗.png"],
   },
   icons: {
     icon: [

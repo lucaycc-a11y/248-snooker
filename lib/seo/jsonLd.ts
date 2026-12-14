@@ -127,6 +127,7 @@ export function buildWebSiteJsonLd() {
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
     name: VENUE_NAME,
+    alternateName: ["SPACE8 桌球", "Space8 Hong Kong"],
     inLanguage: IN_LANGUAGE,
     publisher: { "@id": `${SITE_URL}/#organization` },
   };
@@ -199,4 +200,23 @@ export function safeJsonLd(data: unknown): string {
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
     .replace(/&/g, '\\u0026');
+}
+
+/** Main navigation as schema.org SiteNavigationElement: a hint for Google sitelinks. */
+export function buildSiteNavJsonLd(
+  locale: string,
+  items: ReadonlyArray<{ name: string; path: string }>,
+) {
+  const prefix = locale === "zh-HK" ? "" : `/${locale}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${SITE_URL}${prefix}/#site-navigation`,
+    itemListElement: items.map((item, i) => ({
+      "@type": "SiteNavigationElement",
+      position: i + 1,
+      name: item.name,
+      url: `${SITE_URL}${prefix}${item.path}`,
+    })),
+  };
 }

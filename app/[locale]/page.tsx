@@ -9,7 +9,7 @@ import { getConfig } from "@/lib/data/getConfig";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { AmbientGlow } from "@/components/shared/AmbientGlow";
 import { getFaqJsonLd, HOMEPAGE_FAQ_IDS } from "@/components/landing/faqData";
-import { buildSportsClubJsonLd, safeJsonLd } from "@/lib/seo/jsonLd";
+import { buildSiteNavJsonLd, buildSportsClubJsonLd, buildWebSiteJsonLd, safeJsonLd } from "@/lib/seo/jsonLd";
 import { periodsToSlots } from "@/lib/ui/pricing-adapter";
 import { applyPricingV2 } from "@/lib/pricing-v2";
 import { MAP_QUERY } from "@/lib/site/nap";
@@ -165,6 +165,16 @@ export default async function Home({
   const tFaq = await getTranslations("faq");
   const faqJsonLd = getFaqJsonLd((key: string) => tFaq(key), HOMEPAGE_FAQ_IDS);
 
+  const tNav = await getTranslations("nav");
+  const siteNavJsonLd = buildSiteNavJsonLd(locale, [
+    { name: tNav("book"), path: "/book" },
+    { name: tNav("venue"), path: "/venue" },
+    { name: tNav("membership"), path: "/membership" },
+    { name: tNav("about"), path: "/about" },
+    { name: tNav("faq"), path: "/faq" },
+    { name: tNav("blog"), path: "/blog" },
+  ]);
+
   const EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(MAP_QUERY)}&t=&z=17&ie=UTF8&iwloc=&output=embed`;
 
   return (
@@ -177,6 +187,14 @@ export default async function Home({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(buildWebSiteJsonLd()) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(siteNavJsonLd) }}
       />
       <AmbientGlow />
       <Nav />
