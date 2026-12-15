@@ -21,6 +21,18 @@ const nextConfig = {
   async headers() {
     const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
     return [
+      // Baseline hardening on every response. Keep first: later rules (e.g.
+      // /reset-password Referrer-Policy) override these.
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          // SAMEORIGIN, not DENY: the admin blog editor previews pages in an iframe.
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
       // Staging and preview deployments must never be indexed: uat.* shares
       // the production database (and its gate row), *.vercel.app mirrors prod.
       { source: '/:path*', has: [{ type: 'host', value: 'uat.space8.com.hk' }], headers: noindex },

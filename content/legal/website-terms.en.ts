@@ -35,7 +35,7 @@ export const websiteTermsEn: LegalDocument = {
     },
     {
       title: "Prohibited Conduct",
-      body: "You agree that you will not:\n1. Interfere with or disrupt the normal operation of this Website in any manner (including but not limited to malicious attacks or excessive access via crawlers/bots);\n2. Impersonate another person or provide false information when registering or booking;\n3. Use this Website to engage in any unlawful conduct or conduct that infringes the rights of any third party.",
+      body: "You agree that you will not:\n1. Interfere with or disrupt the normal operation of this Website in any manner (including but not limited to malicious attacks or excessive access via crawlers/bots);\n2. Impersonate another person or provide false information when registering or booking;\n3. Use this Website to engage in any unlawful conduct or conduct that infringes the rights of any third party.\n4. Without the Company's written consent, use AI agents, bots, scripts or other automated tools to sign in, make bookings, scrape data or send high volumes of requests;\n5. Scan, probe or test this Website for security vulnerabilities, bypass authentication or access controls, or access other people's data. If you find a vulnerability, please report it to Info@space8.com.hk.",
     },
     {
       title: "Disclaimer",
