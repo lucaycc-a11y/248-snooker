@@ -3,8 +3,6 @@ import { Bebas_Neue, IBM_Plex_Mono, Noto_Sans_HK } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import Script from "next/script";
 import "./globals.css";
-import "./styles/polish.css";
-import { PolishFlag } from "@/components/shared/polish-flag";
 import { cn } from "@/lib/utils";
 import { UatBadge } from "@/components/uat/UatBadge";
 import { MaintenanceBadge } from "@/components/uat/MaintenanceBadge";
@@ -121,7 +119,6 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <PolishFlag />
           {children}
           <UatBadge />
           <MaintenanceBadge />
