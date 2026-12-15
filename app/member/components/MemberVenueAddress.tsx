@@ -39,7 +39,7 @@ export function MemberVenueAddress({ className }: { className?: string }) {
         rel="noopener noreferrer"
         style={{ fontSize: 13, color: '#3DDC84', textDecoration: 'none' }}
       >
-        {en ? <>Open in Google Maps<span aria-hidden className="ui-arrow"> →</span></> : tx("memberExtra.open_maps")}
+        {en ? 'Open in Google Maps →' : tx("memberExtra.open_maps")}
       </a>
       <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 16 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
