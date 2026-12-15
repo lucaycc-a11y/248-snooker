@@ -149,7 +149,6 @@ export default function DoorLockPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            api_key: process.env.NEXT_PUBLIC_DOOR_API_KEY || '',
             device_id: 'main_door',
             scope,
           }),

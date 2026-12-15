@@ -1,0 +1,3 @@
+INSERT INTO public.app_versions (version, released_at, adds, changes, removes)
+VALUES ('8.1.26', now(), ARRAY[]::text[], ARRAY['加強門鎖 API 保安：後台唔再將裝置 key 放入瀏覽器；未設定 key 時一律拒絕']::text[], ARRAY[]::text[])
+ON CONFLICT (version) DO NOTHING;

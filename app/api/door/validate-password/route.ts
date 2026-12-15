@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   try {
     const { api_key, device_id, password, scope } = await req.json();
 
-    if (api_key !== DOOR_API_KEY) {
+    if (!DOOR_API_KEY || api_key !== DOOR_API_KEY) {
       return NextResponse.json({ success: false, reason: 'invalid_api_key' }, { status: 401 });
     }
 
