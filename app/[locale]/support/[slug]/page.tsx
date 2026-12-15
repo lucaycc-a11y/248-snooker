@@ -12,11 +12,12 @@ export function generateStaticParams() {
   }));
 }
 
-export default async function SupportArticlePage({
-  params,
-}: {
-  params: { locale: string; slug: string };
-}) {
+export default async function SupportArticlePage(
+  props: {
+    params: Promise<{ locale: string; slug: string }>;
+  }
+) {
+  const params = await props.params;
   const article = helpArticles.find((a) => a.slug === params.slug);
 
   if (!article) {

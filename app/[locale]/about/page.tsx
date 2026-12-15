@@ -14,10 +14,7 @@ const AboutContent = dynamic(
   { ssr: true }
 );
 
-const WhatsAppButton = dynamic(
-  () => import("@/components/shared/WhatsAppButton"),
-  { ssr: false } // Client-only
-);
+import WhatsAppButton from "@/components/shared/WhatsAppButtonLazy";
 
 const BASE = "https://space8.com.hk";
 

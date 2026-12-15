@@ -8,11 +8,12 @@ export const dynamic = 'force-dynamic'
 
 type SearchParams = { test?: string | string[] | undefined }
 
-export default async function AdminTodayPage({
-  searchParams,
-}: {
-  searchParams: SearchParams
-}) {
+export default async function AdminTodayPage(
+  props: {
+    searchParams: Promise<SearchParams>
+  }
+) {
+  const searchParams = await props.searchParams;
   const includeTest = searchParams.test === '1'
   const data = await getAdminToday({ includeTest })
 

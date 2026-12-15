@@ -17,7 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export default async function AdminLookupPage({
   searchParams,
 }: {
-  searchParams: Promise<SearchParams> | SearchParams
+  searchParams: Promise<SearchParams>
 }) {
   const params = await searchParams
   const user = first(params.user)

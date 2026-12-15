@@ -24,7 +24,7 @@ function when(iso: string): string {
   return new Date(iso).toLocaleString('zh-HK', { timeZone: 'Asia/Hong_Kong', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
-export default async function SparkLogPage({ searchParams }: { searchParams?: Promise<{ status?: string }> | { status?: string } }) {
+export default async function SparkLogPage({ searchParams }: { searchParams?: Promise<{ status?: string }> }) {
   const sp = (await searchParams) ?? {}
   const status = FILTERS.find((f) => f.key === sp.status && f.key !== 'all')?.key as ActionStatus | undefined
   const rows: SparkActionView[] = await listActionViews({ limit: 200, status })

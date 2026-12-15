@@ -33,7 +33,7 @@ export interface SecurityOptions {
   }
 }
 
-type ApiHandler = (req: Request, context?: { params: Record<string, string> }) => Promise<Response>
+type ApiHandler = (req: Request, context?: { params: Promise<Record<string, string>> }) => Promise<Response>
 
 /**
  * Wrap an API handler with security checks (CSRF, rate limiting, audit logging).
@@ -42,7 +42,7 @@ export function withSecurity(
   handler: ApiHandler,
   options: SecurityOptions = {}
 ): ApiHandler {
-  return async (req: Request, context?: { params: Record<string, string> }) => {
+  return async (req: Request, context?: { params: Promise<Record<string, string>> }) => {
     // CSRF protection (default: enabled for state-changing methods)
     const csrfEnabled = options.csrf ?? !['GET', 'HEAD', 'OPTIONS'].includes(req.method)
     if (csrfEnabled) {

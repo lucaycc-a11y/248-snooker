@@ -15,7 +15,7 @@ function first(value: string | string[] | undefined): string | undefined {
 export default async function AdminActivityPage({
   searchParams,
 }: {
-  searchParams: Promise<SearchParams> | SearchParams
+  searchParams: Promise<SearchParams>
 }) {
   const params = await searchParams
   const data = await getAdminActivity({

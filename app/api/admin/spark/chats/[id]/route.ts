@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 const asRec = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
 
 export const GET = withAdminSecurity(async (_req, admin, context) => {
-  const id = context?.params.id ?? ''
+  const id = (await context?.params)?.id ?? ''
   const svc = getLegacyServiceSupabase()
   const { data: chat } = await svc.from('admin_spark_chats').select('id, title').eq('id', id).eq('admin_user_id', admin.id).maybeSingle()
   if (!chat) return NextResponse.json({ error: '找不到這個對話' }, { status: 404 })
@@ -32,7 +32,7 @@ export const GET = withAdminSecurity(async (_req, admin, context) => {
 })
 
 export const DELETE = withAdminSecurity(async (_req, admin, context) => {
-  const id = context?.params.id ?? ''
+  const id = (await context?.params)?.id ?? ''
   const { error } = await getLegacyServiceSupabase().from('admin_spark_chats').delete().eq('id', id).eq('admin_user_id', admin.id)
   if (error) return NextResponse.json({ error: '刪除失敗' }, { status: 500 })
   return NextResponse.json({ ok: true })

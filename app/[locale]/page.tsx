@@ -54,10 +54,7 @@ const HowToGo = dynamic(
   { ssr: true }
 );
 
-const ContactButton = dynamic(
-  () => import("@/components/shared/ContactButton"),
-  { ssr: false } // Client-only, no SSR needed
-);
+import ContactButton from "@/components/shared/ContactButtonLazy";
 
 export async function generateMetadata({
   params,

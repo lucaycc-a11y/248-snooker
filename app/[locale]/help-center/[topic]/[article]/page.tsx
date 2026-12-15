@@ -12,7 +12,7 @@ const HelpArticlePage = dynamic(
 )
 
 interface Props {
-  params: { locale: string; topic: string; article: string }
+  params: Promise<{ locale: string; topic: string; article: string }>
 }
 
 export async function generateStaticParams() {
@@ -31,7 +31,8 @@ export async function generateStaticParams() {
   return params
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const { locale, topic, article } = params
   const t = await getTranslations({ locale, namespace: 'help' })
   const articleData = await getArticle(topic, article, locale === 'zh-HK' ? 'zh-Hant' : locale)
@@ -49,7 +50,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export const revalidate = 300
 
-export default async function ArticlePage({ params }: Props) {
+export default async function ArticlePage(props: Props) {
+  const params = await props.params;
   const { locale, topic, article } = params
   const [articleData, topicData] = await Promise.all([
     getArticle(topic, article, locale === 'zh-HK' ? 'zh-Hant' : locale),

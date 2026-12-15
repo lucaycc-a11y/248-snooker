@@ -10,7 +10,7 @@ interface FeedbackBody {
 
 export async function POST(request: NextRequest) {
   // Rate limit: 5 submissions per hour per IP
-  const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   const allowed = await rateLimit('help-feedback', ip, 5, 3600)
 
   if (!allowed) {

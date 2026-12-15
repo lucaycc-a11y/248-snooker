@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type JSX } from 'react'
 import { motion } from 'framer-motion'
 import { MessageCircle, Wallet, Gem, Inbox, CreditCard } from 'lucide-react'
 import { useTranslations } from 'next-intl'

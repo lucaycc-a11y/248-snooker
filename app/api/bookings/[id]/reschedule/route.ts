@@ -7,7 +7,7 @@ export const runtime = 'nodejs'
 // Self-service rescheduling is not permitted under any circumstances.
 // Users must contact customer service via WhatsApp for reschedule requests,
 // which will be evaluated on a case-by-case basis per the venue policy.
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST() {
   return NextResponse.json(
     {
       error: 'Self-service rescheduling not available',

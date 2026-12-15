@@ -1,4 +1,4 @@
-import { Document, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer'
+import { Document, Page, StyleSheet, Text, View, renderToBuffer, type DocumentProps } from '@react-pdf/renderer'
 import type { ReactElement } from 'react'
 import { ensureFonts } from '@/lib/admin/monthlyPdf'
 import { hkd, summarise, type Space8Data } from '@/lib/admin/space8Ledger'
@@ -72,7 +72,7 @@ export async function renderSpace8Pdf(data: Space8Data, today: string): Promise<
   const ai = data.expenses.filter((e) => e.kind === 'ai')
   const other = data.expenses.filter((e) => e.kind === 'other')
 
-  const doc: ReactElement = (
+  const doc: ReactElement<DocumentProps> = (
     <Document title={`SPACE8 費用帳 ${today}`} author="SPACE8">
       <Page size="A4" style={st.page}>
         <View style={st.cover}>

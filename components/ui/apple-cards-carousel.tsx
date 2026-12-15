@@ -131,11 +131,11 @@ export function AppleCardsCarousel({
 
   const routineTransition = prefersReducedMotion
     ? { duration: 0 }
-    : { duration: 0.35, ease: [0.2, 0.7, 0.3, 1] };
+    : { duration: 0.35, ease: [0.2, 0.7, 0.3, 1] as [number, number, number, number] };
 
   const popTransition = prefersReducedMotion
     ? { duration: 0 }
-    : { duration: 0.5, ease: [0.34, 1.56, 0.64, 1] };
+    : { duration: 0.5, ease: [0.34, 1.56, 0.64, 1] as [number, number, number, number] };
 
   return (
     <div className={className} style={{ background: tokens.bg }}>

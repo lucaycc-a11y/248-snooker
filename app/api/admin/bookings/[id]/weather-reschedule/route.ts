@@ -38,7 +38,7 @@ function pad2(n: number): string {
 async function handleWeatherReschedule(
   req: Request,
   adminUser: { id: string; email?: string },
-  context?: { params: Record<string, string> }
+  context?: { params: Promise<Record<string, string>> }
 ) {
   try {
     void adminUser
@@ -47,7 +47,7 @@ async function handleWeatherReschedule(
       return NextResponse.json({ error: 'Unauthorized — admin only' }, { status: 401 })
     }
 
-    const bookingId = context?.params?.id
+    const bookingId = (await context?.params)?.id
     if (!bookingId || typeof bookingId !== 'string') {
       return NextResponse.json({ error: 'Invalid booking ID' }, { status: 400 })
     }

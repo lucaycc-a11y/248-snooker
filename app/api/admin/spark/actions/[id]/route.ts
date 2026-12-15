@@ -11,7 +11,7 @@ export const maxDuration = 30
 
 export const POST = withAdminSecurity(
   async (req, admin, context) => {
-    const id = context?.params.id ?? ''
+    const id = (await context?.params)?.id ?? ''
     let body: unknown
     try {
       body = await req.json()

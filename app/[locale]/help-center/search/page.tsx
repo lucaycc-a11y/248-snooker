@@ -4,11 +4,13 @@ import { getSearchableContent } from '@/lib/help/content-loader'
 import { HelpSearchPage } from '@/components/help/HelpSearchPage'
 
 interface Props {
-  params: { locale: string }
-  searchParams: { q?: string }
+  params: Promise<{ locale: string }>
+  searchParams: Promise<{ q?: string }>
 }
 
-export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const t = await getTranslations({ locale: params.locale, namespace: 'help' })
   const query = searchParams.q || ''
 
@@ -26,7 +28,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export const revalidate = 300
 
-export default async function SearchPage({ params, searchParams }: Props) {
+export default async function SearchPage(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { locale } = params
   const query = searchParams.q || ''
 

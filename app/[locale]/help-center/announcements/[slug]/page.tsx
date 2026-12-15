@@ -6,7 +6,7 @@ import { getHelpContent, getAllAnnouncementIds } from '@/lib/help/content-loader
 import { HelpAnnouncementPage } from '@/components/help/HelpAnnouncementPage'
 
 interface Props {
-  params: { locale: string; slug: string }
+  params: Promise<{ locale: string; slug: string }>
 }
 
 export async function generateStaticParams() {
@@ -21,7 +21,8 @@ export async function generateStaticParams() {
   )
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const { locale, slug } = params
   const t = await getTranslations({ locale, namespace: 'help' })
   const content = await getHelpContent(locale === 'zh-HK' ? 'zh-Hant' : locale)
@@ -41,7 +42,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export const revalidate = 300
 
-export default async function AnnouncementPage({ params }: Props) {
+export default async function AnnouncementPage(props: Props) {
+  const params = await props.params;
   const { locale, slug } = params
   const content = await getHelpContent(locale === 'zh-HK' ? 'zh-Hant' : locale)
 

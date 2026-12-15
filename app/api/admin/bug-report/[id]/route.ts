@@ -9,7 +9,7 @@ const STATUSES = ['open', 'in_progress', 'resolved'] as const
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export const PATCH = withAdminSecurity(async (req, _admin, context) => {
-  const id = context?.params.id ?? ''
+  const id = (await context?.params)?.id ?? ''
   if (!UUID_RE.test(id)) return NextResponse.json({ error: '編號不正確' }, { status: 400 })
   let body: unknown
   try {

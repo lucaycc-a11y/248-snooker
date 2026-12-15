@@ -69,7 +69,7 @@ function text(value: unknown): string | null {
 export default async function OrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ test?: string; q?: string }> | { test?: string; q?: string }
+  searchParams: Promise<{ test?: string; q?: string }>
 }) {
   const params = await searchParams
   const includeTest = params.test === '1'

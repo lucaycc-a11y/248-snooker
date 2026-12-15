@@ -36,10 +36,10 @@ export async function generateMetadata({
   };
 }
 
-export default function PrivacyPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  return LegalPage({ params, searchParams: Promise.resolve({ doc: "privacy" }) });
+export default async function PrivacyPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  return LegalPage({ params: props.params, searchParams: Promise.resolve({ doc: "privacy" }) });
 }

@@ -13,7 +13,7 @@ import { withSecurity, SecurityOptions } from './api-wrapper'
  *
  * For dynamic routes with params:
  *   export const POST = withAdminSecurity(async (req, adminUser, context) => {
- *     const { params } = context
+ *     const params = await context.params
  *     const bookingId = params.id
  *     return NextResponse.json({ ok: true })
  *   })
@@ -29,13 +29,13 @@ type AdminUser = { id: string; email?: string }
 type AdminHandler = (
   req: Request,
   adminUser: AdminUser,
-  context?: { params: Record<string, string> }
+  context?: { params: Promise<Record<string, string>> }
 ) => Promise<Response>
 
 export function withAdminSecurity(
   handler: AdminHandler,
   options: Partial<SecurityOptions> = {}
-): (req: Request, context?: { params: Record<string, string> }) => Promise<Response> {
+): (req: Request, context?: { params: Promise<Record<string, string>> }) => Promise<Response> {
   // Default admin rate limit: 30 requests per minute (stricter than public endpoints)
   const adminOptions: SecurityOptions = {
     csrf: true,
@@ -49,7 +49,7 @@ export function withAdminSecurity(
   }
 
   // Wrap with base security (CSRF + rate limiting)
-  return withSecurity(async (req: Request, context?: { params: Record<string, string> }) => {
+  return withSecurity(async (req: Request, context?: { params: Promise<Record<string, string>> }) => {
     // Admin-specific checks: authentication + role verification.
     // Source of truth is admin_users (active invite) via getAdminData(), the
     // same check as the /admin layout. The previous check read users.is_admin,

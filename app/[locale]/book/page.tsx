@@ -368,7 +368,7 @@ function parseSelectionEntries(entries: unknown): Map<string, Set<string>> {
 // The booking page scrolls the window (the left column is overflow:visible),
 // so window.scrollTo works on every breakpoint. The short delay lets the
 // section mount/expand before we measure.
-function scrollToRef(ref: React.RefObject<HTMLElement>) {
+function scrollToRef(ref: React.RefObject<HTMLElement | null>) {
   if (typeof window === "undefined" || window.matchMedia("(max-width: 767px)").matches) return
   setTimeout(() => {
     if (!ref.current) return
@@ -382,7 +382,7 @@ function scrollToRef(ref: React.RefObject<HTMLElement>) {
 // Elements hidden via display:none return a zero-size rect — skip those
 // (e.g. .mobile-picks is hidden on desktop where the sidebar is always
 // visible, so no scroll is needed).
-function scrollIntoViewIfNeeded(ref: React.RefObject<HTMLElement>, offset = 80) {
+function scrollIntoViewIfNeeded(ref: React.RefObject<HTMLElement | null>, offset = 80) {
   if (typeof window === "undefined" || window.matchMedia("(max-width: 767px)").matches) return
   setTimeout(() => {
     if (!ref.current) return
@@ -425,7 +425,7 @@ function DualTableGrid({
   slotsForDate: Set<string>
   totalSelectedHours: number
   onToggle: (table: number, hour: number) => void
-  firstAvailableSlotRef: React.RefObject<HTMLButtonElement>
+  firstAvailableSlotRef: React.RefObject<HTMLButtonElement | null>
 }) {
   const t = useTranslations("book")
   const locale = useLocale()

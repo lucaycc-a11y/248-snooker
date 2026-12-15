@@ -7,11 +7,13 @@ import { logSiteError } from '@/lib/errors/log'
 // The path is logged so a bad return URL can be traced afterwards.
 
 type Props = {
-  params: { locale: string; slug: string[] }
-  searchParams: Record<string, string | string[] | undefined>
+  params: Promise<{ locale: string; slug: string[] }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-export default async function Page({ params, searchParams }: Props) {
+export default async function Page(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const bookingId = typeof searchParams.bookingId === 'string' ? searchParams.bookingId : ''
   try {
     await logSiteError('payments/book-unknown-path', 'warning', `Unknown /book path: /${params.slug.join('/')}`, {

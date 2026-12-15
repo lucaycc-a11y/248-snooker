@@ -1,6 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import type { JSX } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { Sparkles, Trophy, Gem } from 'lucide-react'
 import { useTranslations } from 'next-intl'

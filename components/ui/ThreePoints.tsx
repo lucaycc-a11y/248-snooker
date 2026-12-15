@@ -62,7 +62,7 @@ export function ThreePoints({
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: tokens.easing.spring }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="mb-12 text-center font-sans text-2xl font-semibold md:mb-16 md:text-3xl"
             style={{
               color: isLight ? '#1d1d1f' : tokens.colors.text,

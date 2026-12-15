@@ -13,7 +13,7 @@ type SearchParams = { date?: string | string[] | undefined }
 export default async function AdminHomePage({
   searchParams,
 }: {
-  searchParams: Promise<SearchParams> | SearchParams
+  searchParams: Promise<SearchParams>
 }) {
   const params = await searchParams
   const rawDate = Array.isArray(params.date) ? params.date[0] : params.date

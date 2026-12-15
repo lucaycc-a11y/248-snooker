@@ -24,11 +24,11 @@ export function MemberCardPremier({ profile }: Props) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
   const [light, setLight] = useState({ px: -1.7, py: 1.4, mx: 30, my: 20, ang: 200 })
   const activeRef = useRef(false)
-  const idleTimerRef = useRef<NodeJS.Timeout>()
+  const idleTimerRef = useRef<NodeJS.Timeout | undefined>(undefined)
   const gyroRef = useRef({ enabled: false, base: { g: 0, b: 0 }, asked: false })
   const targetRef = useRef({ tx: 0, ty: 0 })
   const smoothRef = useRef({ sx: -1.7, sy: 1.4, tiltK: 1 })
-  const frameRef = useRef<number>()
+  const frameRef = useRef<number | undefined>(undefined)
   const t0Ref = useRef(performance.now())
 
   const isEN = locale === 'en'

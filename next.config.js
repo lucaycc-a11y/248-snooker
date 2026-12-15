@@ -5,19 +5,21 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  serverComponentsExternalPackages: ['passkit-generator'],
-  experimental: {
-    // react-pdf must stay a runtime dependency (not bundled); the report PDF reads its CJK font from assets/fonts.
-    serverComponentsExternalPackages: ['@react-pdf/renderer'],
-    outputFileTracingIncludes: {
-      '/api/wallet/apple-pass': ['./pass-templates/**/*'],
-      '/[locale]/blog/space-pilot-guide': ['./content/pilot-guide/**/*'],
-      '/api/admin/report/monthly-pdf': ['./assets/fonts/**/*'],
-      '/api/cron/monthly-report': ['./assets/fonts/**/*'],
-      // Booking e-mail member card (lib/resend/member-card-image); many routes can send it.
-      '/api/**/*': ['./assets/email/**/*', './assets/fonts/**/*'],
-    },
+  // react-pdf must stay a runtime dependency (not bundled); the report PDF reads its CJK font from assets/fonts.
+  serverExternalPackages: ['passkit-generator', '@react-pdf/renderer'],
+  outputFileTracingIncludes: {
+    '/api/wallet/apple-pass': ['./pass-templates/**/*'],
+    '/[locale]/blog/space-pilot-guide': ['./content/pilot-guide/**/*'],
+    '/api/admin/report/monthly-pdf': ['./assets/fonts/**/*'],
+    '/api/cron/monthly-report': ['./assets/fonts/**/*'],
+    // Booking e-mail member card (lib/resend/member-card-image); many routes can send it.
+    '/api/**/*': ['./assets/email/**/*', './assets/fonts/**/*'],
   },
+  // Next 16 only serves quality 75 unless the others are listed.
+  images: { qualities: [72, 75, 80, 85, 90] },
+  // React 19 would add `Link: preload` response headers for images; a non-ASCII file
+  // name (our Chinese SEO names) makes Node reject the header. Keep them off, as before.
+  reactMaxHeadersLength: 0,
   async headers() {
     const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
     return [

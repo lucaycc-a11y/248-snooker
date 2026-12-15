@@ -11,7 +11,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 type UserRow = { display_name: string | null; phone: string | null; email: string | null; member_code: string | null }
 const CODE = /^[A-Za-z0-9_-]{3,40}$/
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const g = await requireAppAdmin(req)
   if (!g.ok) return g.res
 

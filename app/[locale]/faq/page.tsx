@@ -6,13 +6,14 @@ import FAQClient from './FAQClient'
 import PricingV2FaqHint from '@/components/pricing/PricingV2FaqHint'
 
 type Props = {
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 }
 
 const TITLE = '常見問題｜SPACE8 香港新蒲崗中式桌球室'
 const DESCRIPTION = 'SPACE8 香港新蒲崗自助中式桌球室常見問題：預訂、會員、場地使用規則及更多資訊。'
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const { locale } = params
   await getTranslations({ locale, namespace: 'metadata' })
 

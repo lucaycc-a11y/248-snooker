@@ -10,7 +10,8 @@ const HelpHome = dynamic(
   { ssr: true }
 )
 
-export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const { locale } = params
   const t = await getTranslations({ locale, namespace: 'help' })
 
@@ -23,7 +24,8 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 
 export const revalidate = 300 // ISR: 5 minutes
 
-export default async function HelpPage({ params }: { params: { locale: string } }) {
+export default async function HelpPage(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   const { locale } = params
   const content = await getHelpContent(locale === 'zh-HK' ? 'zh-Hant' : locale)
 

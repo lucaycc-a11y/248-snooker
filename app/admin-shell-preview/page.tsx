@@ -166,11 +166,12 @@ const PREVIEW_ADMIN: AdminData = {
   themePreference: 'dark',
 }
 
-export default function AdminShellPreviewPage({
-  searchParams,
-}: {
-  searchParams: { view?: string | string[] | undefined }
-}) {
+export default async function AdminShellPreviewPage(
+  props: {
+    searchParams: Promise<{ view?: string | string[] | undefined }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const raw = searchParams.view
   const view = raw === 'bookings' ? 'bookings' : raw === 'members' ? 'members' : 'today'
   return (

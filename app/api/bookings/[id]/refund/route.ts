@@ -12,7 +12,7 @@ export const runtime = 'nodejs'
 // Self-service cancellation and refunds are not permitted under any circumstances.
 // Users must contact customer service via WhatsApp for cancellation requests,
 // which will be evaluated on a case-by-case basis per the refund policy.
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST() {
   return NextResponse.json(
     {
       error: 'Self-service cancellation not available',

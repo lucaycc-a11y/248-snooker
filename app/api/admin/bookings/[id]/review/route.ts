@@ -10,10 +10,10 @@ import { writeAdminActionLog } from '@/lib/admin/audit'
 
 export const runtime = 'nodejs'
 
-async function handle(req: Request, _admin: { id: string; email?: string }, context?: { params: Record<string, string> }) {
+async function handle(req: Request, _admin: { id: string; email?: string }, context?: { params: Promise<Record<string, string>> }) {
   const admin = await getAdminData()
   if (!admin) return NextResponse.json({ error: 'Unauthorized — admin only' }, { status: 401 })
-  const bookingId = context?.params?.id
+  const bookingId = (await context?.params)?.id
   if (!bookingId) return NextResponse.json({ error: '預約編號無效' }, { status: 400 })
 
   const body = (await req.json().catch(() => null)) as { decision?: unknown; note?: unknown } | null

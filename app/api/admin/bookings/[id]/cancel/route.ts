@@ -36,7 +36,7 @@ type CancelRequest = {
 async function handleAdminBookingCancel(
   req: Request,
   _adminUser: { id: string; email?: string },
-  context?: { params: Record<string, string> }
+  context?: { params: Promise<Record<string, string>> }
 ) {
   try {
     const admin = await getAdminData()
@@ -44,7 +44,7 @@ async function handleAdminBookingCancel(
       return NextResponse.json({ error: 'Unauthorized — admin only' }, { status: 401 })
     }
 
-    const bookingId = context?.params?.id
+    const bookingId = (await context?.params)?.id
     if (!bookingId || typeof bookingId !== 'string') {
       return NextResponse.json({ error: 'Invalid booking ID' }, { status: 400 })
     }

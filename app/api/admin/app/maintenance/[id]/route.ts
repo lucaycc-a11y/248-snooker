@@ -5,7 +5,8 @@ import { deleteBlock } from '@/lib/admin/maintenance-blocks'
 // DELETE /api/admin/app/maintenance/:id — remove a 封枱 block (audited).
 export const dynamic = 'force-dynamic'
 
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const g = await requireAppAdmin(req)
   if (!g.ok) return g.res
   const r = await deleteBlock({ userId: g.admin.userId, email: g.admin.email }, params.id)
