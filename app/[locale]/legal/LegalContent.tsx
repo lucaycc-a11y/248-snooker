@@ -67,7 +67,7 @@ export default function LegalContent({
         const hay = `${item.title}\n${item.text}`
         const at = hay.toLowerCase().indexOf(q)
         if (at < 0) continue
-        const body = item.text
+        const body = item.text.replace(/\*\*/g, "")
         const bi = body.toLowerCase().indexOf(q)
         const start = Math.max(0, (bi < 0 ? 0 : bi) - 24)
         const snippet = (start > 0 ? "…" : "") + body.slice(start, start + 90).replace(/\n+/g, " ") + (body.length > start + 90 ? "…" : "")

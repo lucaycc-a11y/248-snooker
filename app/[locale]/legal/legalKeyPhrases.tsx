@@ -11,6 +11,7 @@
 // Phrases are matched longest-first so a shorter phrase can never fragment
 // a longer one that contains it.
 
+import { Fragment } from "react";
 import type { Locale } from "@/i18n/enabled-locales";
 
 const ZH_HK: string[] = [
@@ -132,6 +133,17 @@ function getSortedPhrases(locale: Locale): string[] {
  * pre-existing substrings.
  */
 export function highlightKeyPhrases(text: string, locale: Locale): React.ReactNode[] {
+  // **bold** markers in the legal text render as <strong>, never as asterisks.
+  const parts = text.split(/\*\*(.+?)\*\*/);
+  if (parts.length === 1) return highlightPlain(text, locale);
+  return parts.map((part, i) =>
+    i % 2 === 1
+      ? <strong key={`m-${i}`}>{part}</strong>
+      : <Fragment key={`m-${i}`}>{highlightPlain(part, locale)}</Fragment>,
+  );
+}
+
+function highlightPlain(text: string, locale: Locale): React.ReactNode[] {
   const phrases = getSortedPhrases(locale);
   if (phrases.length === 0) return [text];
 
