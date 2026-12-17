@@ -29,7 +29,7 @@ export async function DELETE(request: Request) {
   const photo = parsePhotos(list.data).photos.find((p) => p.id === id)
   if (!photo) return NextResponse.json({ error: 'not_found' }, { status: 404 })
 
-  const removed = await supabase.storage.from('pilot-photos').remove([photo.path])
+  const removed = await supabase.storage.from('pilot-photos').remove(photo.videoPath ? [photo.path, photo.videoPath] : [photo.path])
   if (removed.error) {
     console.error('[member/pilot/photos] storage remove failed', removed.error.message)
     return NextResponse.json({ error: 'internal' }, { status: 500 })

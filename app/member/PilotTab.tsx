@@ -10,7 +10,7 @@ import { renderPosterBlob } from "./pilot-poster";
 import { PILOT_URLS, pilotCached, pilotFetch, prefetchPilot } from "@/lib/member/pilot-fetch";
 import { useIsAdmin } from "@/lib/feature/use-is-admin";
 
-type PilotPhoto = { id: string; kind: string; createdAt: string; url: string | null };
+type PilotPhoto = { id: string; kind: string; createdAt: string; url: string | null; videoUrl?: string | null };
 
 type PilotPayload = {
   enabled: boolean;
@@ -362,6 +362,9 @@ export default function PilotTab() {
                 {p.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.url} alt={t("photo_alt")} loading="lazy" decoding="async" style={{ display: "block", width: "100%", aspectRatio: "1 / 1", objectFit: "cover" }} />
+                ) : null}
+                {p.videoUrl ? (
+                  <a href={p.videoUrl} target="_blank" rel="noopener noreferrer" aria-label={t("video_play")} style={{ position: "absolute", top: 8, right: 8, minHeight: 32, padding: "0 10px", display: "flex", alignItems: "center", borderRadius: 999, background: "rgba(0,0,0,0.65)", color: "#fff", fontSize: 12, textDecoration: "none" }}>▶ {t("video_play")}</a>
                 ) : null}
                 <figcaption style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 8, display: "flex", justifyContent: "space-between", alignItems: "center", background: "linear-gradient(transparent, rgba(0,0,0,0.7))", fontSize: 11 }}>
                   <span>{formatDate(p.createdAt)}</span>

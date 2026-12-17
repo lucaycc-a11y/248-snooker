@@ -29,6 +29,7 @@ export type PilotPhotoRow = {
   kind: string
   createdAt: string
   path: string
+  videoPath: string | null
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -73,7 +74,7 @@ export function parsePhotos(data: unknown): { enabled: boolean; photos: PilotPho
   const photos: PilotPhotoRow[] = []
   for (const row of rows) {
     if (!isRecord(row) || typeof row.id !== 'string' || typeof row.path !== 'string') continue
-    photos.push({ id: row.id, kind: str(row.kind), createdAt: str(row.created_at), path: row.path })
+    photos.push({ id: row.id, kind: str(row.kind), createdAt: str(row.created_at), path: row.path, videoPath: typeof row.video_path === 'string' && row.video_path ? row.video_path : null })
   }
   return { enabled: data.enabled === true, photos }
 }
