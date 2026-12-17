@@ -110,25 +110,14 @@ export default function SharedPhotoPage() {
     setTimeout(() => window.open(IG_URL, '_blank', 'noopener'), 600)
   }
 
-  /** Saves the file straight from this page: no redirect, no new tab. */
-  async function downloadFile(url: string, name: string) {
-    const save = (href: string) => {
-      const a = document.createElement('a')
-      a.href = href
-      a.download = name
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-    }
-    try {
-      const res = await fetch(url)
-      if (!res.ok) throw new Error('download failed')
-      const blobUrl = URL.createObjectURL(await res.blob())
-      save(blobUrl)
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000)
-    } catch {
-      save(url)
-    }
+  /** Saves the file through this site's own download route: no redirect, no storage host in the address bar. */
+  function downloadFile(media: 'photo' | 'video') {
+    const a = document.createElement('a')
+    a.href = `/api/pilot/share-download?t=${token}&media=${media}`
+    a.download = media === 'video' ? 'space8-video.mp4' : 'space8-photo.jpg'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
   }
 
   const wrap: React.CSSProperties = {
@@ -210,9 +199,7 @@ export default function SharedPhotoPage() {
         <div style={{ display: 'flex', gap: 12 }}>
           <button
             type="button"
-            onClick={() => void (showVideo
-              ? downloadFile(photo.videoDownloadUrl ?? photo.videoUrl ?? '', 'space8.mp4')
-              : downloadFile(photo.downloadUrl, 'space8.jpg'))}
+            onClick={() => downloadFile(showVideo ? 'video' : 'photo')}
             style={action}
           >
             {showVideo ? c.downloadVideo : c.download}
