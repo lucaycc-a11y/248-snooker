@@ -3,6 +3,8 @@
 import { pilotCached, pilotFetch } from "@/lib/member/pilot-fetch";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import PilotPhotoStrip from "./PilotPhotoStrip";
+import { filterActive, matchesDay, matchesQuery, rotationTexts, type RecordFilter } from "@/lib/member/pilot-link";
 import {
   parseRotations,
   roundRobinProgress,
@@ -59,7 +61,9 @@ function Pill({ children, tone }: { children: React.ReactNode; tone: "accent" | 
   );
 }
 
-function RotationCard({ rotation }: { rotation: PilotRotation }) {
+type CardPhoto = { id: string; url: string | null };
+
+function RotationCard({ rotation, photos, onOpenPhoto }: { rotation: PilotRotation; photos: CardPhoto[]; onOpenPhoto: (id: string) => void }) {
   const t = useTranslations("memberPilot");
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -73,7 +77,7 @@ function RotationCard({ rotation }: { rotation: PilotRotation }) {
   const pct = rr && rr.total > 0 ? Math.min(100, Math.round((rr.played / rr.total) * 100)) : 0;
 
   return (
-    <article style={CARD_STYLE}>
+    <article id={`rec-${rotation.id}`} style={{ ...CARD_STYLE, scrollMarginTop: 130 }}>
       <div style={{ padding: "18px 18px 14px" }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, justifyContent: "space-between" }}>
           <Pill tone="accent">{styleLabel}</Pill>
@@ -83,6 +87,12 @@ function RotationCard({ rotation }: { rotation: PilotRotation }) {
           {date}
           {rotation.roomName ? ` · ${rotation.roomName}` : ""}
         </p>
+
+        {photos.length > 0 ? (
+          <div style={{ marginTop: 12 }}>
+            <PilotPhotoStrip photos={photos} onOpen={onOpenPhoto} />
+          </div>
+        ) : null}
 
         {rr && rr.total > 0 ? (
           <div style={{ marginTop: 12 }}>
@@ -178,19 +188,35 @@ function RotationCard({ rotation }: { rotation: PilotRotation }) {
 }
 
 /** Rotation (輪流賽) cards: standings with MVP, per-match results, round-robin progress. Hidden when there are none. */
-export default function PilotRotations() {
+export default function PilotRotations({
+  filter,
+  photosByRecord,
+  onLoaded,
+  onOpenPhoto,
+}: {
+  filter?: RecordFilter;
+  photosByRecord?: Map<string, CardPhoto[]>;
+  onLoaded?: (rotations: PilotRotation[]) => void;
+  onOpenPhoto?: (id: string) => void;
+}) {
   const t = useTranslations("memberPilot");
   const [rotations, setRotations] = useState<PilotRotation[]>([]);
 
   useEffect(() => {
     let alive = true;
     const cachedRot = parseRotations(pilotCached("/api/member/pilot/rotations"));
-    if (cachedRot.enabled) setRotations(cachedRot.rotations);
+    if (cachedRot.enabled) {
+      setRotations(cachedRot.rotations);
+      onLoaded?.(cachedRot.rotations);
+    }
     void (async () => {
       try {
         const json = await pilotFetch("/api/member/pilot/rotations");
         const parsed = parseRotations(json);
-        if (alive && parsed.enabled) setRotations(parsed.rotations);
+        if (alive && parsed.enabled) {
+          setRotations(parsed.rotations);
+          onLoaded?.(parsed.rotations);
+        }
       } catch {
         // leave the section hidden
       }
@@ -198,14 +224,20 @@ export default function PilotRotations() {
     return () => {
       alive = false;
     };
+    // onLoaded is a state setter from the parent; load once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const visible = filter && filterActive(filter)
+    ? rotations.filter((r) => matchesDay(r.startedAt, filter.day) && matchesQuery(rotationTexts(r), filter.query))
+    : rotations;
   if (rotations.length === 0) return null;
+  if (visible.length === 0) return null;
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <h3 style={{ ...FONT_STYLE, margin: 0, fontSize: 16, fontWeight: 700 }}>{t("rotTitle")}</h3>
-      {rotations.map((r) => (
-        <RotationCard key={r.id} rotation={r} />
+      {visible.map((r) => (
+        <RotationCard key={r.id} rotation={r} photos={photosByRecord?.get(r.id) ?? []} onOpenPhoto={onOpenPhoto ?? (() => undefined)} />
       ))}
     </section>
   );

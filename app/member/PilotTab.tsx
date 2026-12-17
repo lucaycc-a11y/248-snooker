@@ -1,11 +1,21 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { PilotMatch, PilotStats } from "@/lib/member/pilot-rpc";
+import type { PilotMatch, PilotRotation, PilotStats } from "@/lib/member/pilot-rpc";
 import PilotCoach from "./PilotCoach";
 import PilotInsights from "./PilotInsights";
 import PilotRotations from "./PilotRotations";
+import PilotPhotoStrip from "./PilotPhotoStrip";
+import {
+  buildRecords,
+  filterActive,
+  linkPhotos,
+  matchesDay,
+  matchesQuery,
+  rotationTexts,
+  type RecordFilter,
+} from "@/lib/member/pilot-link";
 import { renderPosterBlob } from "./pilot-poster";
 import { PILOT_URLS, pilotCached, pilotFetch, prefetchPilot } from "@/lib/member/pilot-fetch";
 import { useIsAdmin } from "@/lib/feature/use-is-admin";
@@ -70,6 +80,36 @@ export default function PilotTab() {
   const [rev, setRev] = useState(0);
   const [matchConfirm, setMatchConfirm] = useState<{ id: string; kind: "hide" | "void" } | null>(null);
   const isAdmin = useIsAdmin();
+  const [filter, setFilter] = useState<RecordFilter>({ day: "", query: "" });
+  const [rotations, setRotations] = useState<PilotRotation[]>([]);
+  const [focusPhotoId, setFocusPhotoId] = useState<string | null>(null);
+  const [jumpRecordId, setJumpRecordId] = useState<string | null>(null);
+
+  // Photos carry no match id: link each one to the record it was taken during (admin preview).
+  const link = useMemo(() => {
+    const records = buildRecords(data?.matches ?? [], rotations);
+    return linkPhotos(data?.photos ?? [], records);
+  }, [data, rotations]);
+
+  useEffect(() => {
+    const id = focusPhotoId ? `pilot-photo-${focusPhotoId}` : jumpRecordId ? `rec-${jumpRecordId}` : null;
+    if (!id) return;
+    const timer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+    return () => window.clearTimeout(timer);
+  }, [tab, focusPhotoId, jumpRecordId]);
+
+  function openPhoto(id: string) {
+    setJumpRecordId(null);
+    setFocusPhotoId(id);
+    setTab("media");
+  }
+
+  function openRecord(id: string) {
+    setFilter({ day: "", query: "" });
+    setFocusPhotoId(null);
+    setJumpRecordId(id);
+    setTab("matches");
+  }
 
   const load = useCallback(async () => {
     try {
@@ -190,6 +230,57 @@ export default function PilotTab() {
     topOpponent: null,
   };
 
+  const filtering = isAdmin && filterActive(filter);
+  const visibleMatches = filtering
+    ? data.matches.filter((m) => matchesDay(m.startedAt, filter.day) && matchesQuery([...m.opponents, m.roomName], filter.query))
+    : data.matches;
+  const visibleRotationIds = new Set(
+    rotations
+      .filter((r) => !filtering || (matchesDay(r.startedAt, filter.day) && matchesQuery(rotationTexts(r), filter.query)))
+      .map((r) => r.id),
+  );
+  const visibleRecordIds = new Set([...visibleMatches.map((m) => m.id), ...visibleRotationIds]);
+  const visiblePhotos = filtering
+    ? data.photos.filter((p) => {
+        if (!matchesDay(p.createdAt, filter.day)) return false;
+        if (filter.query.trim() === "") return true;
+        const rec = link.byPhoto.get(p.id);
+        return rec ? visibleRecordIds.has(rec.id) : false;
+      })
+    : data.photos;
+
+  const filterBar = isAdmin ? (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+      <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "rgba(255,255,255,0.65)" }}>
+        {t("filter_day")}
+        <input
+          type="date"
+          value={filter.day}
+          onChange={(e) => setFilter((f) => ({ ...f, day: e.target.value }))}
+          style={{ minHeight: 40, padding: "0 10px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.16)", background: "rgba(255,255,255,0.06)", color: "#fff", colorScheme: "dark" }}
+        />
+      </label>
+      <input
+        type="search"
+        value={filter.query}
+        onChange={(e) => setFilter((f) => ({ ...f, query: e.target.value }))}
+        placeholder={t("filter_search_ph")}
+        aria-label={t("filter_search_ph")}
+        style={{ flex: "1 1 140px", minHeight: 40, padding: "0 12px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.16)", background: "rgba(255,255,255,0.06)", color: "#fff" }}
+      />
+      {filtering ? (
+        <button type="button" onClick={() => setFilter({ day: "", query: "" })} style={{ minHeight: 40, padding: "0 14px", borderRadius: 10, fontSize: 13 }}>
+          {t("filter_clear")}
+        </button>
+      ) : null}
+      {filtering ? (
+        <span style={{ flexBasis: "100%", fontSize: 12, color: "rgba(255,255,255,0.6)" }}>
+          {t("filter_count", { records: visibleRecordIds.size, photos: visiblePhotos.length })}
+        </span>
+      ) : null}
+    </div>
+  ) : null;
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20, ...FONT_STYLE }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -258,6 +349,7 @@ export default function PilotTab() {
 
       {tab === "matches" ? (
       <>
+      {filterBar}
       <div style={{ display: "flex", gap: 8 }}>
         {([["pilot-multi", t("quick_multi")], ["pilot-duo", t("quick_duo")]] as const).map(([target, label]) => (
           <button
@@ -272,16 +364,24 @@ export default function PilotTab() {
       </div>
 
       <div id="pilot-multi" style={{ scrollMarginTop: 130 }}>
-        <PilotRotations key={`PilotRotations-${rev}`} />
+        <PilotRotations
+          key={`PilotRotations-${rev}`}
+          filter={isAdmin ? filter : undefined}
+          photosByRecord={isAdmin ? link.byRecord : undefined}
+          onLoaded={setRotations}
+          onOpenPhoto={openPhoto}
+        />
       </div>
 
       <section id="pilot-duo" style={{ ...CARD_STYLE, scrollMarginTop: 130 }} aria-label={t("records")}>
         <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>{t("records")}</h3>
         {data.matches.length === 0 ? (
           <p style={{ margin: 0, color: "rgba(255,255,255,0.65)", fontSize: 14 }}>{t("empty_matches")}</p>
+        ) : visibleMatches.length === 0 ? (
+          <p style={{ margin: 0, color: "rgba(255,255,255,0.65)", fontSize: 14 }}>{t("filter_empty")}</p>
         ) : (
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
-            {[...data.matches]
+            {[...visibleMatches]
               .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())
               .map((m, i, arr) => (
               <Fragment key={m.id}>
@@ -290,7 +390,7 @@ export default function PilotTab() {
                   {dayLabel(m.startedAt)}
                 </li>
               ) : null}
-              <li style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", padding: "10px 12px", borderRadius: 14, background: "rgba(255,255,255,0.05)" }}>
+              <li id={`rec-${m.id}`} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", padding: "10px 12px", borderRadius: 14, background: "rgba(255,255,255,0.05)", scrollMarginTop: 130 }}>
                 <span
                   style={{
                     minWidth: 56, textAlign: "center", padding: "4px 8px", borderRadius: 999, fontSize: 12, fontWeight: 700,
@@ -308,6 +408,11 @@ export default function PilotTab() {
                   </div>
                 </div>
                 <time style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", whiteSpace: "nowrap" }} dateTime={m.startedAt}>{formatDate(m.startedAt)}</time>
+                {isAdmin && (link.byRecord.get(m.id)?.length ?? 0) > 0 ? (
+                  <div style={{ flex: "1 1 100%" }}>
+                    <PilotPhotoStrip photos={link.byRecord.get(m.id) ?? []} onOpen={openPhoto} />
+                  </div>
+                ) : null}
                 <div style={{ flex: "1 1 100%", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: 8 }}>
                 {m.finished ? (
                   <button type="button" onClick={() => void sharePoster(m)} aria-label={t("poster_share")} style={{ minHeight: 36, padding: "0 12px", borderRadius: 10, fontSize: 12 }}>
@@ -350,15 +455,34 @@ export default function PilotTab() {
 
       {tab === "media" ? (
       <>
+      {filterBar}
       <section style={CARD_STYLE} aria-label={t("photos")}>
         <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>{t("photos")}</h3>
         <p style={{ margin: "0 0 12px", fontSize: 12, color: "rgba(255,255,255,0.6)" }}>{t("photos_private")}</p>
         {data.photos.length === 0 ? (
           <p style={{ margin: 0, color: "rgba(255,255,255,0.65)", fontSize: 14 }}>{t("empty_photos")}</p>
+        ) : visiblePhotos.length === 0 ? (
+          <p style={{ margin: 0, color: "rgba(255,255,255,0.65)", fontSize: 14 }}>{t("filter_empty")}</p>
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 10 }}>
-            {data.photos.map((p) => (
-              <figure key={p.id} style={{ margin: 0, position: "relative", borderRadius: 14, overflow: "hidden", background: "#000" }}>
+            {visiblePhotos.map((p) => {
+              const rec = isAdmin ? link.byPhoto.get(p.id) : undefined;
+              return (
+              <figure
+                key={p.id}
+                id={`pilot-photo-${p.id}`}
+                style={{ margin: 0, position: "relative", borderRadius: 14, overflow: "hidden", background: "#000", outline: focusPhotoId === p.id ? "2px solid #9be24a" : "none", scrollMarginTop: 130 }}
+              >
+                {rec ? (
+                  <button
+                    type="button"
+                    onClick={() => openRecord(rec.id)}
+                    aria-label={t("link_view_record")}
+                    style={{ position: "absolute", top: 6, left: 6, zIndex: 1, minHeight: 28, padding: "0 10px", borderRadius: 999, border: `1px solid ${rec.won ? "#9be24a" : "rgba(255,255,255,0.4)"}`, background: "rgba(0,0,0,0.65)", color: rec.won ? "#9be24a" : "#fff", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+                  >
+                    {rec.kind === "rotation" ? `${t("rotTitle")} ${rec.result}` : `${!rec.finished ? t("unfinished") : rec.won ? t("won") : t("lost")} · ${rec.result}`}
+                  </button>
+                ) : null}
                 {p.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.url} alt={t("photo_alt")} loading="lazy" decoding="async" style={{ display: "block", width: "100%", aspectRatio: "1 / 1", objectFit: "cover" }} />
@@ -375,7 +499,8 @@ export default function PilotTab() {
                   )}
                 </figcaption>
               </figure>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

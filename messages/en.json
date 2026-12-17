@@ -4751,7 +4751,14 @@
     "racks_line": "8-ball racks: {total} played, {wins} won, {rate}% win rate.",
     "racks_capped": "(Racks count the latest 100 matches only.)",
     "legend_matches": "Match win rate",
-    "legend_racks": "Rack win rate (8-ball)"
+    "legend_racks": "Rack win rate (8-ball)",
+    "filter_day": "Date",
+    "filter_search_ph": "Search player or room",
+    "filter_clear": "Clear",
+    "filter_count": "{records} records, {photos} photos found",
+    "filter_empty": "No matching records",
+    "link_photos": "Photos from this match",
+    "link_view_record": "View the match result"
   },
   "memberPhoneBanner": {
     "text": "Booking requires a phone number verified by OTP. Please add yours.",

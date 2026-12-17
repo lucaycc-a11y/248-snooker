@@ -3917,7 +3917,14 @@
     "racks_line": "中八局數：共 {total} 局，贏 {wins} 局，局勝率 {rate}%。",
     "racks_capped": "（局數只計最近 100 場）",
     "legend_matches": "場勝率",
-    "legend_racks": "局勝率（中八）"
+    "legend_racks": "局勝率（中八）",
+    "filter_day": "日期",
+    "filter_search_ph": "搜尋球手或場地",
+    "filter_clear": "清除",
+    "filter_count": "找到 {records} 場紀錄、{photos} 張相片",
+    "filter_empty": "沒有符合的紀錄",
+    "link_photos": "本場相片",
+    "link_view_record": "前往賽果"
   },
   "memberPhoneBanner": {
     "text": "預約需要先完成手機 OTP 驗證，請補充你的手機號碼。",

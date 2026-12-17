@@ -4751,7 +4751,14 @@
     "racks_line": "中八局数：共 {total} 局，赢 {wins} 局，局胜率 {rate}%。",
     "racks_capped": "（局数只计最近 100 场）",
     "legend_matches": "场胜率",
-    "legend_racks": "局胜率（中八）"
+    "legend_racks": "局胜率（中八）",
+    "filter_day": "日期",
+    "filter_search_ph": "搜索球手或场地",
+    "filter_clear": "清除",
+    "filter_count": "找到 {records} 场记录、{photos} 张照片",
+    "filter_empty": "没有符合的记录",
+    "link_photos": "本场照片",
+    "link_view_record": "前往赛果"
   },
   "memberPhoneBanner": {
     "text": "预约需要先完成手机 OTP 验证，请补充你的手机号码。",
