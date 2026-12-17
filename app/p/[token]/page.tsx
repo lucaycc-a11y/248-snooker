@@ -5,11 +5,11 @@ import { useParams } from 'next/navigation'
 import { useCookieLocale, type Copy } from '@/lib/i18n/client-locale'
 
 
-type PKey = 'gone' | 'loadFail' | 'expire' | 'download' | 'expireShort' | 'downloadVideo' | 'videoPending' | 'shareIg' | 'shareVideoIg' | 'igCopied'
+type PKey = 'gone' | 'loadFail' | 'expire' | 'download' | 'expireShort' | 'downloadVideo' | 'videoPending' | 'shareIg' | 'shareVideoIg' | 'igCopied' | 'tabPhoto' | 'tabVideo' | 'copyCaption' | 'copied' | 'saveHint'
 const COPY: Copy<PKey> = {
-  'zh-HK': { gone: '呢張相已經過期或唔存在。', loadFail: '暫時載入唔到，請稍後再試。', expire: '相片分享 24 小時後會自動刪除。', download: '下載相片', downloadVideo: '下載短片', shareIg: '分享相片到 Instagram', shareVideoIg: '分享短片到 Instagram', igCopied: '已複製文字，請在 Instagram 貼上並標註 @space8.com.hk', videoPending: '短片處理中，稍後會自動出現…', expireShort: '相片 24 小時後自動刪除。' },
-  'zh-CN': { gone: '这张照片已过期或不存在。', loadFail: '暂时无法加载，请稍后再试。', expire: '照片分享 24 小时后会自动删除。', download: '下载照片', downloadVideo: '下载短片', shareIg: '分享照片到 Instagram', shareVideoIg: '分享短片到 Instagram', igCopied: '已复制文字，请在 Instagram 粘贴并标注 @space8.com.hk', videoPending: '短片处理中，稍后会自动出现…', expireShort: '照片 24 小时后自动删除。' },
-  en: { gone: 'This photo has expired or does not exist.', loadFail: "Couldn't load right now. Please try again shortly.", expire: 'Shared photos are deleted automatically after 24 hours.', download: 'Download photo', downloadVideo: 'Download video', shareIg: 'Share photo to Instagram', shareVideoIg: 'Share video to Instagram', igCopied: 'Caption copied — paste it in Instagram and tag @space8.com.hk', videoPending: 'Video is being prepared and will appear shortly…', expireShort: 'Photos are deleted automatically after 24 hours.' },
+  'zh-HK': { gone: '呢張相已經過期或唔存在。', loadFail: '暫時載入唔到，請稍後再試。', expire: '相片分享 24 小時後會自動刪除。', download: '下載相片', downloadVideo: '下載短片', shareIg: '分享相片到 Instagram', shareVideoIg: '分享短片到 Instagram', igCopied: '已複製文字，請在 Instagram 貼上並標註 @space8.com.hk', videoPending: '短片處理中，稍後會自動出現…', tabPhoto: '相片', tabVideo: '短片', copyCaption: '複製標註文字', copied: '已複製', saveHint: '長按相片或按下載，即可儲存到相簿。', expireShort: '相片 24 小時後自動刪除。' },
+  'zh-CN': { gone: '这张照片已过期或不存在。', loadFail: '暂时无法加载，请稍后再试。', expire: '照片分享 24 小时后会自动删除。', download: '下载照片', downloadVideo: '下载短片', shareIg: '分享照片到 Instagram', shareVideoIg: '分享短片到 Instagram', igCopied: '已复制文字，请在 Instagram 粘贴并标注 @space8.com.hk', videoPending: '短片处理中，稍后会自动出现…', tabPhoto: '照片', tabVideo: '短片', copyCaption: '复制标注文字', copied: '已复制', saveHint: '长按照片或点下载，即可保存到相册。', expireShort: '照片 24 小时后自动删除。' },
+  en: { gone: 'This photo has expired or does not exist.', loadFail: "Couldn't load right now. Please try again shortly.", expire: 'Shared photos are deleted automatically after 24 hours.', download: 'Download photo', downloadVideo: 'Download video', shareIg: 'Share photo to Instagram', shareVideoIg: 'Share video to Instagram', igCopied: 'Caption copied — paste it in Instagram and tag @space8.com.hk', videoPending: 'Video is being prepared and will appear shortly…', tabPhoto: 'Photo', tabVideo: 'Video', copyCaption: 'Copy tag text', copied: 'Copied', saveHint: 'Press and hold the photo or tap Download to save it.', expireShort: 'Photos are deleted automatically after 24 hours.' },
 }
 const IG_HANDLE = '@space8.com.hk'
 const IG_CAPTION = `${IG_HANDLE} #SPACE8 #SpacePilot #SanPoKong`
@@ -89,6 +89,7 @@ export default function SharedPhotoPage() {
   }, [hasPhoto, hasVideo, token])
 
   const [notice, setNotice] = useState('')
+  const [media, setMedia] = useState<'photo' | 'video'>('photo')
 
   /** One tap: the phone's share sheet with the file and the tag text (Instagram is in that sheet). Otherwise save the file, copy the text and open Instagram. */
   async function shareToInstagram(url: string, name: string, type: string) {
@@ -126,44 +127,81 @@ export default function SharedPhotoPage() {
       </main>
     )
   }
+  const photo = state.photo
+  const showVideo = media === 'video' && photo.videoUrl !== null
+  const card: React.CSSProperties = {
+    width: '100%', maxWidth: 440, borderRadius: 28, padding: 14,
+    background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)',
+    boxShadow: '0 24px 60px rgba(0,0,0,0.55)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
+  }
+  const secondary: React.CSSProperties = {
+    minHeight: 50, padding: '0 20px', flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    borderRadius: 14, background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.16)',
+    color: '#fff', fontWeight: 600, fontSize: 14, textDecoration: 'none', cursor: 'pointer',
+  }
   return (
-    <main style={wrap}>
+    <main style={{ ...wrap, justifyContent: 'flex-start', gap: 16, paddingTop: 28, paddingBottom: 40, background: 'radial-gradient(120% 80% at 50% -10%, #20361a 0%, #0a0f0a 45%, #000 100%)' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logos/logo-white-horizontal.svg" alt="SPACE 8" style={{ height: 34, width: 'auto' }} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={state.photo.imageUrl} alt="Space8 photo" style={{ maxWidth: '100%', maxHeight: '70dvh', borderRadius: 20 }} />
-      {state.photo.videoUrl ? (
-        <>
-          <video src={state.photo.videoUrl} controls playsInline loop muted autoPlay preload="metadata" style={{ maxWidth: '100%', maxHeight: '70dvh', borderRadius: 20, background: '#111' }} />
-          {state.photo.videoDownloadUrl ? (
-            <a
-              href={state.photo.videoDownloadUrl}
-              style={{ minHeight: 52, padding: '0 32px', display: 'inline-flex', alignItems: 'center', borderRadius: 16, background: '#fff', color: '#000', fontWeight: 700, textDecoration: 'none' }}
-            >
-              {c.downloadVideo}
-            </a>
-          ) : null}
-        </>
-      ) : (
-        <p style={{ fontSize: 12, margin: 0, opacity: 0.6 }}>{c.videoPending}</p>
-      )}
-      {state.photo.videoUrl ? (
-        <button type="button" onClick={() => void shareToInstagram(state.photo.videoUrl ?? '', 'space8.mp4', 'video/mp4')} style={IG_BUTTON}>
-          {c.shareVideoIg}
+      <img src="/logos/logo-white-horizontal.svg" alt="SPACE 8" style={{ height: 30, width: 'auto' }} />
+
+      <div style={card}>
+        {photo.videoUrl ? (
+          <div role="tablist" style={{ display: 'flex', gap: 4, padding: 4, marginBottom: 12, borderRadius: 14, background: 'rgba(0,0,0,0.4)' }}>
+            {([['photo', c.tabPhoto], ['video', c.tabVideo]] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={media === id}
+                onClick={() => setMedia(id)}
+                style={{ flex: 1, minHeight: 40, borderRadius: 10, border: 'none', fontWeight: 700, fontSize: 14, color: media === id ? '#000' : 'rgba(255,255,255,0.7)', background: media === id ? '#9be24a' : 'transparent', cursor: 'pointer' }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {showVideo ? (
+          <video src={photo.videoUrl ?? undefined} controls playsInline loop muted autoPlay preload="metadata" style={{ display: 'block', width: '100%', maxHeight: '68dvh', objectFit: 'contain', borderRadius: 18, background: '#111' }} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo.imageUrl} alt="SPACE 8 photo" style={{ display: 'block', width: '100%', maxHeight: '68dvh', objectFit: 'contain', borderRadius: 18 }} />
+        )}
+        {!photo.videoUrl ? <p style={{ fontSize: 12, margin: '10px 4px 0', opacity: 0.6 }}>{c.videoPending}</p> : null}
+      </div>
+
+      <div style={{ width: '100%', maxWidth: 440, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <button
+          type="button"
+          onClick={() => void (showVideo
+            ? shareToInstagram(photo.videoUrl ?? '', 'space8.mp4', 'video/mp4')
+            : shareToInstagram(photo.imageUrl, 'space8.jpg', 'image/jpeg'))}
+          style={{ ...IG_BUTTON, width: '100%', minHeight: 56, fontSize: 16 }}
+        >
+          {showVideo ? c.shareVideoIg : c.shareIg}
         </button>
-      ) : null}
-      <button type="button" onClick={() => void shareToInstagram(state.photo.imageUrl, 'space8.jpg', 'image/jpeg')} style={IG_BUTTON}>
-        {c.shareIg}
-      </button>
-      {notice ? <p style={{ fontSize: 13, margin: 0 }}>{notice}</p> : null}
-      <p style={{ fontSize: 13, margin: 0, opacity: 0.8 }}>{IG_CAPTION}</p>
-      <a
-        href={state.photo.downloadUrl}
-        style={{ minHeight: 52, padding: '0 32px', display: 'inline-flex', alignItems: 'center', borderRadius: 16, background: '#fff', color: '#000', fontWeight: 700, textDecoration: 'none' }}
-      >
-        {c.download}
-      </a>
-      <p style={{ fontSize: 12, margin: 0, opacity: 0.6 }}>{c.expireShort}</p>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <a href={showVideo ? (photo.videoDownloadUrl ?? photo.videoUrl ?? '#') : photo.downloadUrl} style={secondary}>
+            {showVideo ? c.downloadVideo : c.download}
+          </a>
+          <button
+            type="button"
+            onClick={async () => {
+              try { await navigator.clipboard.writeText(IG_CAPTION) } catch { /* shown below as well */ }
+              setNotice(c.copied)
+              setTimeout(() => setNotice(''), 2000)
+            }}
+            style={secondary}
+          >
+            {notice === c.copied ? c.copied : c.copyCaption}
+          </button>
+        </div>
+        {notice && notice !== c.copied ? <p style={{ fontSize: 13, margin: 0, textAlign: 'center' }}>{notice}</p> : null}
+        <p style={{ fontSize: 13, margin: '4px 0 0', opacity: 0.75, textAlign: 'center' }}>{IG_CAPTION}</p>
+      </div>
+
+      <p style={{ fontSize: 12, margin: '8px 0 0', opacity: 0.55, maxWidth: 360 }}>{c.saveHint} {c.expireShort}</p>
     </main>
   )
 }
