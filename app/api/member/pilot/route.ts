@@ -39,9 +39,12 @@ export async function GET() {
   if (enabled && photos.length > 0) {
     const { data, error } = await supabase.storage
       .from('pilot-photos')
-      .createSignedUrls(photos.map((p) => p.path), 3600)
+      .createSignedUrls(
+        photos.flatMap((p) => (p.videoPath ? [p.path, p.videoPath] : [p.path])),
+        3600,
+      )
     const failed = (data ?? []).filter((item) => !item.signedUrl).length
-    if (error || failed > 0) console.error('[member/pilot] photo signing failed', error?.message ?? `${failed} of ${photos.length}`)
+    if (error || failed > 0) console.error('[member/pilot] photo signing failed', error?.message ?? `${failed} signing failures`)
     signed = (data ?? []).filter(
       (item): item is { path: string; signedUrl: string; error: null } =>
         typeof item.path === 'string' && typeof item.signedUrl === 'string' && item.signedUrl.length > 0,
@@ -61,7 +64,7 @@ export async function GET() {
     stats,
     matches,
     photos: photos
-      .map((p) => ({ id: p.id, kind: p.kind, createdAt: p.createdAt, url: urlByPath.get(p.path) ?? null }))
+      .map((p) => ({ id: p.id, kind: p.kind, createdAt: p.createdAt, url: urlByPath.get(p.path) ?? null, videoUrl: p.videoPath ? (urlByPath.get(p.videoPath) ?? null) : null }))
       .filter((p) => p.url !== null),
   })
 }

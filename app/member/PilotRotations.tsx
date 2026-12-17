@@ -67,6 +67,7 @@ function RotationCard({ rotation, photos, onOpenPhoto }: { rotation: PilotRotati
   const t = useTranslations("memberPilot");
   const locale = useLocale();
   const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(10);
   const rows = rotationStandings(rotation);
   const styleLabel =
     rotation.style === "winnerStays" ? t("rotWinnerStays") : rotation.style === "roundRobin" ? t("rotRoundRobin") : t("rotOther");
@@ -163,7 +164,7 @@ function RotationCard({ rotation, photos, onOpenPhoto }: { rotation: PilotRotati
 
       {open ? (
         <ol style={{ listStyle: "none", margin: 0, padding: "10px 12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
-          {rotation.matches.map((m, i) => {
+          {rotation.matches.slice(0, shown).map((m, i) => {
             const aWon = sideWon(m, 0);
             const bWon = sideWon(m, 1);
             return (
@@ -181,6 +182,13 @@ function RotationCard({ rotation, photos, onOpenPhoto }: { rotation: PilotRotati
               </li>
             );
           })}
+          {rotation.matches.length > shown ? (
+            <li style={{ listStyle: "none" }}>
+              <button type="button" onClick={() => setShown((n) => n + 10)} aria-label={t("show_more")} style={{ minHeight: 44, borderRadius: 12, border: "1px solid rgba(255,255,255,0.16)", background: "rgba(255,255,255,0.06)", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+                {t("show_more")} ({rotation.matches.length - shown})
+              </button>
+            </li>
+          ) : null}
         </ol>
       ) : null}
     </article>
@@ -201,6 +209,7 @@ export default function PilotRotations({
 }) {
   const t = useTranslations("memberPilot");
   const [rotations, setRotations] = useState<PilotRotation[]>([]);
+  const [shown, setShown] = useState(5);
 
   useEffect(() => {
     let alive = true;
@@ -236,9 +245,14 @@ export default function PilotRotations({
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <h3 style={{ ...FONT_STYLE, margin: 0, fontSize: 16, fontWeight: 700 }}>{t("rotTitle")}</h3>
-      {visible.map((r) => (
+{visible.slice(0, filter && filterActive(filter) ? visible.length : shown).map((r) => (
         <RotationCard key={r.id} rotation={r} photos={photosByRecord?.get(r.id) ?? []} onOpenPhoto={onOpenPhoto ?? (() => undefined)} />
       ))}
+      {!(filter && filterActive(filter)) && visible.length > shown ? (
+        <button type="button" onClick={() => setShown((n) => n + 5)} style={{ minHeight: 44, borderRadius: 12, border: "1px solid rgba(255,255,255,0.16)", background: "rgba(255,255,255,0.06)", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+          {t("show_more")} ({visible.length - shown})
+        </button>
+      ) : null}
     </section>
   );
 }

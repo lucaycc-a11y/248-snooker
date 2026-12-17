@@ -20,7 +20,7 @@ import { renderPosterBlob } from "./pilot-poster";
 import { PILOT_URLS, pilotCached, pilotFetch, prefetchPilot } from "@/lib/member/pilot-fetch";
 import { useIsAdmin } from "@/lib/feature/use-is-admin";
 
-type PilotPhoto = { id: string; kind: string; createdAt: string; url: string | null };
+type PilotPhoto = { id: string; kind: string; createdAt: string; url: string | null; videoUrl?: string | null };
 
 type PilotPayload = {
   enabled: boolean;
@@ -77,6 +77,8 @@ export default function PilotTab() {
   const [data, setData] = useState<PilotPayload | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [tab, setTab] = useState<SubTab>("overview");
+  const [kind, setKind] = useState<"multi" | "duo">("multi");
+  const [duoShown, setDuoShown] = useState(10);
   const [rev, setRev] = useState(0);
   const [matchConfirm, setMatchConfirm] = useState<{ id: string; kind: "hide" | "void" } | null>(null);
   const isAdmin = useIsAdmin();
@@ -349,21 +351,23 @@ export default function PilotTab() {
 
       {tab === "matches" ? (
       <>
-      {filterBar}
-      <div style={{ display: "flex", gap: 8 }}>
-        {([["pilot-multi", t("quick_multi")], ["pilot-duo", t("quick_duo")]] as const).map(([target, label]) => (
+{filterBar}
+      <div role="tablist" aria-label={t("tab_matches")} style={{ display: "flex", gap: 8 }}>
+        {([["multi", t("quick_multi")], ["duo", t("quick_duo")]] as const).map(([id, label]) => (
           <button
-            key={target}
+            key={id}
             type="button"
-            onClick={() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            style={{ flex: 1, minHeight: 40, borderRadius: 999, border: "1px solid rgba(255,255,255,0.16)", background: "rgba(255,255,255,0.06)", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+            role="tab"
+            aria-selected={kind === id}
+            onClick={() => setKind(id)}
+            style={{ flex: 1, minHeight: 40, borderRadius: 999, border: "1px solid rgba(255,255,255,0.16)", background: kind === id ? "rgba(93,180,0,0.28)" : "rgba(255,255,255,0.06)", color: "#fff", fontSize: 13, fontWeight: kind === id ? 700 : 500, cursor: "pointer" }}
           >
             {label}
           </button>
         ))}
       </div>
 
-      <div id="pilot-multi" style={{ scrollMarginTop: 130 }}>
+{kind === "multi" ? (
         <PilotRotations
           key={`PilotRotations-${rev}`}
           filter={isAdmin ? filter : undefined}
@@ -371,9 +375,8 @@ export default function PilotTab() {
           onLoaded={setRotations}
           onOpenPhoto={openPhoto}
         />
-      </div>
-
-      <section id="pilot-duo" style={{ ...CARD_STYLE, scrollMarginTop: 130 }} aria-label={t("records")}>
+      ) : (
+      <section style={{ ...CARD_STYLE, scrollMarginTop: 130 }} aria-label={t("records")}>
         <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>{t("records")}</h3>
         {data.matches.length === 0 ? (
           <p style={{ margin: 0, color: "rgba(255,255,255,0.65)", fontSize: 14 }}>{t("empty_matches")}</p>
@@ -383,6 +386,7 @@ export default function PilotTab() {
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
             {[...visibleMatches]
               .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())
+              .slice(0, filtering ? visibleMatches.length : duoShown)
               .map((m, i, arr) => (
               <Fragment key={m.id}>
               {i === 0 || dayLabel(m.startedAt) !== dayLabel(arr[i - 1].startedAt) ? (
@@ -443,12 +447,18 @@ export default function PilotTab() {
             ))}
           </ul>
         )}
+        {!filtering && data.matches.length > duoShown ? (
+          <button type="button" onClick={() => setDuoShown((n) => n + 10)} style={{ marginTop: 12, width: "100%", minHeight: 44, borderRadius: 12, border: "1px solid rgba(255,255,255,0.16)", background: "rgba(255,255,255,0.06)", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+            {t("show_more")} ({data.matches.length - duoShown})
+          </button>
+        ) : null}
         {(data.hiddenCount ?? 0) > 0 ? (
           <button type="button" onClick={() => void matchAction({ action: "unhide_all" })} style={{ marginTop: 12, background: "transparent", border: "none", padding: 0, fontSize: 12, color: "rgba(255,255,255,0.6)", textDecoration: "underline", cursor: "pointer" }}>
             {t("restore_hidden", { count: data.hiddenCount ?? 0 })}
           </button>
         ) : null}
       </section>
+      )}
 
       </>
       ) : null}
@@ -486,6 +496,9 @@ export default function PilotTab() {
                 {p.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.url} alt={t("photo_alt")} loading="lazy" decoding="async" style={{ display: "block", width: "100%", aspectRatio: "1 / 1", objectFit: "cover" }} />
+                ) : null}
+                {p.videoUrl ? (
+                  <a href={p.videoUrl} target="_blank" rel="noopener noreferrer" aria-label={t("video_play")} style={{ position: "absolute", top: 8, right: 8, minHeight: 32, padding: "0 10px", display: "flex", alignItems: "center", borderRadius: 999, background: "rgba(0,0,0,0.65)", color: "#fff", fontSize: 12, textDecoration: "none" }}>▶ {t("video_play")}</a>
                 ) : null}
                 <figcaption style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 8, display: "flex", justifyContent: "space-between", alignItems: "center", background: "linear-gradient(transparent, rgba(0,0,0,0.7))", fontSize: 11 }}>
                   <span>{formatDate(p.createdAt)}</span>
