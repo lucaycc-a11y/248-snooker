@@ -410,6 +410,11 @@ export default function PilotTab() {
                   <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {m.opponents.length > 0 ? `vs ${m.opponents.join(", ")}` : ""} {m.roomName ? `· ${m.roomName}` : ""}
                   </div>
+                  {m.gameSeconds && m.gameSeconds.length > 0 ? (
+                    <div style={{ fontSize: 11, color: "rgba(255,255,255,0.55)", marginTop: 2, fontVariantNumeric: "tabular-nums" }}>
+                      {t("game_times")}: {m.gameSeconds.map((sec, i) => `${i + 1}: ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`).join("  ·  ")}
+                    </div>
+                  ) : null}
                 </div>
                 <time style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", whiteSpace: "nowrap" }} dateTime={m.startedAt}>{formatDate(m.startedAt)}</time>
                 {isAdmin && (link.byRecord.get(m.id)?.length ?? 0) > 0 ? (

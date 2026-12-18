@@ -22,6 +22,8 @@ export type PilotMatch = {
   oppScore: number
   won: boolean
   opponents: string[]
+  /** Seconds each game took (from the iPad); empty for older matches. */
+  gameSeconds?: number[]
 }
 
 export type PilotPhotoRow = {
@@ -62,6 +64,9 @@ export function parseMatches(data: unknown): { enabled: boolean; matches: PilotM
       won: row.won === true,
       opponents: Array.isArray(row.opponents)
         ? row.opponents.filter((name): name is string => typeof name === 'string')
+        : [],
+      gameSeconds: Array.isArray(row.game_seconds)
+        ? row.game_seconds.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0)
         : [],
     })
   }
