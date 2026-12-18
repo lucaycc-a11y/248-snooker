@@ -7,7 +7,7 @@ import { useCookieLocale, type Copy } from '@/lib/i18n/client-locale'
 
 type PKey = 'gone' | 'loadFail' | 'expire' | 'download' | 'expireShort' | 'downloadVideo' | 'videoPending' | 'shareIg' | 'shareVideoIg' | 'igCopied' | 'tabPhoto' | 'tabVideo' | 'copyCaption' | 'copied' | 'saveHint'
 const COPY: Copy<PKey> = {
-  'zh-HK': { gone: '呢張相已經過期或唔存在。', loadFail: '暫時載入唔到，請稍後再試。', expire: '相片分享 24 小時後會自動刪除。', download: '下載相片', downloadVideo: '下載短片', shareIg: '分享相片到 Instagram', shareVideoIg: '分享短片到 Instagram', igCopied: '已複製文字，請在 Instagram 貼上並標註 @space8.com.hk', videoPending: '短片處理中，稍後會自動出現…', tabPhoto: '相片', tabVideo: '短片', copyCaption: '複製標註文字', copied: '已複製', saveHint: '長按相片或按下載，即可儲存到相簿。', expireShort: '相片 24 小時後自動刪除。' },
+  'zh-HK': { gone: '這張相片已過期或不存在。', loadFail: '暫時無法載入，請稍後再試。', expire: '相片分享 24 小時後會自動刪除。', download: '下載相片', downloadVideo: '下載短片', shareIg: '分享相片到 Instagram', shareVideoIg: '分享短片到 Instagram', igCopied: '已複製文字，請在 Instagram 貼上並標註 @space8.com.hk', videoPending: '短片處理中，稍後會自動顯示…', tabPhoto: '相片', tabVideo: '短片', copyCaption: '複製標註文字', copied: '已複製', saveHint: '長按相片或按「下載相片」，即可儲存到相簿。', expireShort: '相片 24 小時後自動刪除。' },
   'zh-CN': { gone: '这张照片已过期或不存在。', loadFail: '暂时无法加载，请稍后再试。', expire: '照片分享 24 小时后会自动删除。', download: '下载照片', downloadVideo: '下载短片', shareIg: '分享照片到 Instagram', shareVideoIg: '分享短片到 Instagram', igCopied: '已复制文字，请在 Instagram 粘贴并标注 @space8.com.hk', videoPending: '短片处理中，稍后会自动出现…', tabPhoto: '照片', tabVideo: '短片', copyCaption: '复制标注文字', copied: '已复制', saveHint: '长按照片或点下载，即可保存到相册。', expireShort: '照片 24 小时后自动删除。' },
   en: { gone: 'This photo has expired or does not exist.', loadFail: "Couldn't load right now. Please try again shortly.", expire: 'Shared photos are deleted automatically after 24 hours.', download: 'Download photo', downloadVideo: 'Download video', shareIg: 'Share photo to Instagram', shareVideoIg: 'Share video to Instagram', igCopied: 'Caption copied — paste it in Instagram and tag @space8.com.hk', videoPending: 'Video is being prepared and will appear shortly…', tabPhoto: 'Photo', tabVideo: 'Video', copyCaption: 'Copy tag text', copied: 'Copied', saveHint: 'Press and hold the photo or tap Download to save it.', expireShort: 'Photos are deleted automatically after 24 hours.' },
 }
@@ -141,67 +141,58 @@ export default function SharedPhotoPage() {
   const showVideo = media === 'video' && photo.videoUrl !== null
   const ACCENT = '#9be24a'
   const GREEN = '#5db400'
-  const glass: React.CSSProperties = { background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.10)', borderRadius: 20 }
-  const action: React.CSSProperties = {
-    ...glass, minHeight: 50, padding: '0 18px', flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-    color: '#fff', fontFamily: 'inherit', fontWeight: 600, fontSize: 14, borderRadius: 14, cursor: 'pointer',
+  // Same look as the member Space Pilot tab: flat dark page, top bar, glass card, segmented tabs, pill buttons.
+  const card: React.CSSProperties = { borderRadius: 20, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.10)' }
+  const pill: React.CSSProperties = {
+    minHeight: 48, padding: '0 18px', flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    color: '#fff', fontFamily: 'inherit', fontWeight: 600, fontSize: 14, borderRadius: 999, cursor: 'pointer',
+    background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.16)',
   }
   return (
-    <main style={{
-      minHeight: '100dvh', color: '#fff', fontFamily: "'Good Times', 'Noto Sans TC', system-ui, sans-serif", textAlign: 'center',
-      padding: '28px 20px 44px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18,
-      background: 'radial-gradient(120% 70% at 50% 0%, #15240b 0%, #0b0e10 55%, #000 100%)',
-    }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logos/logo-white-horizontal.svg" alt="SPACE 8" style={{ height: 30, width: 'auto' }} />
-      <span style={{ padding: '6px 14px', borderRadius: 999, border: `1px solid ${ACCENT}`, color: ACCENT, background: 'rgba(155,226,74,0.08)', fontSize: 12, letterSpacing: 1 }}>
-        {IG_HANDLE} · SPACE 8 · SAN PO KONG
-      </span>
+    <main style={{ minHeight: '100dvh', color: '#fff', fontFamily: "'Good Times', 'Noto Sans TC', system-ui, sans-serif", background: '#0a0a0a' }}>
+      <header style={{ height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+        <span style={{ fontSize: 18, letterSpacing: 1 }}>SPACE PILOT</span>
+      </header>
+      <div style={{ maxWidth: 440, margin: '0 auto', padding: '20px 16px 44px', display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'center' }}>
+        {photo.videoUrl ? (
+          <div role="tablist" style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 14, background: 'rgba(20,24,32,0.97)', border: '1px solid rgba(255,255,255,0.10)' }}>
+            {([['photo', c.tabPhoto], ['video', c.tabVideo]] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={media === id}
+                onClick={() => setMedia(id)}
+                style={{ flex: 1, minHeight: 40, borderRadius: 10, border: 'none', fontFamily: 'inherit', fontSize: 14, fontWeight: media === id ? 700 : 500, color: media === id ? '#fff' : 'rgba(255,255,255,0.6)', background: media === id ? 'rgba(255,255,255,0.14)' : 'transparent', cursor: 'pointer' }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
-      {photo.videoUrl ? (
-        <div role="tablist" style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 14, background: 'rgba(20,24,32,0.97)', border: '1px solid rgba(255,255,255,0.10)', width: '100%', maxWidth: 400 }}>
-          {([['photo', c.tabPhoto], ['video', c.tabVideo]] as const).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={media === id}
-              onClick={() => setMedia(id)}
-              style={{ flex: 1, minHeight: 40, borderRadius: 10, border: 'none', fontFamily: 'inherit', fontSize: 14, fontWeight: media === id ? 700 : 500, color: media === id ? '#fff' : 'rgba(255,255,255,0.6)', background: media === id ? 'rgba(255,255,255,0.14)' : 'transparent', cursor: 'pointer' }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      ) : null}
+        <section style={{ ...card, padding: 10 }}>
+          {showVideo ? (
+            <video src={photo.videoUrl ?? undefined} controls playsInline loop muted autoPlay preload="metadata" style={{ display: 'block', width: '100%', maxHeight: '64dvh', objectFit: 'contain', background: '#000', borderRadius: 14 }} />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo.imageUrl} alt="SPACE 8 photo" style={{ display: 'block', width: '100%', maxHeight: '64dvh', objectFit: 'contain', background: '#000', borderRadius: 14 }} />
+          )}
+          <p style={{ margin: '12px 4px 4px', fontSize: 11, letterSpacing: 1, color: 'rgba(255,255,255,0.6)' }}>{IG_CAPTION}</p>
+        </section>
+        {!photo.videoUrl ? <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>{c.videoPending}</span> : null}
 
-      <div style={{ ...glass, width: '100%', maxWidth: 400, padding: 10, boxShadow: '0 18px 40px rgba(0,0,0,0.55)' }}>
-        {showVideo ? (
-          <video src={photo.videoUrl ?? undefined} controls playsInline loop muted autoPlay preload="metadata" style={{ display: 'block', width: '100%', maxHeight: '64dvh', objectFit: 'contain', background: '#000', borderRadius: 14 }} />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo.imageUrl} alt="SPACE 8 photo" style={{ display: 'block', width: '100%', maxHeight: '64dvh', objectFit: 'contain', background: '#000', borderRadius: 14 }} />
-        )}
-        <p style={{ margin: '12px 4px 4px', fontSize: 11, letterSpacing: 1, color: 'rgba(255,255,255,0.6)' }}>{IG_CAPTION}</p>
-      </div>
-      {!photo.videoUrl ? <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>{c.videoPending}</span> : null}
-
-      <div style={{ width: '100%', maxWidth: 400, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <button
           type="button"
           onClick={() => void (showVideo
             ? shareToInstagram(photo.videoUrl ?? '', 'space8.mp4', 'video/mp4')
             : shareToInstagram(photo.imageUrl, 'space8.jpg', 'image/jpeg'))}
-          style={{ ...action, flex: 'none', width: '100%', minHeight: 56, fontSize: 15, fontWeight: 700, background: GREEN, border: 'none' }}
+          style={{ ...pill, flex: 'none', width: '100%', minHeight: 54, fontSize: 15, fontWeight: 700, background: GREEN, border: 'none' }}
         >
           {showVideo ? c.shareVideoIg : c.shareIg}
         </button>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <button
-            type="button"
-            onClick={() => downloadFile(showVideo ? 'video' : 'photo')}
-            style={action}
-          >
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button type="button" onClick={() => downloadFile(showVideo ? 'video' : 'photo')} style={pill}>
             {showVideo ? c.downloadVideo : c.download}
           </button>
           <button
@@ -211,15 +202,17 @@ export default function SharedPhotoPage() {
               setNotice(c.copied)
               setTimeout(() => setNotice(''), 2000)
             }}
-            style={action}
+            style={pill}
           >
             {notice === c.copied ? c.copied : c.copyCaption}
           </button>
         </div>
         {notice && notice !== c.copied ? <p style={{ fontSize: 13, margin: 0, color: 'rgba(255,255,255,0.8)' }}>{notice}</p> : null}
-      </div>
 
-      <p style={{ margin: 0, maxWidth: 340, fontSize: 11, lineHeight: 1.6, color: 'rgba(255,255,255,0.5)' }}>{c.saveHint} {c.expireShort}</p>
+        <p style={{ margin: '4px auto 0', maxWidth: 340, fontSize: 11, lineHeight: 1.6, color: 'rgba(255,255,255,0.5)' }}>
+          <span style={{ color: ACCENT }}>{IG_HANDLE}</span> · {c.saveHint} {c.expireShort}
+        </p>
+      </div>
     </main>
   )
 }
