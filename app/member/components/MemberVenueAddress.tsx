@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { MapPin } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { ADDRESS, MAPS_URL } from '@/lib/site/nap'
 import { venueMapSrc } from '@/lib/site/map-image'
@@ -45,7 +46,7 @@ export function MemberVenueAddress({ className, compact = false }: { className?:
         style={{ marginTop: 12, padding: '10px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff' }}
       >
         <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden" style={{ fontSize: 13, minHeight: 24 }}>
-          <span aria-hidden>📍</span>
+          <MapPin size={16} aria-hidden style={{ color: '#3DDC84', flexShrink: 0 }} />
           <span style={{ fontWeight: 700 }}>{en ? ADDRESS.unitEn : ADDRESS.unitZh}</span>
           <span style={{ marginLeft: 'auto', color: '#3DDC84' }}>{en ? 'Address' : tx("emailBooking.venue_address")}</span>
           <span aria-hidden className="transition-transform group-open:rotate-180" style={{ color: '#3DDC84' }}>⌄</span>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { User } from "lucide-react";
 
 const SIZE = 512;
 
@@ -68,7 +69,7 @@ export default function PilotAvatar() {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt={t("avatar_title")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         ) : (
-          <span aria-hidden>👤</span>
+          <User size={30} aria-hidden />
         )}
       </div>
       <div style={{ flex: "1 1 180px", minWidth: 0 }}>

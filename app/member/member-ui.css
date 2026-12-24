@@ -509,6 +509,8 @@
 
 /* spec drawer (hand-off notes) */
 @media(prefers-reduced-motion:reduce){.m8.m8-actions *{animation:none!important;transition:none!important}}
+/* Same side margin as the cards above and below. */
+.m8.m8-actions{padding:0 16px}
 .m8.m8-actions .qa{display:grid;gap:12px;grid-auto-rows:1fr}
 .m8.m8-actions .qa.c4{grid-template-columns:repeat(4,1fr)}
 .m8.m8-actions .qa.c2{grid-template-columns:repeat(2,1fr)}

@@ -19,7 +19,7 @@ import {
 import { renderPosterBlob } from "./pilot-poster";
 import { PILOT_URLS, pilotCached, pilotFetch, prefetchPilot } from "@/lib/member/pilot-fetch";
 import { useIsAdmin } from "@/lib/feature/use-is-admin";
-import { Users, UsersRound } from "lucide-react";
+import { Play, Users, UsersRound } from "lucide-react";
 import PilotAvatar from "./PilotAvatar";
 import PilotPhotoViewer from "./PilotPhotoViewer";
 
@@ -512,7 +512,7 @@ export default function PilotTab() {
                 <button type="button" onClick={() => setViewId(p.id)} aria-label={t("viewer_open")} style={{ position: "absolute", inset: 0, width: "100%", background: "transparent", border: "none", cursor: "pointer" }} />
                 <figcaption style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 8, display: "flex", justifyContent: "space-between", alignItems: "center", background: "linear-gradient(transparent, rgba(0,0,0,0.7))", fontSize: 11, pointerEvents: "none" }}>
                   <span>{formatDate(p.createdAt)}</span>
-                  {p.videoUrl ? <span aria-hidden>▶</span> : null}
+                  {p.videoUrl ? <Play size={14} aria-hidden /> : null}
                 </figcaption>
               </figure>
               );

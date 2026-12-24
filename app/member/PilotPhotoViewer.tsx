@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { Download, Share2, Trash2, X } from "lucide-react";
+import { Download, Play, Share2, Trash2, X } from "lucide-react";
 
 export type ViewerPhoto = { id: string; url: string; videoUrl: string | null; date: string };
 
@@ -74,7 +74,8 @@ export default function PilotPhotoViewer({ photo, onClose, onDelete }: { photo: 
       <div style={{ width: "100%", maxWidth: 440, margin: "0 auto", display: "flex", flexDirection: "column", gap: 10 }}>
         {photo.videoUrl ? (
           <button type="button" onClick={() => setMedia(video ? "photo" : "video")} style={{ ...button, minHeight: 44, fontSize: 13 }}>
-            {video ? t("photo_alt") : `▶ ${t("video_play")}`}
+            {video ? null : <Play size={16} aria-hidden />}
+            {video ? t("photo_alt") : t("video_play")}
           </button>
         ) : null}
         <button type="button" disabled={busy} onClick={() => void send(true)} style={{ ...button, background: "#5db400", borderColor: "#5db400", color: "#04130a" }}>
