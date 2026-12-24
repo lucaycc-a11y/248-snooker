@@ -19,6 +19,9 @@ import {
 import { renderPosterBlob } from "./pilot-poster";
 import { PILOT_URLS, pilotCached, pilotFetch, prefetchPilot } from "@/lib/member/pilot-fetch";
 import { useIsAdmin } from "@/lib/feature/use-is-admin";
+import { Users, UsersRound } from "lucide-react";
+import PilotAvatar from "./PilotAvatar";
+import PilotPhotoViewer from "./PilotPhotoViewer";
 
 type PilotPhoto = { id: string; kind: string; createdAt: string; url: string | null; videoUrl?: string | null };
 
@@ -75,9 +78,9 @@ export default function PilotTab() {
   const t = useTranslations("memberPilot");
   const [state, setState] = useState<LoadState>("loading");
   const [data, setData] = useState<PilotPayload | null>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [viewId, setViewId] = useState<string | null>(null);
   const [tab, setTab] = useState<SubTab>("overview");
-  const [kind, setKind] = useState<"multi" | "duo">("multi");
+  const [kind, setKind] = useState<"multi" | "duo">("duo");
   const [duoShown, setDuoShown] = useState(10);
   const [rev, setRev] = useState(0);
   const [matchConfirm, setMatchConfirm] = useState<{ id: string; kind: "hide" | "void" } | null>(null);
@@ -90,7 +93,7 @@ export default function PilotTab() {
   // Photos carry no match id: link each one to the record it was taken during (admin preview).
   const link = useMemo(() => {
     const records = buildRecords(data?.matches ?? [], rotations);
-    return linkPhotos(data?.photos ?? [], records);
+    return linkPhotos((data?.photos ?? []).filter((p) => p.kind !== "avatar"), records);
   }, [data, rotations]);
 
   useEffect(() => {
@@ -177,7 +180,7 @@ export default function PilotTab() {
   }
 
   async function removePhoto(id: string) {
-    setConfirmId(null);
+    setViewId(null);
     const res = await fetch(`/api/member/pilot/photos?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     if (res.ok) {
       setData((prev) => (prev ? { ...prev, photos: prev.photos.filter((p) => p.id !== id) } : prev));
@@ -242,14 +245,16 @@ export default function PilotTab() {
       .map((r) => r.id),
   );
   const visibleRecordIds = new Set([...visibleMatches.map((m) => m.id), ...visibleRotationIds]);
+  const gallery = data.photos.filter((p) => p.kind !== "avatar");
+  const viewing = gallery.find((p) => p.id === viewId);
   const visiblePhotos = filtering
-    ? data.photos.filter((p) => {
+    ? gallery.filter((p) => {
         if (!matchesDay(p.createdAt, filter.day)) return false;
         if (filter.query.trim() === "") return true;
         const rec = link.byPhoto.get(p.id);
         return rec ? visibleRecordIds.has(rec.id) : false;
       })
-    : data.photos;
+    : gallery;
 
   const filterBar = isAdmin ? (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
@@ -353,15 +358,16 @@ export default function PilotTab() {
       <>
 {filterBar}
       <div role="tablist" aria-label={t("tab_matches")} style={{ display: "flex", gap: 8 }}>
-        {([["multi", t("quick_multi")], ["duo", t("quick_duo")]] as const).map(([id, label]) => (
+        {([["duo", t("quick_duo"), Users], ["multi", t("quick_multi"), UsersRound]] as const).map(([id, label, Icon]) => (
           <button
             key={id}
             type="button"
             role="tab"
             aria-selected={kind === id}
             onClick={() => setKind(id)}
-            style={{ flex: 1, minHeight: 40, borderRadius: 999, border: "1px solid rgba(255,255,255,0.16)", background: kind === id ? "rgba(93,180,0,0.28)" : "rgba(255,255,255,0.06)", color: "#fff", fontSize: 13, fontWeight: kind === id ? 700 : 500, cursor: "pointer" }}
+            style={{ flex: 1, minHeight: 40, borderRadius: 999, border: "1px solid rgba(255,255,255,0.16)", background: kind === id ? "rgba(93,180,0,0.28)" : "rgba(255,255,255,0.06)", color: "#fff", fontSize: 13, fontWeight: kind === id ? 700 : 500, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
           >
+            <Icon size={16} aria-hidden />
             {label}
           </button>
         ))}
@@ -398,10 +404,10 @@ export default function PilotTab() {
                 <span
                   style={{
                     minWidth: 56, textAlign: "center", padding: "4px 8px", borderRadius: 999, fontSize: 12, fontWeight: 700,
-                    background: !m.finished ? "rgba(255,255,255,0.12)" : m.won ? "rgba(93,180,0,0.25)" : "rgba(230,70,70,0.22)",
+                    background: m.myScore === m.oppScore ? "rgba(255,255,255,0.12)" : m.myScore > m.oppScore ? "rgba(93,180,0,0.25)" : "rgba(230,70,70,0.22)",
                   }}
                 >
-                  {!m.finished ? t("unfinished") : m.won ? t("won") : t("lost")}
+                  {m.myScore === m.oppScore ? t("draw") : m.myScore > m.oppScore ? t("won") : t("lost")}
                 </span>
                 <div style={{ flex: "1 1 120px", minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 600, whiteSpace: "nowrap" }}>
@@ -470,11 +476,12 @@ export default function PilotTab() {
 
       {tab === "media" ? (
       <>
+      <PilotAvatar />
       {filterBar}
       <section style={CARD_STYLE} aria-label={t("photos")}>
         <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>{t("photos")}</h3>
         <p style={{ margin: "0 0 12px", fontSize: 12, color: "rgba(255,255,255,0.6)" }}>{t("photos_private")}</p>
-        {data.photos.length === 0 ? (
+        {gallery.length === 0 ? (
           <p style={{ margin: 0, color: "rgba(255,255,255,0.65)", fontSize: 14 }}>{t("empty_photos")}</p>
         ) : visiblePhotos.length === 0 ? (
           <p style={{ margin: 0, color: "rgba(255,255,255,0.65)", fontSize: 14 }}>{t("filter_empty")}</p>
@@ -495,26 +502,17 @@ export default function PilotTab() {
                     aria-label={t("link_view_record")}
                     style={{ position: "absolute", top: 6, left: 6, zIndex: 1, minHeight: 28, padding: "0 10px", borderRadius: 999, border: `1px solid ${rec.won ? "#9be24a" : "rgba(255,255,255,0.4)"}`, background: "rgba(0,0,0,0.65)", color: rec.won ? "#9be24a" : "#fff", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
                   >
-                    {rec.kind === "rotation" ? `${t("rotTitle")} ${rec.result}` : `${!rec.finished ? t("unfinished") : rec.won ? t("won") : t("lost")} · ${rec.result}`}
+                    {rec.kind === "rotation" ? `${t("rotTitle")} ${rec.result}` : `${(([a, b]) => (a === b ? t("draw") : a > b ? t("won") : t("lost")))(rec.result.split(":").map((n) => Number.parseInt(n, 10)))} · ${rec.result}`}
                   </button>
                 ) : null}
                 {p.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.url} alt={t("photo_alt")} loading="lazy" decoding="async" style={{ display: "block", width: "100%", aspectRatio: "1 / 1", objectFit: "cover" }} />
                 ) : null}
-                {p.videoUrl ? (
-                  <a href={p.videoUrl} target="_blank" rel="noopener noreferrer" aria-label={t("video_play")} style={{ position: "absolute", top: 8, right: 8, minHeight: 32, padding: "0 10px", display: "flex", alignItems: "center", borderRadius: 999, background: "rgba(0,0,0,0.65)", color: "#fff", fontSize: 12, textDecoration: "none" }}>▶ {t("video_play")}</a>
-                ) : null}
-                <figcaption style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 8, display: "flex", justifyContent: "space-between", alignItems: "center", background: "linear-gradient(transparent, rgba(0,0,0,0.7))", fontSize: 11 }}>
+                <button type="button" onClick={() => setViewId(p.id)} aria-label={t("viewer_open")} style={{ position: "absolute", inset: 0, width: "100%", background: "transparent", border: "none", cursor: "pointer" }} />
+                <figcaption style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 8, display: "flex", justifyContent: "space-between", alignItems: "center", background: "linear-gradient(transparent, rgba(0,0,0,0.7))", fontSize: 11, pointerEvents: "none" }}>
                   <span>{formatDate(p.createdAt)}</span>
-                  {confirmId === p.id ? (
-                    <span style={{ display: "flex", gap: 6 }}>
-                      <button type="button" onClick={() => void removePhoto(p.id)} style={{ minHeight: 32, padding: "0 10px", borderRadius: 8, background: "#e64646", color: "#fff" }}>{t("delete_yes")}</button>
-                      <button type="button" onClick={() => setConfirmId(null)} style={{ minHeight: 32, padding: "0 10px", borderRadius: 8 }}>{t("delete_no")}</button>
-                    </span>
-                  ) : (
-                    <button type="button" onClick={() => setConfirmId(p.id)} aria-label={t("delete")} style={{ minHeight: 32, padding: "0 10px", borderRadius: 8 }}>{t("delete")}</button>
-                  )}
+                  {p.videoUrl ? <span aria-hidden>▶</span> : null}
                 </figcaption>
               </figure>
               );
@@ -523,6 +521,13 @@ export default function PilotTab() {
         )}
       </section>
       </>
+      ) : null}
+      {viewing?.url ? (
+        <PilotPhotoViewer
+          photo={{ id: viewing.id, url: viewing.url, videoUrl: viewing.videoUrl ?? null, date: formatDate(viewing.createdAt) }}
+          onClose={() => setViewId(null)}
+          onDelete={(id) => void removePhoto(id)}
+        />
       ) : null}
     </div>
   );

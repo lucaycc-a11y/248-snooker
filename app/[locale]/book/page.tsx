@@ -68,6 +68,7 @@ import { getLegalDocument } from "@/content/legal"
 // @ts-ignore
 import confetti from "canvas-confetti"
 import { BrandText } from '@/components/shared/brand-text'
+import { localePath } from "@/lib/i18n/locale-path"
 
 function BookingPrice({ amount, struck }: { amount: number; struck?: boolean }) {
   // `struck` keeps the wrapper a plain inline box and draws the line on it
@@ -3773,6 +3774,8 @@ function buildOrderTicket(bookings: ConfirmedBooking[]): OrderTicket | null {
   }
 }
 
+const ticketLinkStyle = { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "0 14px", color: "rgba(255,255,255,0.7)", fontSize: 14, textDecoration: "none" } as const
+
 /**
  * Renders one consolidated order ticket with all merged room lines.
  */
@@ -3845,10 +3848,15 @@ function Screen4({ orderTicket }: { orderTicket: OrderTicket | null }) {
                 style={{ width: "100%", height: 48, display: "flex", alignItems: "center", justifyContent: "center", background: tokens.colors.brand, color: "#000", border: "none", borderRadius: 14, fontSize: 16, fontWeight: 700, cursor: "pointer", textDecoration: "none" }}>
                 {t("go_to_member")}
               </a>
-              <div style={{ textAlign: "center", marginTop: 10 }}>
-                <button type="button" onClick={() => (window.location.href = "/")} data-cms-key="book.ticket.home" style={{ background: "none", border: "none", color: "rgba(255,255,255,0.6)", fontSize: 14, cursor: "pointer", padding: "6px 12px" }}>
+              <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 4, marginTop: 10 }}>
+                {/* Plain links: they work on the first tap, before and after hydration. */}
+                <a href={localePath(locale, "/")} data-cms-key="book.ticket.home" data-testid="ticket-home" style={ticketLinkStyle}>
                   {t("back_home")}
-                </button>
+                </a>
+                <span aria-hidden style={{ color: "rgba(255,255,255,0.25)" }}>|</span>
+                <a href="/member#venue-address" data-cms-key="book.ticket.address" style={ticketLinkStyle}>
+                  {t("address_detail")}
+                </a>
               </div>
             </div>
           }

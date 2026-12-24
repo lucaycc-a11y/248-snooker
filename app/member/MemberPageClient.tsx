@@ -82,6 +82,8 @@ export function MemberPageClient({ initialData }: Props) {
               <AppleWalletButton className="mt-3" />
               {/* Desktop: under the card (sticky left column). Mobile: at the very bottom, see below. */}
               <MemberVenueAddress className="hidden lg:block" />
+              {/* Phone/tablet: one-line address above the quick actions. */}
+              <MemberVenueAddress compact className="lg:hidden" />
             </div>
           </div>
 
@@ -116,11 +118,6 @@ export function MemberPageClient({ initialData }: Props) {
             {/* Bottom Links */}
             <section className="px-4 pt-4">
               <BottomLinks />
-            </section>
-
-            {/* Mobile/tablet: venue address + arrival guide at the very bottom */}
-            <section className="px-4 pb-4 lg:hidden">
-              <MemberVenueAddress />
             </section>
 
             <MemberLanguage className="px-4 pb-8" />

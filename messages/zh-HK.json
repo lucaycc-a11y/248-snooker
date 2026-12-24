@@ -1435,6 +1435,7 @@
     "share_error": "無法生成圖片，請重試",
     "go_to_member": "前往會員中心",
     "back_home": "返回主頁",
+    "address_detail": "詳細地址",
     "back": "返回",
     "leave_title": "離開預訂？",
     "leave_body": "你當前的選擇將不會保留。",
@@ -3744,6 +3745,10 @@
     "err_update": "未能更新密碼，請再試一次。"
   },
   "memberPilotIntro": {
+    "f4Title": "打卡拍照",
+    "f4Body": "球局之間拍下屬於你們的一刻。",
+    "f5Title": "回顧卡",
+    "f5Body": "打完之後，把這一場帶走。",
     "kicker": "SPACE PILOT",
     "heroTitle1": "每一場對戰，",
     "heroTitle2": "自動記錄。",
@@ -3837,6 +3842,15 @@
     "faq9a": "支援中八及九球（局數制、搶分制），形式包括 1 對 1、團隊（雙打）和輪流賽。開賽前選擇玩家和目標局數或分數即可。"
   },
   "memberPilot": {
+    "draw": "平手",
+    "avatar_title": "頭像",
+    "avatar_hint": "會顯示在 Space Pilot 計分板。可直接用手機拍照或選相片上載。",
+    "avatar_set": "設置頭像",
+    "avatar_change": "更換頭像",
+    "viewer_open": "打開相片",
+    "viewer_close": "關閉",
+    "viewer_share": "分享",
+    "viewer_download": "下載",
     "rotTitle": "輪流賽",
     "rotWinnerStays": "贏家留枱",
     "rotRoundRobin": "循環賽",

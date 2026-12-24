@@ -14,6 +14,7 @@ import { MemberCardPremier } from "@/app/member/components/MemberCardPremier"
 import { AppleWalletButton } from "@/app/member/components/apple-wallet-button"
 import type { MemberProfile } from "@/lib/data/memberRedesignTypes"
 import { BrandText } from '@/components/shared/brand-text'
+import { ADDRESS } from "@/lib/site/nap"
 
 type TicketPrinterProps = {
   orderTicket: OrderTicket | null
@@ -519,6 +520,11 @@ function OrderedTicketCard({
           {t_ticket("qr_unavailable")}
         </div>
       )}
+
+      {/* Venue address as text, above the booking number (signed-in, post-payment only). */}
+      <div data-testid="ticket-address" style={{ fontSize: 13, lineHeight: 1.6, textAlign: "center", marginBottom: 10 }}>
+        {locale === "en" ? ADDRESS.displayEn : locale === "zh-HK" || locale === "ja" ? ADDRESS.displayZh : `${ADDRESS.venuePageZh} ${ADDRESS.unitZh}`}
+      </div>
 
       {/* Booking references */}
       <div

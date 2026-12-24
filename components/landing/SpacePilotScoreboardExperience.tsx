@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl"
 import { Emphasis } from "@/components/ui/Emphasis"
 import { Link } from "@/i18n/navigation"
 import { useIsAdmin } from "@/lib/feature/use-is-admin"
+import { useLiteMotion } from "@/hooks/use-lite-motion"
 
 // Screenshot real dimensions: 4269 × 2400
 const SCREEN_IMAGE = "/gallery/spacepliot.webp"
@@ -23,7 +24,9 @@ export default function SpacePilotScoreboardExperience({ variant = "full", compa
   const t = useTranslations("spacePilot")
   const isAdmin = useIsAdmin() // Space Pilot page is admin-only while in beta
   const sectionRef = useRef<HTMLElement>(null)
-  const reducedMotion = useReducedMotion()
+  const prefersStill = useReducedMotion()
+  const lite = useLiteMotion()
+  const reducedMotion = prefersStill || lite
 
   // Backward compat: compact prop maps to variant
   const activeVariant = compact ? "compact" : variant
@@ -181,9 +184,9 @@ export default function SpacePilotScoreboardExperience({ variant = "full", compa
       ref={sectionRef}
       aria-labelledby="space-pilot-scoreboard-title"
       data-nav-theme="dark"
-      className="relative h-[220vh] overflow-clip bg-black"
+      className={`relative overflow-clip bg-black ${lite ? "" : "h-[220vh]"}`}
     >
-      <div className="sticky top-0 flex min-h-[100svh] flex-col items-center justify-center px-5 py-20 md:px-8">
+      <div className={`flex flex-col items-center justify-center px-5 py-20 md:px-8 ${lite ? "" : "sticky top-0 min-h-[100svh]"}`}>
         <div className="mx-auto w-full max-w-[1120px]">
 
           {/* Eyebrow */}

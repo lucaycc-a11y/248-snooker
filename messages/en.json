@@ -1435,6 +1435,7 @@
     "share_error": "Couldn't create the image. Try again.",
     "go_to_member": "Go to Member Center",
     "back_home": "Back to Home",
+    "address_detail": "Full address",
     "back": "Back",
     "leave_title": "Leave booking?",
     "leave_body": "Your selection won't be saved.",
@@ -4578,6 +4579,10 @@
     "section2_pro_table_zh": "SPACE8 professional Chinese pool table with tournament-grade equipment"
   },
   "memberPilotIntro": {
+    "f4Title": "Photos",
+    "f4Body": "Catch your own moment between frames.",
+    "f5Title": "Recap card",
+    "f5Body": "Take the night home when you finish.",
     "kicker": "SPACE PILOT",
     "heroTitle1": "Every match,",
     "heroTitle2": "recorded for you.",
@@ -4671,6 +4676,15 @@
     "faq9a": "8-ball and 9-ball (Racks or Race), played 1 vs 1, as a Team (doubles) or in a Rotation. Choose the players and a target number of racks or points before you start."
   },
   "memberPilot": {
+    "draw": "Draw",
+    "avatar_title": "Portrait",
+    "avatar_hint": "Shown on the Space Pilot scoreboard. Take or pick a photo on your phone.",
+    "avatar_set": "Add portrait",
+    "avatar_change": "Change portrait",
+    "viewer_open": "Open photo",
+    "viewer_close": "Close",
+    "viewer_share": "Share",
+    "viewer_download": "Download",
     "rotTitle": "Rotations",
     "rotWinnerStays": "Winner stays",
     "rotRoundRobin": "Round robin",

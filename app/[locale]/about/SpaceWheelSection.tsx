@@ -27,6 +27,7 @@ gsap.registerPlugin(ScrollTrigger);
 // ─── Photo data ──────────────────────────────────────────────────────────────
 // Loaded from the manifest at build time. `file` points to the WebP.
 import manifest from "@/public/images/space8-about-photos/manifest.json";
+import { useLiteMotion } from "@/hooks/use-lite-motion";
 
 // Ring intro uses all 8 photos in specific slots (0° = top, clockwise)
 // Slot assignments: clear orientation (room, stools, cue rack) at 0°, 45°, 315°
@@ -162,7 +163,33 @@ function RingCentre({ ringOpacity }: { ringOpacity: number }) {
  * `introRing` (default true) opens the page on the 8-photo ring hero and hands
  * off into the carousel. `false` renders the section exactly as before.
  */
+/** Phones and tablets: heading, text and a plain photo grid instead of the pinned 3D wheel. */
+function StillGallery() {
+  const t = useTranslations("aboutPage");
+  const words = t.raw("hero_rotating_words") as string[];
+  const trRaw: unknown = t.raw("wheel_tr");
+  const tr = (trRaw && typeof trRaw === "object" ? trRaw : {}) as Record<string, string>;
+  return (
+    <section data-nav-theme="light" style={{ background: "#ffffff", color: "#000000", padding: "112px 20px 56px", textAlign: "center" }}>
+      <h1 style={{ fontSize: "clamp(24px, 7vw, 32px)", fontWeight: 600, margin: 0 }}>
+        {t("hero_prefix")} <span style={{ color: "#16a34a" }}>{words[GREEN_WORD_INDEX] ?? words[0]}</span> {t("hero_suffix")}
+        <span className="sr-only">{t("h1_seo")}</span>
+      </h1>
+      <p style={{ margin: "16px auto 0", maxWidth: "30em", fontSize: 15, lineHeight: 1.7 }}>{t("hero_description_full")}</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, margin: "28px auto 0", maxWidth: 720 }}>
+        {RING_ITEMS.map((item, i) => (
+          <div key={item.image} style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: 14, overflow: "hidden", background: "#eee" }}>
+            <Image src={item.image} alt={tr[item.alt] ?? item.alt} fill sizes="(max-width: 760px) 46vw, 355px" priority={i < 2} style={{ objectFit: "cover" }} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function SpaceWheelSection({ introRing = true }: { introRing?: boolean } = {}) {
+  const lite = useLiteMotion();
+  if (lite) return <StillGallery />;
   return introRing ? <SpaceWheelIntroSection /> : <SpaceWheelCarouselSection />;
 }
 

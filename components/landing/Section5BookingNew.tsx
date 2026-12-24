@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/navigation"
 import styles from "./Section5BookingNew.module.css"
+import { useLiteMotion } from "@/hooks/use-lite-motion"
 
 /**
  * Section 5 — How it works (scroll-driven, demo implementation)
@@ -56,6 +57,7 @@ export default function Section5BookingNew() {
   const stageColRef = useRef<HTMLDivElement>(null)
   const [activeIdx, setActiveIdx] = useState(0)
   const [isMobile, setIsMobile] = useState(false)
+  const lite = useLiteMotion()
   const tickingRef = useRef(false)
 
   useEffect(() => {
@@ -133,7 +135,7 @@ export default function Section5BookingNew() {
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onResize)
     }
-  }, [isMobile])
+  }, [isMobile, lite])
 
   const handleStepClick = (idx: number) => {
     if (!isMobile) return
@@ -148,6 +150,32 @@ export default function Section5BookingNew() {
       (total * (idx + 0.5)) / STEPS.length
 
     window.scrollTo({ top: targetScroll, behavior: "smooth" })
+  }
+
+  // Phones and tablets: each step with its own picture, no sticky scrubbing.
+  if (lite) {
+    return (
+      <section data-nav-theme="light" aria-labelledby="how-it-works-title" className="bg-[#f3f3f5] px-5 py-16 text-[#17191c]">
+        <h2 id="how-it-works-title" className="sr-only">{t("title")}</h2>
+        <ol className="mx-auto flex max-w-[560px] flex-col gap-12">
+          {STEPS.map((step, i) => (
+            <li key={step.image}>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#e8e8ea]">
+                <Image src={step.image} alt={step.alt} fill sizes="(max-width: 600px) 92vw, 560px" className="object-cover" />
+              </div>
+              <p className="mt-4 text-[13px] font-medium text-[#4caf64]">{String(i + 1).padStart(2, "0")}</p>
+              <h3 className="mt-1 text-[22px] font-semibold leading-snug">{step.title}</h3>
+              <p className="mt-2 text-[14px] leading-relaxed text-[#6b6e74]">{step.desc}</p>
+              {step.cta && (
+                <Link href={step.cta.href} className="mt-3 inline-block rounded-lg bg-[#4caf64] px-[18px] py-2.5 text-[15px] font-medium text-[#17191c]">
+                  {step.cta.label}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
   }
 
   return (

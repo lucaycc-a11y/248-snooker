@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '3.2'
-SITE_VERSION = '8.1.31'
-UPDATED = ('15 December 2026', '2026年12月15日')
+GUIDE_VERSION = '3.3'
+SITE_VERSION = '8.1.32'
+UPDATED = ('24 December 2026', '2026年12月24日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -22,19 +22,22 @@ SECTIONS = [
             'Hero with the slogan, Book now and Learn more buttons.',
             'Swipe cards: tables, lighting, AI match assistant, self-service entry.',
             'How it works, pricing by time of day, membership, FAQ and how to get here.',
-            'WhatsApp / chat button at the bottom right on every public page.'], BOTH),
+            'WhatsApp / chat button at the bottom right on every public page.',
+            'On phones and tablets the scroll effects are still pictures; the map no longer traps swipes.'], BOTH, ['new']),
         page('venue', 'Venue', '場地', '/venue', [
             'Photo gallery of the two private rooms (SPACE INFINITY and SPACE ETERNITY).',
             'Why SPACE8, transparent pricing, services and house notes.',
-            'Bad weather arrangements, directions and map.'], BOTH),
+            'Bad weather arrangements, directions and map.',
+            'On phones and tablets one still photo replaces the 3D photo orbit.'], BOTH, ['new']),
         page('about', 'About', '關於', '/about', [
             'Photo ring around the "private space" slogan with Book and Venue buttons.',
             'Scrolling story of the Chinese eight-ball space and contact details.',
-            'Slogan now has a white outline so it stays readable over photos.'], BOTH, ['new']),
+            'Slogan now has a white outline so it stays readable over photos.',
+            'On phones and tablets a plain photo grid replaces the 3D photo wheel.'], BOTH, ['new']),
         page('book', 'Booking', '預約', '/book', [
             'Step 1 of 4: pick a date, then one or more start times for either room.',
             'Free, selected and booked slots are marked; longer bookings get a discount.',
-            'Sign in and pay; page and e-mail show your member card, in your language. Admin test modes.'], BOTH),
+            'Sign in and pay; the confirmation shows your member card and the address. Admin test modes.'], BOTH, ['new']),
         page('membership', 'Membership', '會員', '/membership', [
             'One membership with a QR code for the whole venue.',
             'Points: HK$1 earns 1 point, 100 points = HK$10, 100-point welcome bonus.',
@@ -42,47 +45,50 @@ SECTIONS = [
         page('spacepilot', 'Space Pilot', 'Space Pilot 介紹', '/spacepilot', [
             'The iPad beside each table: live scoring and match records.',
             'Entry button to your own Space Pilot records; links to the user guide.',
-            'The scoreboard demo was removed from here; it now lives on the 404 page.'], BOTH, ['new', 'beta']),
+            'The scoreboard demo was removed from here; it now lives on the 404 page.',
+            'Phones show four still iPad pictures; photo booth and recap card are mentioned in words only.'], BOTH, ['new', 'beta']),
         page('blog', 'Blog', '博客・桌球指南', '/blog', [
             '36 billiards guides in Traditional Chinese, Simplified Chinese and English.',
             'Space Pilot guide feature block at the top.',
-            'Visible to admins only for now.'], BOTH, ['new', 'beta'], signed_in=True),
+            'Visible to admins only for now.'], BOTH, ['beta'], signed_in=True),
         page('pilot-guide', 'Space Pilot User Guide', 'Space Pilot 使用指南', '/blog/space-pilot-guide', [
             'Check-in, adding friends, scoring, results, focus mode and linked rooms.',
             'Real website screens shown inside an iPhone frame.',
-            'Admin preview while the blog is not public.'], BOTH, ['new', 'beta'], signed_in=True),
+            'Admin preview while the blog is not public.'], BOTH, ['beta'], signed_in=True),
         page('faq', 'FAQ', '常見問題', '/faq', [
             'Booking, entry, smoking, refunds, opening hours, pricing and points.',
             '/help-center leads to the same page.'], BOTH),
         page('login', 'Sign in', '登入', '/login', [
             'Continue with Apple, Google, or e-mail / phone number.',
             'Accounts without a password are asked to set one. That page and the change-phone page showed an error before; both are fixed.'],
-             ('desk', 'phone'), ['new']),
+             ('desk', 'phone'), []),
         page('legal', 'Legal', '法律文件', '/legal', [
             'Search box and tabs: venue rules, refunds, delivery, privacy, cookies, Space Pilot, site terms, accessibility.',
             '/terms and /privacy open the matching tab.'], BOTH),
         page('404', 'Page not found', '404 頁面', '/any-wrong-address', [
             'Shown for any address that does not exist, with Book now and Back home buttons.',
             'Signed-in admins see the new version: an 8-ball in place of the 0. Visitors still see a plain 404.',
-            'Tap the 8-ball to open the hidden Space Pilot scoreboard demo.'], ('desk', 'phone'), ['new', 'beta'], signed_in=True),
+            'Tap the 8-ball to open the hidden Space Pilot scoreboard demo.'], ('desk', 'phone'), ['beta'], signed_in=True),
     ]),
     dict(id='member', title='Member Area', zh='會員專區', intro='Signed-in members, phone view. All names and numbers shown are demo data.', pages=[
         page('m-home', 'Member home', '會員主頁', '/member', [
             'Admins also see Add to Apple Wallet (beta) under the card, here and after booking. The account menu has a Space Pilot item (admins).',
             'Membership card with QR code, Help, Space Pilot, Space Pts, Inbox.',
-            'Space Pilot guide shortcut and booking history.'], ('phone',), ['new']),
+            'Space Pilot guide shortcut and booking history.',
+            'On phones the address is one line above the shortcuts; tap it for the map.'], ('phone',), ['new']),
         page('m-history', 'Past bookings', '過去的預訂', '/member/bookings/history', ['Past bookings, with a Book now button when empty.'], ('phone',)),
         page('m-points', 'Space Pts', '積分', '/member/points', [
             'Lifetime points, progress to the next HK$10 and activity list.',
-            'Fixed: Chinese dates had month and day swapped.'], ('phone',), ['new']),
+            'Fixed: Chinese dates had month and day swapped.'], ('phone',), []),
         page('m-wallet', 'Space Wallet', '錢包', '/member/wallet', ['Balance usable at checkout, with usage, top-up and offer tabs.'], ('phone',)),
         page('m-inbox', 'Inbox', '收件匣', '/member/inbox', ['Notices: all, wallet, offers and system.'], ('phone',)),
         page('m-pilot', 'My Space Pilot', '我的戰績', '/member/pilot', [
             'Totals, win rate, streak, top opponent and AI match analysis.',
-            'Tabs: overview, matches and photos. Matches has quick buttons for multi-player and two-player records.'], ('phone',), ['new', 'beta']),
+            'Tabs: overview, matches and photos. Matches has quick buttons for multi-player and two-player records.',
+            'Change or delete your portrait; tap a photo to share or download; results show win, loss or draw.'], ('phone',), ['new', 'beta']),
         page('m-settings', 'Settings', '設定', '/member/settings', [
             'Profile, reminder switches and sign out.',
-            'Language buttons (admins only for now).'], ('phone',), ['new']),
+            'Language buttons (admins only for now).'], ('phone',), []),
         page('m-help', 'Help', '協助', '/member/help', ['Entry QR shortcut, refund questions, WhatsApp and e-mail.'], ('phone',)),
         page('m-safety', 'Safety', '安全守則', '/member/safety', ['Venue rules: self-service, 8 people per room, under-12s, no smoking, no pets.'], ('phone',)),
         page('m-manage', 'Manage account', '管理帳戶', '/member/manage', ['Overview, personal info, security, privacy and data.'], ('phone',)),
@@ -129,8 +135,8 @@ SECTIONS = [
 
 # Smaller things that apply across the site.
 EVERYWHERE = [
-    ('Language switcher', '語言切換', 'Top bar on desktop and iPad, top right of the phone menu, and a full list at the bottom. Admins only for now.', ['new', 'beta']),
-    ('Phone menu', '手機選單', 'The first menu item is no longer hidden under the top buttons, and the list scrolls on small phones.', ['new']),
+    ('Language switcher', '語言切換', 'Top bar on desktop and iPad, top right of the phone menu, and a full list at the bottom. Admins only for now.', ['beta']),
+    ('Phone menu', '手機選單', 'The first menu item is no longer hidden under the top buttons, and the list scrolls on small phones.', []),
 ]
 
 CONCLUSION = [
@@ -192,7 +198,7 @@ GLOSSARY = [
 # The admin area has no 404 of its own: a wrong admin address shows the website's 404, full screen.
 next(s for s in SECTIONS if s['id'] == 'admin')['pages'].append(
     page('a-404', 'Page not found', '404 頁面', '/admin/any-wrong-address',
-         ['A wrong admin address opens the same 8-ball 404, full screen without the menu.'], ('desk',), ['new']))
+         ['A wrong admin address opens the same 8-ball 404, full screen without the menu.'], ('desk',), []))
 
 # Booking confirmation e-mail: numbered parts on shots/email-zh.jpg (box units: 390 wide).
 EMAIL_INTRO = [

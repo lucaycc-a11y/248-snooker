@@ -116,9 +116,9 @@ BOXES = {
         B(0, 0, 390, 60, 'Top bar', '頂部列', 'Back button and page title.'),
         B(14, 78, 372, 303, 'Membership card', '會員卡', 'Name, tier, member number and entry QR code.'),
         B(14, 376, 140, 396, 'Enlarge QR link', '放大 QR 碼連結', 'Show the QR full screen for the door.'),
-        B(2, 424, 389, 643, 'Shortcut tiles', '功能方格', 'Help, Space Pilot, Space Pts, Inbox.'),
-        B(16, 655, 374, 725, 'Guide banner', '指南橫幅', 'Opens the Space Pilot user guide.'),
-        B(16, 752, 374, 840, 'Booking history', '預訂紀錄區', 'Upcoming and past bookings.'),
+        B(16, 493, 374, 538, 'Venue address row', '場地地址列', 'Floor and unit; tap for the address and map.'),
+        B(2, 563, 389, 783, 'Shortcut tiles', '功能方格', 'Help, Space Pilot, Space Pts, Inbox.'),
+        B(16, 795, 374, 842, 'Guide banner', '指南橫幅', 'Opens the Space Pilot user guide.'),
     ],
     'm-history': [
         B(0, 0, 390, 60, 'Top bar', '頂部列', 'Back button and page title.'),

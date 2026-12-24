@@ -1544,6 +1544,7 @@
     "share_error": "无法生成图片，请重试",
     "go_to_member": "前往会员中心",
     "back_home": "返回主页",
+    "address_detail": "详细地址",
     "back": "返回",
     "leave_title": "离开预订？",
     "leave_body": "你当前的选择将不会保留。",
@@ -4578,6 +4579,10 @@
     "section2_pro_table_zh": "SPACE8 专业中式桌球台 比赛级设备"
   },
   "memberPilotIntro": {
+    "f4Title": "打卡拍照",
+    "f4Body": "球局之间拍下属于你们的一刻。",
+    "f5Title": "回顾卡",
+    "f5Body": "打完之后，把这一场带走。",
     "kicker": "SPACE PILOT",
     "heroTitle1": "每一场对战，",
     "heroTitle2": "自动记录。",
@@ -4671,6 +4676,15 @@
     "faq9a": "支持中八及九球（局数制、抢分制），形式包括 1 对 1、团队（双打）和轮流赛。开赛前选择玩家和目标局数或分数即可。"
   },
   "memberPilot": {
+    "draw": "平手",
+    "avatar_title": "头像",
+    "avatar_hint": "会显示在 Space Pilot 计分板。可直接用手机拍照或选照片上传。",
+    "avatar_set": "设置头像",
+    "avatar_change": "更换头像",
+    "viewer_open": "打开照片",
+    "viewer_close": "关闭",
+    "viewer_share": "分享",
+    "viewer_download": "下载",
     "rotTitle": "轮流赛",
     "rotWinnerStays": "赢家留台",
     "rotRoundRobin": "循环赛",

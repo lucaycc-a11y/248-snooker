@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { tokens } from "@/app/styles/tokens";
+import { useLiteMotion } from "@/hooks/use-lite-motion";
 
 const FONT_FAMILY =
   "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Noto Sans TC', 'Helvetica Neue', Helvetica, Arial, sans-serif";
@@ -103,6 +104,7 @@ export default function HowToGo({
   )}`;
 
   const secRef = useRef<HTMLElement>(null);
+  const lite = useLiteMotion();
   const [isIn, setIsIn] = useState(false);
 
   const isDark = theme === "dark";
@@ -375,8 +377,13 @@ export default function HowToGo({
                   height: "100%",
                   border: 0,
                   display: "block",
+                  // On touch screens a swipe over the map pans the map and the page seems stuck.
+                  pointerEvents: lite ? "none" : "auto",
                 }}
               />
+              {lite && (
+                <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" aria-label={primaryCtaLabel} style={{ position: "absolute", inset: 0 }} />
+              )}
             </div>
           )}
         </div>
