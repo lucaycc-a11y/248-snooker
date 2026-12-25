@@ -3,6 +3,7 @@
 import { useIsAdmin } from '@/lib/feature/use-is-admin'
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { ArrowLeft, Bell, ChevronRight, CircleHelp, FileText, Globe2, LogOut, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { IdentityLockedNote } from '@/components/member/IdentityLockedNote'
@@ -92,6 +93,10 @@ export default function SettingsPage() {
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
       </div>
     )
+  }
+
+  if (isAdmin) {
+    return <AdminSettingsPreview profile={profile} onSignOut={handleSignOut} onSignOutAll={handleSignOutAllDevices} />
   }
 
   return (
@@ -189,7 +194,7 @@ export default function SettingsPage() {
 // § DELETE ACCOUNT SECTION — shared modal; all rules enforced server-side
 // ────────────────────────────────────────────────────────────────────────────
 
-function DeleteAccountSection() {
+function DeleteAccountSection({ compact = false }: { compact?: boolean }) {
   const t = useTranslations('deleteAccount')
   const [open, setOpen] = useState(false)
 
@@ -197,7 +202,7 @@ function DeleteAccountSection() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="w-full rounded-xl border border-red-500/40 bg-gradient-to-r from-red-500/10 to-transparent p-4 text-center font-medium text-red-400 transition-all hover:border-red-500/60 hover:from-red-500/20"
+        className={compact ? "w-full min-h-[52px] px-4 text-left font-medium text-red-400 hover:bg-white/5" : "w-full rounded-xl border border-red-500/40 bg-gradient-to-r from-red-500/10 to-transparent p-4 text-center font-medium text-red-400 transition-all hover:border-red-500/60 hover:from-red-500/20"}
         data-cms-key="deleteAccount.title"
       >
         {t('title')}
@@ -234,5 +239,113 @@ function ToggleRow({ label, checked, onChange }: ToggleRowProps) {
         />
       </button>
     </div>
+  )
+}
+
+
+type PreviewProfile = { display_name: string | null; phone: string | null; email: string | null } | null
+
+function AdminSettingsPreview({ profile, onSignOut, onSignOutAll }: {
+  profile: PreviewProfile
+  onSignOut: () => Promise<void>
+  onSignOutAll: () => Promise<void>
+}) {
+  const tx = useTranslations()
+  const [version, setVersion] = useState<string | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/version', { cache: 'no-store', signal: controller.signal })
+      .then(async res => res.ok ? await res.json() : null)
+      .then(data => {
+        if (!controller.signal.aborted && typeof data?.version === 'string') setVersion(data.version)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
+
+  return (
+    <main data-testid="admin-settings-preview" className="min-h-[100svh] bg-[#090b0d] text-white">
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#090b0d]">
+        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3 sm:px-6">
+          <a href="/member" aria-label={tx('memberExtra.back_account')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-white/80 hover:bg-white/10">
+            <ArrowLeft size={21} aria-hidden />
+          </a>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-semibold text-[#45db87]">SPACE8 · (test)</div>
+            <h1 className="text-xl font-semibold">{tx('nav.settings')}</h1>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-2xl space-y-5 px-4 pb-12 pt-6 sm:px-6">
+        <section className="rounded-[22px] border border-white/10 bg-[#15191b] p-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#202c26] text-[#65ed9e]"><UserRound size={24} aria-hidden /></span>
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-lg font-semibold">{profile?.display_name ?? tx('memberExtra.member_word')}</p>
+              <p className="break-all text-sm text-white/60">{profile?.email ?? profile?.phone ?? tx('memberSettings.not_set')}</p>
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm">
+            <span className="text-white/60">{tx('member.bottom_links.version')}</span>
+            <span className="tabular-nums">{version ?? '—'} (test)</span>
+          </div>
+        </section>
+
+        <div>
+          <h2 className="mb-2 px-1 text-sm font-semibold text-white/55">{tx('memberSettings.profile_heading')}</h2>
+          <div className="divide-y divide-white/10 overflow-hidden rounded-[20px] border border-white/10 bg-[#15191b]">
+            <PreviewSettingsLink href="/member/manage" icon={UserRound} title={tx('memberManage.personal_heading')} detail={tx('memberManage.security_title')} />
+            <PreviewSettingsLink href="/member/safety" icon={ShieldCheck} title={tx('member.bottom_links.safety.title')} />
+          </div>
+        </div>
+
+        <div>
+          <h2 className="mb-2 px-1 text-sm font-semibold text-white/55">{tx('memberSettings.app_settings')}</h2>
+          <div className="divide-y divide-white/10 overflow-hidden rounded-[20px] border border-white/10 bg-[#15191b]">
+            <PreviewSettingsLink href="/member/inbox" icon={Bell} title={tx('member.actions.inbox.title')} detail={tx('member.actions.inbox.subtitle')} />
+            <div className="flex min-h-[62px] flex-wrap items-center gap-3 px-4 py-3">
+              <Globe2 className="shrink-0 text-[#65ed9e]" size={20} strokeWidth={1.7} aria-hidden />
+              <span className="flex-1 text-sm font-medium">{tx('memberSettings.language')}</span>
+              <MemberLanguage className="!justify-end" />
+            </div>
+          </div>
+        </div>
+
+        <div className="divide-y divide-white/10 overflow-hidden rounded-[20px] border border-white/10 bg-[#15191b]">
+          <PreviewSettingsLink href="/legal/privacy" icon={ShieldCheck} title={tx('legal.nav.privacy')} />
+          <PreviewSettingsLink href="/member/legal" icon={FileText} title={tx('member.bottom_links.legal.title')} />
+          <PreviewSettingsLink href="/faq" icon={CircleHelp} title={tx('nav.faq')} />
+          <PreviewSettingsLink href="/member/help" icon={CircleHelp} title={tx('member.actions.help.title')} />
+        </div>
+
+        <div className="divide-y divide-white/10 overflow-hidden rounded-[20px] border border-white/10 bg-[#15191b]">
+          <button type="button" onClick={onSignOut} className="flex min-h-[54px] w-full items-center gap-3 px-4 text-left text-sm font-medium hover:bg-white/5">
+            <LogOut size={20} strokeWidth={1.7} className="text-white/75" aria-hidden /> {tx('memberSettings.sign_out')}
+          </button>
+          <button type="button" onClick={onSignOutAll} className="min-h-[54px] w-full px-4 text-left text-sm text-white/70 hover:bg-white/5">{tx('memberSettings.sign_out_others')}</button>
+          <DeleteAccountSection compact />
+        </div>
+      </div>
+    </main>
+  )
+}
+
+function PreviewSettingsLink({ href, icon: Icon, title, detail }: {
+  href: string
+  icon: LucideIcon
+  title: string
+  detail?: string
+}) {
+  return (
+    <a href={href} className="flex min-h-[58px] items-center gap-3 px-4 py-3 hover:bg-white/5">
+      <Icon size={20} strokeWidth={1.7} className="shrink-0 text-[#65ed9e]" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium">{title}</span>
+        {detail && <span className="mt-0.5 block text-xs text-white/55">{detail}</span>}
+      </span>
+      <ChevronRight size={17} className="shrink-0 text-white/35" aria-hidden />
+    </a>
   )
 }
