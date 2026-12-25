@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServiceSupabase } from '@/lib/supabase/service'
 import { looseRpc } from '@/lib/member/pilot-rpc'
+import { safeEqual } from '@/lib/security/safe-equal'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -12,7 +13,7 @@ async function handle(req: Request) {
   const secret = process.env.PAYMENT_RECONCILE_CRON_SECRET
   const vercel = process.env.CRON_SECRET
   const ok =
-    (secret && req.headers.get('x-cron-secret') === secret) ||
+    (secret && safeEqual(req.headers.get('x-cron-secret'), secret)) ||
     (vercel && req.headers.get('authorization') === `Bearer ${vercel}`)
   if (!ok) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

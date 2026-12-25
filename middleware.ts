@@ -372,6 +372,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  // CSP reports are anonymous and frequent; skip the Supabase session refresh.
+  if (request.nextUrl.pathname === '/api/csp-report') {
+    return NextResponse.next()
+  }
+
   // Redirect closed locales (zh-CN, en) to zh-HK equivalent
   const segments = request.nextUrl.pathname.split('/').filter(Boolean)
   const isClosedLocalePath =

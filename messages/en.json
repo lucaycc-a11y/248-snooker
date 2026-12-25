@@ -294,7 +294,8 @@
       "delivery_policy": "Delivery policy",
       "brand_statement": "Brand and logo statement",
       "cookie_policy": "Cookie policy",
-      "space_pilot": "Space Pilot data collection"
+      "space_pilot": "Space Pilot data collection",
+      "security": "Security and vulnerability disclosure"
     }
   },
   "pricingPage": {

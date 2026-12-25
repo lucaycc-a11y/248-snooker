@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 import { BOOKING_QR_ENTRY_LEAD_MINUTES } from '@/lib/door/access-window';
+import { safeEqual } from '@/lib/security/safe-equal'
+import { ENTRY_TOKEN_PREFIX, verifyEntryToken } from '@/lib/qr/entry-token'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -30,7 +32,7 @@ export async function POST(req: NextRequest) {
     const { api_key, code, device_id } = await req.json();
 
     // ---- 1. 驗證device api key ----
-    if (!DOOR_API_KEY || api_key !== DOOR_API_KEY) {
+    if (!DOOR_API_KEY || !safeEqual(api_key, DOOR_API_KEY)) {
       return NextResponse.json({ success: false, reason: 'invalid_api_key' }, { status: 401 });
     }
 
@@ -39,6 +41,58 @@ export async function POST(req: NextRequest) {
     }
 
     const now = new Date().toISOString();
+
+    // ---- 1b. Signed rotating entry token (S8T1.…) ----
+    // Short-lived HMAC token bound to booking + user; the nonce is consumed
+    // here so a screenshot cannot be replayed. Legacy static codes below stay
+    // accepted until every client shows the new token.
+    if (typeof code === 'string' && code.startsWith(ENTRY_TOKEN_PREFIX)) {
+      const verified = verifyEntryToken(code);
+      if (!verified.ok) {
+        await logAccess(device_id, 'qr_token', 'S8T1', 'denied', verified.reason);
+        return NextResponse.json({ success: false, reason: `token_${verified.reason}` });
+      }
+      const { b: bookingId, u: userId, n: nonce, exp } = verified.claims;
+
+      const { error: nonceErr } = await supabase
+        .from('door_entry_token_uses')
+        .insert({ nonce, booking_id: bookingId, device_id: device_id ?? null, expires_at: new Date((exp + 60) * 1000).toISOString() });
+      if (nonceErr) {
+        const replay = (nonceErr as { code?: string }).code === '23505';
+        await logAccess(device_id, 'qr_token', bookingId, 'denied', replay ? 'token_replayed' : 'token_store_failed');
+        return NextResponse.json({ success: false, reason: replay ? 'token_replayed' : 'server_error' }, { status: replay ? 200 : 500 });
+      }
+
+      const { data: booking } = await supabase
+        .from('bookings')
+        .select('id, user_id, start_time, end_time, status')
+        .eq('id', bookingId)
+        .maybeSingle();
+      const nowMs = Date.now();
+      const inWindow =
+        !!booking &&
+        booking.user_id === userId &&
+        booking.status === 'confirmed' &&
+        nowMs >= new Date(booking.start_time).getTime() - BOOKING_QR_ENTRY_LEAD_MINUTES * 60 * 1000 &&
+        nowMs <= new Date(booking.end_time).getTime();
+      if (!inWindow) {
+        await logAccess(device_id, 'qr_token', bookingId, 'denied', 'not_in_time_window');
+        return NextResponse.json({ success: false, reason: 'not_in_time_window' });
+      }
+
+      const { data: bookingTables } = await supabase
+        .from('booking_tables')
+        .select('table_number')
+        .eq('booking_id', bookingId);
+      await logAccess(device_id, 'qr_token', bookingId, 'success', null);
+      return NextResponse.json({
+        success: true,
+        type: 'booking',
+        tables: bookingTables?.map((t) => t.table_number) || [],
+        start_time: booking.start_time,
+        end_time: booking.end_time,
+      });
+    }
 
     // ---- 2. Check if admin QR (格式: SPACE8-ADMIN-xxxx) ----
     if (code.startsWith('SPACE8-ADMIN-')) {
