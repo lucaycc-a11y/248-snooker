@@ -1,11 +1,12 @@
 /**
  * Single source of truth for enabled locales.
- * To reopen a locale, add it back to this array — routing, switcher, sitemap,
- * and metadata will update automatically.
+ * To reopen a locale, add it back to this array — routing, sitemap and
+ * metadata will update automatically. Public language selection is separate.
  */
-export const ENABLED_LOCALES = ['zh-HK', 'zh-CN', 'en'] as const
+// All three supported languages are approved for public release.
+export const ENABLED_LOCALES: readonly EnabledLocale[] = ['zh-HK', 'zh-CN', 'en']
 
-export type EnabledLocale = (typeof ENABLED_LOCALES)[number]
+export type EnabledLocale = Locale
 
 /**
  * All locales that have message files and can be reopened.

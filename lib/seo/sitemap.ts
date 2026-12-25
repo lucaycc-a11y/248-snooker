@@ -30,15 +30,15 @@ export function imageUrl(src: string): string {
   return `${SITE_URL}${encodeURI(src)}`
 }
 
-function staticEntry(path: string, changeFrequency: ChangeFrequency, priority: number): SitemapEntry {
+function staticEntries(path: string, changeFrequency: ChangeFrequency, priority: number, locales: readonly string[]): SitemapEntry[] {
   const images = imagesForPage(path).map((img) => imageUrl(img.src))
-  return {
-    url: absoluteUrl(ENABLED_LOCALES[0], path),
+  return locales.map((locale) => ({
+    url: absoluteUrl(locale, path),
     changeFrequency,
     priority,
-    languages: hreflangLanguages(path),
+    languages: hreflangLanguages(path, locales),
     ...(images.length > 0 && { images }),
-  }
+  }))
 }
 
 // Public, indexable pages. /help-center redirects to /faq, /credits redirects to /.
@@ -51,39 +51,38 @@ export const STATIC_PAGES: Array<[path: string, freq: ChangeFrequency, priority:
   ['/about', 'monthly', 0.7],
   ['/faq', 'monthly', 0.6],
   ['/legal', 'yearly', 0.3],
+  ['/privacy', 'yearly', 0.3],
 ]
 
 // Blog (the former Guides section): one URL per enabled locale; each guide exists in every locale with the same slug,
 // so hreflang alternates are safe here (unlike per-locale blog rows).
-function guideEntries(): SitemapEntry[] {
-  const list: SitemapEntry[] = [staticEntry('/blog', 'weekly', 0.7)]
+function guideEntries(locales: readonly string[]): SitemapEntry[] {
+  const list: SitemapEntry[] = staticEntries('/blog', 'weekly', 0.7, locales)
   for (const g of getGuideIndex()) {
     const path = `/blog/${g.slug}`
-    list.push({
-      url: absoluteUrl(ENABLED_LOCALES[0], path),
+    list.push(...locales.map((locale): SitemapEntry => ({
+      url: absoluteUrl(locale, path),
       lastModified: new Date(g.dateModified),
       changeFrequency: 'monthly',
       priority: 0.6,
-      languages: hreflangLanguages(path),
+      languages: hreflangLanguages(path, locales),
       ...(g.hero && { images: [imageUrl(g.hero.src)] }),
-    })
+    })))
   }
   return list
 }
 
-export async function buildSitemapEntries(): Promise<SitemapEntry[]> {
+export async function buildSitemapEntries(locales: readonly string[] = ENABLED_LOCALES): Promise<SitemapEntry[]> {
   // While the pre-launch gate is on every page redirects to /coming-soon, so
   // nothing is advertised.
   const { config } = await getSiteGate()
   if (config.enabled) return []
 
-  const now = new Date()
-
   return [
-    ...STATIC_PAGES.map(([path, freq, priority]) => staticEntry(path, freq, priority)),
-    ...(SPACEPILOT_PUBLIC ? [staticEntry('/spacepilot', 'monthly', 0.8)] : []),
-    ...(DEMO_ON_SPACE_PILOT && SPACEPILOT_PUBLIC && demoPublic() ? [staticEntry('/spacepilot/scoreboard', 'monthly', 0.7)] : []),
-    ...(GUIDES_PUBLIC ? guideEntries() : []),
+    ...STATIC_PAGES.flatMap(([path, freq, priority]) => staticEntries(path, freq, priority, locales)),
+    ...(SPACEPILOT_PUBLIC ? staticEntries('/spacepilot', 'monthly', 0.8, locales) : []),
+    ...(DEMO_ON_SPACE_PILOT && SPACEPILOT_PUBLIC && demoPublic() ? staticEntries('/spacepilot/scoreboard', 'monthly', 0.7, locales) : []),
+    ...(GUIDES_PUBLIC ? guideEntries(locales) : []),
   ]
 }
 

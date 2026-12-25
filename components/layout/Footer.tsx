@@ -2,6 +2,7 @@
 
 import { Link, usePathname } from '@/i18n/navigation'
 import { ENABLED_LOCALES } from '@/i18n/enabled-locales'
+import { rememberLanguage } from '@/lib/i18n/device-language'
 import { Clock, Instagram, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { tokens } from '@/app/styles/tokens'
 import { useTranslations, useLocale } from 'next-intl'
@@ -385,7 +386,7 @@ export default function Footer() {
               ))}
             </div>
           </div>
-          {isAdmin ? (
+          {ENABLED_LOCALES.length > 1 ? (
             <div className="footer-link-group">
               <span className="footer-link-group-label" data-cms-key="footer.language">{t('footer.language')}</span>
               <div className="footer-links-row">
@@ -394,6 +395,7 @@ export default function Footer() {
                     key={code}
                     href={pathname}
                     locale={code}
+                    onClick={() => rememberLanguage(code)}
                     hrefLang={code}
                     lang={code}
                     aria-current={code === locale ? 'true' : undefined}

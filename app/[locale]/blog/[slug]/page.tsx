@@ -1,3 +1,4 @@
+import { indexingMeta } from '@/lib/env/app-env'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       images: image && g.hero ? [{ url: image, width: g.hero.w, height: g.hero.h, alt: g.hero.alt || c.title }] : undefined,
     },
     twitter: { card: 'summary_large_image', title, description: c.description, images: image ? [image] : undefined },
-    robots: guidesPublic() ? { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } : { index: false, follow: false },
+    robots: guidesPublic() ? { ...indexingMeta(locale), 'max-image-preview': 'large', 'max-snippet': -1 } : { index: false, follow: false },
   }
 }
 

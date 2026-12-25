@@ -47,9 +47,12 @@ export async function generateMetadata({
       description,
       url: `${BASE}${path}`,
       siteName: "Space8",
+      locale: locale === "en" ? "en_HK" : locale.replace("-", "_"),
       type: "website",
+      images: ["/images/og-image-中八桌球-香港新蒲崗.png"],
     },
-    robots: indexingMeta(),
+    twitter: { card: "summary_large_image", title: `${t("page_title")} | Space8`, description: description, images: ["/images/og-image-中八桌球-香港新蒲崗.png"] },
+    robots: indexingMeta(locale),
   };
 }
 

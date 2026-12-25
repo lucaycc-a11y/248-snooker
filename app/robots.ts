@@ -14,7 +14,10 @@ const DISALLOW_ALL: MetadataRoute.Robots = { rules: { userAgent: '*', disallow: 
 // Private, never-indexable areas. Pages that are merely `noindex`
 // (/coming-soon, /maintenance, /uat-gate) are deliberately NOT disallowed:
 // a Disallow would stop crawlers from fetching them and seeing the noindex.
-const PRIVATE_PATHS = ['/admin', '/api', '/auth', '/member', '/login', '/reset-password', '/book/checkout', '/book/confirm']
+// Segment-exact rules prevent /member from accidentally blocking /membership.
+// Booking steps already carry noindex and must remain fetchable to see it.
+const PRIVATE_PATHS = ['/admin', '/api', '/auth', '/member', '/login', '/reset-password']
+  .flatMap((path) => [path + '$', path + '/'])
 
 // AI crawlers that respect robots.txt opt-in — explicitly allowed for GEO
 // (generative engine visibility in ChatGPT/Perplexity/Google AI Overview,

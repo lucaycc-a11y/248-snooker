@@ -1,3 +1,5 @@
+import { isLocaleEnabled } from '@/i18n/enabled-locales'
+
 // Deployment-target detection for SEO/indexing decisions.
 //
 // Indexing rules read NEXT_PUBLIC_APP_ENV — NOT the request hostname. A host
@@ -25,8 +27,8 @@ export function isProductionEnv(): boolean {
 }
 
 /** Per-page `robots` metadata — indexable in production only. */
-export function indexingMeta(): { index: boolean; follow: boolean } {
-  return isProductionEnv()
+export function indexingMeta(locale?: string): { index: boolean; follow: boolean } {
+  return isProductionEnv() && (locale === undefined || isLocaleEnabled(locale))
     ? { index: true, follow: true }
     : { index: false, follow: false }
 }

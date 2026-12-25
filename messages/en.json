@@ -1368,8 +1368,8 @@
   "book": {
     "title": "Book a session",
     "h1_seo": "Book a Chinese eight-ball table | SPACE8 San Po Kong, Hong Kong",
-    "meta_description": "Book a private SPACE8 Chinese eight-ball room online. Choose your date, time slot and duration, then get a QR code for self check-in. In San Po Kong, Hong Kong, near Diamond Hill and Kai Tak MTR.",
-    "meta_title": "Book a Chinese Eight-Ball Room | SPACE8 San Po Kong",
+    "meta_description": "Book a private Chinese eight-ball room at SPACE8 in San Po Kong, Hong Kong. Choose a date and time online, then enter using your member QR code.",
+    "meta_title": "Book a Private Pool Room in Hong Kong | SPACE8",
     "close": "Close",
     "select_table": "Select table",
     "table_label": "Table",
@@ -1549,7 +1549,7 @@
     "stripe_cancelled": "Payment cancelled",
     "stripe_cancelled_desc": "This booking is cancelled and the slots are released.",
     "stripe_cancel": "Cancel booking",
-    "table_count": "Snooker",
+    "table_count": "Chinese Eight-Ball",
     "promo_placeholder": "Enter promo code",
     "promo_apply": "Apply",
     "promo_remove": "Remove",
@@ -3136,9 +3136,9 @@
   },
   "valuePage": {
     "meta_title": "Our values | Space8",
-    "meta_description": "Space Infinity or Space Eternity. A premium snooker experience.",
+    "meta_description": "Space Infinity or Space Eternity. A premium Chinese eight-ball experience.",
     "space_infinity": "SPACE INFINITY",
-    "space_infinity_alt": "SPACE8 Space Infinity room with professional Chinese snooker table in private space"
+    "space_infinity_alt": "SPACE8 Space Infinity room with professional Chinese eight-ball table in private space"
   },
   "checkout": {
     "wallet": {

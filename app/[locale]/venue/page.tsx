@@ -56,6 +56,7 @@ export async function generateMetadata({
       description,
       url: `${BASE}${path}`,
       siteName: "Space8",
+      locale: locale === "en" ? "en_HK" : locale.replace("-", "_"),
       type: "website",
       images: [
         {
@@ -72,7 +73,7 @@ export async function generateMetadata({
       description,
       images: [`${BASE}/images/og-image-中八桌球-香港新蒲崗.png`],
     },
-    robots: indexingMeta(),
+    robots: indexingMeta(locale),
   };
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Reveal } from "@/components/shared/Reveal";
 import { getFaqItems, stripMarkdownLinks, type FaqItem } from "./faqData";
@@ -36,11 +36,15 @@ function AnswerText({ answer }: { answer: string }) {
 export default function HomeFAQ({
   ids,
   moreHref,
+  standalone = false,
 }: {
   ids?: readonly string[];
   moreHref?: string;
+  standalone?: boolean;
 }) {
   const t = useTranslations("faq");
+  const locale = useLocale();
+  const Heading = standalone ? "h1" : "h2";
   const allItems: FaqItem[] = getFaqItems(t);
   const items: FaqItem[] = ids
     ? ids
@@ -67,15 +71,15 @@ export default function HomeFAQ({
     >
       <div className="faq-inner" style={{ maxWidth: 860, margin: "0 auto" }}>
         <Reveal className="faq-head" style={{ marginBottom: 52 }} y={28} scale={1}>
-          <h2 className="faq-title" style={{
+          <Heading className="faq-title" style={{
             fontFamily: FONT_FAMILY,
             fontWeight: 900,
             fontSize: "clamp(1.7rem, 3.6vw, 2.5rem)",
             color: "#111110",
             marginBottom: 14,
           }}>
-            {t("title")}。
-          </h2>
+            {t("title")}{locale === "en" ? "" : "。"}
+          </Heading>
           <p className="faq-sub" style={{
             fontFamily: FONT_FAMILY,
             fontSize: 14.5,

@@ -3,6 +3,7 @@ import { setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import { ChristmasTheme } from '@/components/christmas/christmas-theme'
+import { DeviceLanguage } from '@/components/layout/device-language'
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -33,6 +34,7 @@ export default async function LocaleLayout({
   // Supabase, untouched, in case a lightweight CMS is reintroduced later.
   return (
     <NextIntlClientProvider>
+      <DeviceLanguage />
       {children}
       <ChristmasTheme />
     </NextIntlClientProvider>

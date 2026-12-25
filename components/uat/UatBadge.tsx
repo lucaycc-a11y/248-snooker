@@ -2,7 +2,10 @@
 
 import { useState } from 'react'
 import { formatVersion } from '@/lib/version'
-import { Dev2Panel } from './Dev2Panel'
+import dynamic from 'next/dynamic'
+
+// Do not put the admin development panel in the public initial bundle.
+const Dev2Panel = dynamic(() => import('./Dev2Panel').then(m => m.Dev2Panel), { ssr: false })
 
 export function UatBadge() {
   const [showPanel, setShowPanel] = useState(false)

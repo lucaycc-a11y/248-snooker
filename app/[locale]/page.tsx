@@ -81,10 +81,10 @@ export async function generateMetadata({
       ogLocale: 'zh_CN',
     },
     en: {
-      title: 'SPACE8｜Hong Kong Chinese Eight-Ball Club｜Self-Service Private Rooms in San Po Kong',
-      description: 'SPACE8 is a self-service, smoke-free Chinese eight-ball club in San Po Kong, Hong Kong. Reservation-based, book online with QR code check-in. Near Diamond Hill and Kai Tak MTR stations.',
+      title: 'Private Chinese Eight-Ball Pool in Hong Kong | SPACE8',
+      description: 'Book smoke-free private Chinese eight-ball pool rooms in San Po Kong, Hong Kong. Professional tables, online booking and self-service QR code entry.',
       keywords: ['Chinese eight-ball', 'Chinese 8-ball pool', 'Chinese eight-ball Hong Kong', 'San Po Kong pool', 'Kowloon pool', 'self service pool', 'smoke-free pool room'],
-      ogDesc: 'Hong Kong Chinese Eight-Ball Club · San Po Kong · Reservation-Based',
+      ogDesc: 'Private Chinese eight-ball pool rooms in San Po Kong, Hong Kong. Book online and enter with your QR code.',
       canonical: 'https://space8.com.hk/en',
       ogLocale: 'en_HK',
     },
@@ -122,7 +122,7 @@ export async function generateMetadata({
       images: ['https://space8.com.hk/images/og-image-中八桌球-香港新蒲崗.png'],
     },
     alternates: pageAlternates(locale, "/"),
-    robots: indexingMeta(),
+    robots: indexingMeta(locale),
   };
 }
 
@@ -153,7 +153,7 @@ export default async function Home({
   // Same gate for the 連訂 copy (title swap, tagline, footnote): before go-live
   // the public keeps the plain pricing heading with no combo mention.
   const hasCombo = slots.some((s) => s.comboLabel != null);
-  const sportsClubJsonLd = buildSportsClubJsonLd(locale, locale === "zh-HK" ? "/" : `/${locale}`, {
+  const sportsClubJsonLd = buildSportsClubJsonLd(locale, "/", {
     periods: config.periods,
     openHour: config.openHour,
     closeHour: config.closeHour,

@@ -1,5 +1,4 @@
 import { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
 import { pageAlternates, SITE_URL } from '@/lib/seo/site'
 import { indexingMeta } from '@/lib/env/app-env'
 import FAQClient from './FAQClient'
@@ -9,32 +8,37 @@ type Props = {
   params: Promise<{ locale: string }>
 }
 
-const TITLE = '常見問題｜SPACE8 香港新蒲崗中式桌球室'
-const DESCRIPTION = 'SPACE8 香港新蒲崗自助中式桌球室常見問題：預訂、會員、場地使用規則及更多資訊。'
+const META: Record<string, { title: string; description: string }> = {
+  'zh-HK': { title: '常見問題｜SPACE8 香港新蒲崗中式桌球室', description: 'SPACE8 香港新蒲崗自助中式桌球室常見問題：預訂、會員、場地使用規則及更多資訊。' },
+  'zh-CN': { title: '常见问题｜SPACE8 香港新蒲岗中式台球室', description: 'SPACE8 香港新蒲岗自助中式台球室常见问题：预约、会员、场地使用规则及更多信息。' },
+  en: { title: 'FAQs | SPACE8 Private Pool Rooms, Hong Kong', description: 'Find answers about booking, QR code entry, membership and venue rules at SPACE8 private Chinese eight-ball pool rooms in San Po Kong.' },
+}
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const { locale } = params
-  await getTranslations({ locale, namespace: 'metadata' })
+  const { title, description } = META[locale] ?? META['zh-HK']
 
   return {
-    title: TITLE,
-    description: DESCRIPTION,
+    title,
+    description,
     alternates: pageAlternates(locale, '/faq'),
     openGraph: {
       // og:title must match the title text exactly (SEO fix, post-launch).
-      title: TITLE,
-      description: DESCRIPTION,
+      title,
+      description,
       url: `${SITE_URL}${locale === 'zh-HK' ? '/faq' : `/${locale}/faq`}`,
       siteName: 'SPACE8',
+      locale: locale === "en" ? "en_HK" : locale.replace("-", "_"),
       type: 'website',
+      images: ["/images/og-image-中八桌球-香港新蒲崗.png"],
     },
     twitter: {
       card: 'summary_large_image',
-      title: TITLE,
-      description: DESCRIPTION,
+      title,
+      description,
     },
-    robots: indexingMeta(),
+    robots: indexingMeta(locale),
   }
 }
 

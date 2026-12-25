@@ -7,7 +7,7 @@ import {
   formatOpeningHours,
 } from "@/lib/site/nap";
 import { MAIN_PHOTOS } from "@/lib/seo/imageManifest";
-import { IN_LANGUAGE, SITE_URL } from "@/lib/seo/site";
+import { absoluteUrl, IN_LANGUAGE, SITE_URL } from "@/lib/seo/site";
 
 // Raster logo (Google's logo guidelines prefer PNG/JPG over SVG).
 const LOGO_URL = `${SITE_URL}/favicon/web-app-manifest-512x512.png`;
@@ -67,8 +67,11 @@ export function buildSportsClubJsonLd(
     "@context": "https://schema.org",
     "@type": ["SportsActivityLocation", "LocalBusiness"],
     name: VENUE_NAME,
-    description: "香港新蒲崗自助無煙中八球室，兩間一枱一房（1T）獨立球室，全預約制",
-    url: `${SITE_URL}${locale === "zh-HK" ? path : `/${locale}${path}`}`,
+    description: locale === "en"
+      ? "Self-service, smoke-free Chinese eight-ball pool rooms in San Po Kong, Hong Kong. Two private rooms with one table each; by reservation only."
+      : locale === "zh-CN" ? "香港新蒲岗自助无烟中式八球室，两间一台一房独立球室，全预约制" : "香港新蒲崗自助無煙中八球室，兩間一枱一房（1T）獨立球室，全預約制",
+    url: absoluteUrl(locale, path),
+    "@id": `${SITE_URL}/#venue`,
     telephone: SITE_CONTACT.phone,
     email: SITE_CONTACT.email,
     address: localisedAddress(locale),
@@ -79,8 +82,8 @@ export function buildSportsClubJsonLd(
     },
     hasMap: GOOGLE_MAPS_PLACE_URL,
     areaServed: [
-      { "@type": "City", name: "香港" },
-      { "@type": "Place", name: "九龍" },
+      { "@type": "City", name: locale === "en" ? "Hong Kong" : "香港" },
+      { "@type": "Place", name: locale === "en" ? "Kowloon" : locale === "zh-CN" ? "九龙" : "九龍" },
     ],
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",

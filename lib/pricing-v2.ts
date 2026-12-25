@@ -8,6 +8,7 @@
 // world-readable `config` table) so new prices cannot leak before go-live.
 
 import { unstable_noStore as noStore } from 'next/cache'
+import { cookies } from 'next/headers'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getServiceSupabase } from '@/lib/supabase/service'
 
@@ -52,6 +53,11 @@ export async function loadPricingV2Config(): Promise<PricingV2Config | null> {
 
 async function callerIsAdmin(): Promise<boolean> {
   try {
+    // No auth cookie means no Supabase session. This is a negative-only
+    // shortcut: a present (possibly forged) cookie never grants any access;
+    // signed-in callers must still pass getAdminData() on the server.
+    const cookieStore = await cookies()
+    if (!cookieStore.getAll().some(({ name }) => /^sb-.+-auth-token(?:\.\d+)?$/.test(name))) return false
     return (await getAdminData()) != null
   } catch {
     return false // no request context (cron/webhook) → not an admin session

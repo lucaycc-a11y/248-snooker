@@ -14,11 +14,16 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const params = await props.params;
   const t = await getTranslations({ locale: params.locale, namespace: "book" });
+  const title = t("meta_title");
+  const description = t("meta_description");
+  const alternates = pageAlternates(params.locale, "/book");
   return {
-    title: t("meta_title"),
-    description: t("meta_description"),
-    alternates: pageAlternates(params.locale, "/book"),
-    robots: indexingMeta(),
+    title,
+    description,
+    alternates,
+    openGraph: { title, description, url: alternates.canonical, siteName: "SPACE8", type: "website", locale: params.locale === "en" ? "en_HK" : params.locale.replace("-", "_"), images: ["/images/og-image-中八桌球-香港新蒲崗.png"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/images/og-image-中八桌球-香港新蒲崗.png"] },
+    robots: indexingMeta(params.locale),
   };
 }
 

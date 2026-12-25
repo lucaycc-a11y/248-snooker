@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, IBM_Plex_Mono, Noto_Sans_HK } from "next/font/google";
 import { routing } from "@/i18n/routing";
+import { headers } from "next/headers";
+import { isValidLocale } from "@/i18n/enabled-locales";
 import Script from "next/script";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -95,10 +97,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Routes outside [locale] (e.g. /admin, /auth) never set a request locale.
-  // getLocale() throws during static prerender when no request context is
-  // seeded, crashing every route. Use the static default directly instead.
-  const locale = routing.defaultLocale;
+  // next-intl middleware forwards the resolved route locale as a request header.
+  // Non-localized routes have no locale header and retain the default.
+  const requestedLocale = (await headers()).get('x-next-intl-locale');
+  const locale = requestedLocale && isValidLocale(requestedLocale)
+    ? requestedLocale : routing.defaultLocale;
 
   return (
     <html

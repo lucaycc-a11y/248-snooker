@@ -1,3 +1,4 @@
+import { indexingMeta } from '@/lib/env/app-env'
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -87,7 +88,7 @@ export async function generateMetadata({
     alternates: pageAlternates(locale, "/spacepilot"),
     openGraph: { title: m.title, description: m.description, url: `${BASE}${path}`, siteName: "Space8", type: "website" },
     twitter: { card: "summary_large_image", title: m.title, description: m.description },
-    robots: SPACEPILOT_PUBLIC ? { index: true, follow: true } : { index: false, follow: false },
+    robots: SPACEPILOT_PUBLIC ? indexingMeta(locale) : { index: false, follow: false },
   };
 }
 

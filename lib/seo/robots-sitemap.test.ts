@@ -31,6 +31,8 @@ vi.mock('@/lib/help/content-loader', () => ({
 
 import robots from '@/app/robots'
 import { buildSitemapEntries, renderSitemapXml, STATIC_PAGES } from '@/lib/seo/sitemap'
+import { indexingMeta } from '@/lib/env/app-env'
+import { buildSportsClubJsonLd } from '@/lib/seo/jsonLd'
 import { IMAGE_MANIFEST } from '@/lib/seo/imageManifest'
 import { isProductionHost, hreflangLanguages, pageAlternates } from '@/lib/seo/site'
 
@@ -66,8 +68,10 @@ describe('robots.txt', () => {
     const star = rulesOf(r).find((x) => x.userAgent === '*')
     expect(star?.allow).toBe('/')
     for (const p of ['/member', '/login', '/admin', '/auth', '/api']) {
-      expect(star?.disallow).toContain(p)
+      expect(star?.disallow).toContain(p + '$')
+      expect(star?.disallow).toContain(`${p}/`)
     }
+    expect(star?.disallow).not.toContain('/member')
     // noindex pages must stay crawlable so the noindex is seen
     expect(star?.disallow).not.toContain('/coming-soon')
   })
@@ -116,10 +120,29 @@ describe('sitemap.xml', () => {
       expect(imageLocs).toContain(`https://space8.com.hk${encodeURI(img.src)}`)
     }
     expect(imageLocs.every((u) => /^https:\/\/space8\.com\.hk\/[\x21-\x7e]+$/.test(u))).toBe(true)
-    // enabled locales (zh-HK, zh-CN, en) are advertised; closed ones (ja) are not
+    // Every released language has its own canonical sitemap entries.
     expect(xml).toMatch(/hreflang="zh-CN"/)
     expect(xml).toMatch(/hreflang="en"/)
     expect(xml).not.toMatch(/hreflang="ja"/)
+    expect(urls).toContain('https://space8.com.hk/en/faq')
+    expect(urls).toContain('https://space8.com.hk/zh-CN/faq')
+  })
+})
+
+describe('multilingual release sitemap', () => {
+  it('includes a separate loc and reciprocal hreflang for every released language', async () => {
+    gate.enabled = false
+    const locales = ['zh-HK', 'zh-CN', 'en'] as const
+    const entries = await buildSitemapEntries(locales)
+    for (const [path] of STATIC_PAGES) {
+      const alternatives = hreflangLanguages(path, locales)
+      for (const locale of locales) {
+        const entry = entries.find((e) => e.url === alternatives[locale])
+        expect(entry?.languages).toEqual(alternatives)
+        expect(renderSitemapXml(entries)).toContain(`<loc>${alternatives[locale]}</loc>`)
+      }
+    }
+    expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length)
   })
 })
 
@@ -133,6 +156,7 @@ describe('lib/seo/site', () => {
   })
 
   it('hreflang only advertises enabled locales + x-default', () => {
+    expect(pageAlternates('en', '/venue').canonical).toBe('https://space8.com.hk/en/venue')
     expect(hreflangLanguages('/venue')).toEqual({
       'zh-HK': 'https://space8.com.hk/venue',
       'zh-CN': 'https://space8.com.hk/zh-CN/venue',
@@ -148,5 +172,22 @@ describe('lib/seo/site', () => {
         'x-default': 'https://space8.com.hk',
       },
     })
+  })
+})
+
+
+describe('Public multilingual SEO', () => {
+  it('makes released locales indexable on production', () => {
+    expect(indexingMeta('zh-HK')).toEqual({ index: true, follow: true })
+    expect(indexingMeta('en')).toEqual({ index: true, follow: true })
+    expect(indexingMeta('zh-CN')).toEqual({ index: true, follow: true })
+    expect(indexingMeta('ja')).toEqual({ index: false, follow: false })
+  })
+
+  it('uses a single English URL prefix and English venue description', () => {
+    const schema = buildSportsClubJsonLd('en', '/')
+    expect(schema.url).toBe('https://space8.com.hk/en')
+    expect(schema.description).toContain('Chinese eight-ball')
+    expect(schema.areaServed.map((area) => area.name)).toEqual(['Hong Kong', 'Kowloon'])
   })
 })

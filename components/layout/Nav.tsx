@@ -13,6 +13,7 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import PlainLink from 'next/link'
 import { LanguageList, LanguageMenu } from './language-menu'
 import { ENABLED_LOCALES, DEFAULT_LOCALE } from '@/i18n/enabled-locales'
+import { rememberLanguage } from '@/lib/i18n/device-language'
 import { tokens } from '@/app/styles/tokens'
 import { Logo } from '@/components/brand'
 import { Button } from '@/components/ui/button'
@@ -82,13 +83,15 @@ export default function Nav() {
     const value = t.has(key) ? t(key) : fallback
     return value
   }
-  // Language switching is admin-only for now.
-  const showLanguageSwitcher = isAdmin && ENABLED_LOCALES.length > 1
+  const showLanguageSwitcher = ENABLED_LOCALES.length > 1
 
   const selectLocale = (next: string) => {
     if (!showLanguageSwitcher) return
     const target = ENABLED_LOCALES.find((code) => code === next)
-    if (target) router.replace(pathname, { locale: target })
+    if (target) {
+      rememberLanguage(target)
+      router.replace(pathname, { locale: target })
+    }
   }
 
   useEffect(() => {

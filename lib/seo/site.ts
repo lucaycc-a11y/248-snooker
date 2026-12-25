@@ -1,4 +1,4 @@
-import { ENABLED_LOCALES, DEFAULT_LOCALE } from '@/i18n/enabled-locales'
+import { ENABLED_LOCALES, DEFAULT_LOCALE, isLocaleEnabled } from '@/i18n/enabled-locales'
 
 // Production origin. Canonicals, hreflang, sitemap and JSON-LD always point
 // here — never at uat.* or *.vercel.app, even when rendered on those hosts.
@@ -18,10 +18,10 @@ export function absoluteUrl(locale: string, path: string): string {
 }
 
 // hreflang map built from ENABLED_LOCALES only, so a closed locale (which
-// middleware 301s to zh-HK) is never advertised. x-default = default locale.
-export function hreflangLanguages(path: string): Record<string, string> {
+// middleware redirects to zh-HK) is never advertised. x-default = default locale.
+export function hreflangLanguages(path: string, locales: readonly string[] = ENABLED_LOCALES): Record<string, string> {
   const languages: Record<string, string> = Object.fromEntries(
-    ENABLED_LOCALES.map((locale) => [locale, absoluteUrl(locale, path)]),
+    locales.map((locale) => [locale, absoluteUrl(locale, path)]),
   )
   languages['x-default'] = absoluteUrl(DEFAULT_LOCALE, path)
   return languages
@@ -31,7 +31,7 @@ export function hreflangLanguages(path: string): Record<string, string> {
 // `path` is the locale-less route, e.g. '/', '/venue', '/blog/my-post'.
 export function pageAlternates(locale: string, path: string, opts: { hreflang?: boolean } = {}) {
   const canonical = absoluteUrl(locale, path)
-  if (opts.hreflang === false) return { canonical }
+  if (opts.hreflang === false || !isLocaleEnabled(locale)) return { canonical }
   return { canonical, languages: hreflangLanguages(path) }
 }
 

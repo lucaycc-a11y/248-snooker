@@ -8,13 +8,9 @@ export const routing = defineRouting({
   locales: ALL_LOCALES as unknown as string[],
   defaultLocale: DEFAULT_LOCALE,
   localePrefix: 'as-needed',
-  // localeDetection MUST be false: with it true, next-intl reads the
-  // browser's Accept-Language header on first visit and redirects an
-  // English-preferring browser (the default for most machines, incognito
-  // windows included) straight to /en — silently overriding defaultLocale.
-  // Space8 12-7 改動.docx point 2: "default 繁體字" means every first-time
-  // visitor sees zh-HK regardless of browser language; only the manual
-  // language switcher (Nav toggleLocale) should ever change it.
+  // Keep canonical routes independent of cookies and Accept-Language. The
+  // client homepage chooses device language once, preserving explicit locale
+  // links and server responses for crawlers.
   localeDetection: false,
 })
 

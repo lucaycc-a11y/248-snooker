@@ -1,3 +1,4 @@
+import { indexingMeta } from '@/lib/env/app-env'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       siteName: 'SPACE8',
       type: 'website',
     },
-    robots: guidesPublic() ? { index: true, follow: true } : { index: false, follow: false },
+    robots: guidesPublic() ? indexingMeta(locale) : { index: false, follow: false },
   }
 }
 
