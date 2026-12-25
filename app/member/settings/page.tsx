@@ -1,6 +1,6 @@
 'use client'
 
-import { useIsAdmin } from '@/lib/feature/use-is-admin'
+import { useIsAdmin, useIsSuperAdmin } from '@/lib/feature/use-is-admin'
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowLeft, Bell, ChevronRight, CircleHelp, FileText, Globe2, LogOut, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react'
@@ -34,6 +34,7 @@ export default function SettingsPage() {
   })
 
   const isAdmin = useIsAdmin()
+  const isSuperAdmin = useIsSuperAdmin()
 
   useEffect(() => {
     loadProfile()
@@ -95,7 +96,7 @@ export default function SettingsPage() {
     )
   }
 
-  if (isAdmin) {
+  if (isSuperAdmin) {
     return <AdminSettingsPreview profile={profile} onSignOut={handleSignOut} onSignOutAll={handleSignOutAllDevices} />
   }
 
