@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, CalendarPlus, ChevronRight, CircleHelp, Coins, Inbox, Settings, Trophy, Wallet, type LucideIcon } from 'lucide-react'
-import { useIsAdmin } from '@/lib/feature/use-is-admin'
+import { useIsSuperAdmin } from '@/lib/feature/use-is-admin'
 import type { PointsSummary, WalletApiResponse, InboxUnreadCountResponse } from '@/lib/member-contracts'
 import dynamic from 'next/dynamic'
 import { type MemberDashboardData } from '@/lib/data/memberRedesignTypes'
@@ -43,11 +43,11 @@ export function MemberPageClient({ initialData }: Props) {
     const tx = useTranslations()
   const t = useTranslations('member')
   const { profile } = initialData
-  const isAdmin = useIsAdmin()
+  const isSuperAdmin = useIsSuperAdmin()
 
-  // UI-only preview: the existing authenticated admin lookup must succeed.
+  // UI-only preview: the authenticated super_admin role must be verified.
   // Ordinary members retain the original page and never mount preview fetches.
-  if (isAdmin) return <AdminAccountPreview initialData={initialData} />
+  if (isSuperAdmin) return <AdminAccountPreview initialData={initialData} />
 
   return (
     <div className="lg-page relative min-h-screen overflow-x-clip bg-gradient-to-br from-[#05070C] via-[#0A0D12] to-[#0F131C]">
