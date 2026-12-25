@@ -47,6 +47,20 @@ export default function SpacePilotScoreboardExperience({ variant = "full", compa
   const imageY = useTransform(smoothProgress, [0, 0.42, 1], [120, 22, 0])
   const imageOpacity = useTransform(smoothProgress, [0, 0.12, 1], [0.65, 1, 1])
 
+  // Phone/tablet float-up (admin-only while we confirm it on iPhone Safari).
+  // 2D only: no sticky, no perspective, no rotateX. iOS Safari drops the 3D
+  // compositing layer of a large image inside a sticky container, which showed
+  // as a black block mid-scroll. Progress follows the image itself entering view.
+  const mobileAnim = lite && !prefersStill && isAdmin && activeVariant === "full"
+  const mobileRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress: mobileProgress } = useScroll({
+    target: mobileRef,
+    offset: ["start end", "center center"],
+  })
+  const mobileScale = useTransform(mobileProgress, [0, 1], [0.88, 1])
+  const mobileY = useTransform(mobileProgress, [0, 1], [48, 0])
+  const mobileOpacity = useTransform(mobileProgress, [0, 0.35, 1], [0.65, 1, 1])
+
   // Compact variant — used in member dashboard cards
   if (activeVariant === "compact") {
     return (
@@ -207,22 +221,28 @@ export default function SpacePilotScoreboardExperience({ variant = "full", compa
           </h2>
 
           {/* iPad — bare, no border/frame wrapper, scroll-driven float-up */}
-          <div className="mx-auto w-[92vw] sm:w-[78vw] lg:w-[min(60vw,1000px)] [perspective:1400px]">
+          <div
+            ref={mobileRef}
+            className={`mx-auto w-[92vw] sm:w-[78vw] lg:w-[min(60vw,1000px)] ${lite ? "" : "[perspective:1400px]"}`}
+          >
             <motion.div
               style={
-                reducedMotion
-                  ? { aspectRatio: "4269 / 2400" }
-                  : { scale: imageScale, rotateX: imageRotate, y: imageY, opacity: imageOpacity, aspectRatio: "4269 / 2400" }
+                mobileAnim
+                  ? { scale: mobileScale, y: mobileY, opacity: mobileOpacity, aspectRatio: "4269 / 2400", willChange: "transform, opacity", backfaceVisibility: "hidden" }
+                  : reducedMotion
+                    ? { aspectRatio: "4269 / 2400" }
+                    : { scale: imageScale, rotateX: imageRotate, y: imageY, opacity: imageOpacity, aspectRatio: "4269 / 2400" }
               }
               className="relative mx-auto"
             >
+              {/* Below the hero, so no priority: it loads lazily as the section nears. */}
               <Image
                 src={SCREEN_IMAGE}
                 alt={t("scoreboard_alt")}
                 fill
                 sizes="(max-width: 639px) 92vw, (max-width: 1023px) 78vw, min(60vw, 1000px)"
                 className="object-cover"
-                priority
+                quality={80}
                 draggable={false}
               />
             </motion.div>

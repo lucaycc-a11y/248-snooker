@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getLegacyServiceSupabase } from '@/lib/supabase/legacy'
 import { looseRpc, parseMatches, parsePhotos } from '@/lib/member/pilot-rpc'
 import { AVATAR_BUCKET, AVATAR_FILE, currentAvatarPath } from '@/lib/member/pilot-avatar'
+import { avatarAllowed } from '@/lib/member/avatar-gate'
 import { rateLimit } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
@@ -20,11 +21,13 @@ async function signedInMember() {
 }
 
 const unauthorized = () => NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+const forbidden = () => NextResponse.json({ error: 'forbidden' }, { status: 403 })
 const failed = () => NextResponse.json({ error: 'internal' }, { status: 500 })
 
 export async function GET() {
   const member = await signedInMember()
   if (!member) return unauthorized()
+  if (!(await avatarAllowed(member.supabase, member.userId))) return forbidden()
   const service = getLegacyServiceSupabase()
   const path = await currentAvatarPath(service, member.userId)
   if (!path) return NextResponse.json({ url: null })
@@ -37,6 +40,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const member = await signedInMember()
   if (!member) return unauthorized()
+  if (!(await avatarAllowed(member.supabase, member.userId))) return forbidden()
   if (!(await rateLimit('pilot_avatar', `user:${member.userId}`, 10, 60))) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
@@ -57,6 +61,15 @@ export async function POST(request: Request) {
     console.error('[member/pilot/avatar] upload failed', error.message)
     return failed()
   }
+
+  // Point users.avatar_url at the same-origin image route. ?v= only busts caches.
+  const set = await looseRpc(member.supabase)('member_set_avatar', {
+    p_avatar_url: `/api/member/pilot/avatar/image?v=${Date.now()}`,
+  })
+  if (set.error) {
+    console.error('[member/pilot/avatar] member_set_avatar failed', set.error.message)
+    return failed()
+  }
   return NextResponse.json({ ok: true })
 }
 
@@ -64,6 +77,7 @@ export async function POST(request: Request) {
 export async function DELETE() {
   const member = await signedInMember()
   if (!member) return unauthorized()
+  if (!(await avatarAllowed(member.supabase, member.userId))) return forbidden()
   const rpc = looseRpc(member.supabase)
   const list = await rpc('pilot_my_photos', { p_limit: 200 })
   if (list.error) return failed()
@@ -76,9 +90,11 @@ export async function DELETE() {
     console.error('[member/pilot/avatar] remove failed', removed.error.message)
     return failed()
   }
-  for (const p of portraits) {
-    const marked = await rpc('pilot_delete_photo', { p_id: p.id })
-    if (marked.error) return failed()
+  // Clears users.avatar_url (back to the Google picture, if any) and soft-deletes the iPad portraits.
+  const cleared = await rpc('member_clear_avatar')
+  if (cleared.error) {
+    console.error('[member/pilot/avatar] member_clear_avatar failed', cleared.error.message)
+    return failed()
   }
   return NextResponse.json({ ok: true })
 }

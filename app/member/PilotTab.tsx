@@ -476,7 +476,8 @@ export default function PilotTab() {
 
       {tab === "media" ? (
       <>
-      <PilotAvatar />
+      {/* Admin-only for now; opening it to members = AVATAR_ADMIN_ONLY in lib/member/avatar-gate.ts and drop this check. */}
+      {isAdmin ? <PilotAvatar /> : null}
       {filterBar}
       <section style={CARD_STYLE} aria-label={t("photos")}>
         <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>{t("photos")}</h3>
