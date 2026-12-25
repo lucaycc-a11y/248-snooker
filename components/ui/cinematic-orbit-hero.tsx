@@ -12,7 +12,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useLiteMotion } from "@/hooks/use-lite-motion";
 
 const IMAGES = [
   { src: "/images/space-infinity-room-中八桌球-香港新蒲崗.webp", altKey: "orbit_infinity" },
@@ -153,27 +152,9 @@ function Card({ card, progress, pointer, isSpreadActive, isMobile, isLcp }: Card
   );
 }
 
-/** Phones and tablets: one photo and the headline, no scroll scene. */
-function StillHero() {
-  const t = useTranslations("venuePage");
-  const tAlt = useTranslations("imageAlts");
-  return (
-    <section data-nav-theme="dark" className="relative flex h-[82svh] min-h-[460px] w-full items-end overflow-hidden bg-black text-white">
-      <Image src={IMAGES[0].src} alt={tAlt(IMAGES[0].altKey)} fill priority sizes="100vw" className="object-cover" />
-      <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.15) 30%, rgba(0,0,0,0.88) 100%)" }} />
-      <div className="relative w-full px-6 pb-24 text-center">
-        <h1 className="text-3xl font-medium leading-snug">{t("hero.heading")}</h1>
-        <p className="mx-auto mt-3 max-w-[50ch] text-sm font-light leading-relaxed text-white/85">
-          <strong className="font-semibold">{t("hero.body_bold")}</strong>
-          {t("hero.body_rest")}
-        </p>
-      </div>
-    </section>
-  );
-}
-
+// Original orbit animation on every device.
 export default function CinematicOrbitHero() {
-  return useLiteMotion() ? <StillHero /> : <OrbitHero />;
+  return <OrbitHero />;
 }
 
 function OrbitHero() {

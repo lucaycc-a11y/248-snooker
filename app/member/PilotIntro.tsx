@@ -15,7 +15,6 @@ import { LaunchContext, useLaunch, type Launch } from "@/components/landing/Spac
 import { useLocale, useTranslations } from "next-intl";
 import { localePath } from "@/lib/i18n/locale-path";
 import { SnowField } from "@/components/christmas/snow-field";
-import { useLiteMotion } from "@/hooks/use-lite-motion";
 
 // Space Pilot intro for the member page (admin-only preview tab).
 // Scroll story: hero → wall zoom-out with the iPad demo → two linked rooms → feature cards.
@@ -543,56 +542,16 @@ function WallStage({ page = false, bleed = false }: { page?: boolean; bleed?: bo
   );
 }
 
-/** Phones and tablets: the same story as still frames that scroll normally. */
-function StillStage({ page = false, bleed = false }: { page?: boolean; bleed?: boolean }) {
-  const t = useTranslations("memberPilotIntro");
-  const launch = useLaunch();
-  const intro = page && !bleed;
-  return (
-    <div style={{ textAlign: "center" }}>
-      {intro && (
-        <div style={{ padding: "112px 24px 8px", background: "radial-gradient(ellipse 90% 60% at 80% 0%, rgba(34,197,94,0.22), transparent 70%), radial-gradient(ellipse 90% 60% at 0% 80%, rgba(124,58,237,0.26), transparent 70%)" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-            <Kicker>{t("kicker")}</Kicker>
-            {!launch?.launched && (
-              <span className="pilot-accent" style={{ fontSize: 10, letterSpacing: "0.14em", padding: "3px 9px", borderRadius: 999, border: `1px solid ${GREEN}`, color: GREEN }}>BETA</span>
-            )}
-          </div>
-          <h1 style={{ margin: "20px 0 0", fontSize: "clamp(40px, 11vw, 72px)", fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.03em", color: INK }}>
-            {t("heroTitle1")}
-            <br />
-            {t("heroTitle2")}
-          </h1>
-          <p style={{ margin: "20px auto 0", maxWidth: 440, fontSize: 16, lineHeight: 1.65, color: SUBTLE }}>{t("heroBody")}</p>
-          <div style={{ marginTop: 28 }}>
-            <MemberCtaButton />
-          </div>
-          <p className="pilot-accent" style={{ margin: "14px auto 0", fontSize: 13, color: GREEN }}>{t("exclusiveNote")}</p>
-        </div>
-      )}
-      {SCREENS.map((id, i) => (
-        <div key={id} style={{ maxWidth: 720, margin: "0 auto", padding: "40px 20px 8px" }}>
-          <DeviceImg src={SCREEN_SRC[id]} alt={i === 0 ? t("stageLabel") : ""} priority={i === 0} sizes="(max-width: 760px) 92vw, 680px" />
-          <div style={{ marginTop: 18, fontFamily: HEADING, fontSize: 11, letterSpacing: "0.2em", color: GREEN }}>{`0${i + 1} / 04`}</div>
-          <div style={{ marginTop: 8, fontSize: 22, fontWeight: 700, color: INK }}>{t(`cap${i + 1}Title` as "cap1Title")}</div>
-          <div style={{ marginTop: 6, fontSize: 14, lineHeight: 1.6, color: "rgba(255,255,255,0.78)" }}>{t(`cap${i + 1}Body` as "cap1Body")}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
+// Original wall animation on every device.
 function Stage(props: { page?: boolean; bleed?: boolean }) {
-  return useLiteMotion() ? <StillStage {...props} /> : <WallStage {...props} />;
+  return <WallStage {...props} />;
 }
 
 // ─── Section 3: two linked rooms ────────────────────────────────────────────
 function Rooms() {
   const t = useTranslations("memberPilotIntro");
   const locale = useLocale();
-  const prefersStill = useReducedMotion();
-  const lite = useLiteMotion();
-  const reduce = prefersStill || lite;
+  const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "center 0.5"] });
   const line = useTransform(scrollYProgress, [0.1, 0.8], [0, 1]);
