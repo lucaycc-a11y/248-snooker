@@ -491,8 +491,8 @@
     "hero_subtitle": "好的中式桌球室不應有多餘干擾。SPACE8 自助無煙中式桌球獨立球室。隨時隨地，一鍵預訂專屬球臺。從預訂、付款到入場，全程自助，無需等候。",
     "scroll": "向下滑動",
     "mission_eyebrow": "我們的理念",
-    "mission_statement": "零打擾，全專註。打造專屬中八空間。",
-    "closing_headline": "零打擾，全專註。",
+    "mission_statement": "零打擾，全專注。打造專屬中八空間。",
+    "closing_headline": "零打擾，全專注。",
     "mission_items": [
       {
         "title": "專業設備",
@@ -563,7 +563,7 @@
       },
       {
         "title": "專業級照明",
-        "body": "特調比賽燈光模式，專註於每一次出杆。"
+        "body": "特調比賽燈光模式，專注於每一次出杆。"
       },
       {
         "title": "恒溫冷氣",
@@ -1743,7 +1743,7 @@
   },
   "heroAfter": {
     "title": "最專業的無煙自助球室",
-    "body": "SPACE8 專註於給你最高品質的遊戲體驗。每間球室獨立設計，配備星牌專業桌球臺、頂級照明系統、恆溫冷氣及免費高速 WiFi。所有設施定期維護，確保最佳狀態。"
+    "body": "SPACE8 專注於給你最高品質的遊戲體驗。每間球室獨立設計，配備星牌專業桌球臺、頂級照明系統、恆溫冷氣及免費高速 WiFi。所有設施定期維護，確保最佳狀態。"
   },
   "footer": {
     "language": "語言",
@@ -1776,12 +1776,12 @@
   },
   "home": {
     "hero": {
-      "title": "每個細節，都讓你專註於桌球",
+      "title": "每個細節，都讓你專注於桌球",
       "subtitle": "SPACE8 · 香港新蒲崗自助無煙智能中式桌球室"
     },
     "features": {
       "kicker": "SPACE8 特色",
-      "title": "專註桌球本質，一切自動化處理",
+      "title": "專注桌球本質，一切自動化處理",
       "cards": {
         "room1": {
           "category": "獨立球室",
@@ -1806,7 +1806,7 @@
         "equipment": {
           "category": "專業設備",
           "title": "專業桌球設備",
-          "description": "高品質球檯、標準公杆、特調燈光，營造專註氛圍。"
+          "description": "高品質球檯、標準公杆、特調燈光，營造專注氛圍。"
         },
         "location": {
           "category": "交通便利",
@@ -1905,7 +1905,7 @@
     ],
     "heroAfter": {
       "title": "最專業的無煙自助球室",
-      "body": "SPACE8 專註於給你最高品質的遊戲體驗。每間球室獨立設計，配備星牌專業桌球臺、頂級照明系統、恆溫冷氣及免費高速 WiFi。所有設施定期維護，確保最佳狀態。"
+      "body": "SPACE8 專注於給你最高品質的遊戲體驗。每間球室獨立設計，配備星牌專業桌球臺、頂級照明系統、恆溫冷氣及免費高速 WiFi。所有設施定期維護，確保最佳狀態。"
     },
     "services_title": "SPACE8 的優勢",
     "services": [
@@ -2030,7 +2030,7 @@
       "body_rest": "一張桌、一局球、一段只屬於你們的時間，掃碼開門，燈光為你亮起。"
     },
     "hero_title": "兩個包廂，一種感覺",
-    "hero_subtitle": "Space Infinity 與 Space Eternity，同樣寬敞，同樣專註。",
+    "hero_subtitle": "Space Infinity 與 Space Eternity，同樣寬敞，同樣專注。",
     "og_alt": "SPACE8 · 中八桌球 · 香港新蒲崗",
     "per_hour": "/ 小時"
   },
@@ -2066,7 +2066,7 @@
     "intro": "一套更聰明的自助體驗，讓每個球室、每場球局與每位會員都更流暢。",
     "scoreboard_kicker": "SPACE PILOT / 即時比分板",
     "scoreboard_title": "將科技融入桌球",
-    "scoreboard_intro": "**Space Pilot 將私人球室變成即時賽事中樞**：比分、勝場、排名和剩餘時間清晰呈現，**讓你專註於球臺**。",
+    "scoreboard_intro": "**Space Pilot 將私人球室變成即時賽事中樞**：比分、勝場、排名和剩餘時間清晰呈現，**讓你專注於球臺**。",
     "scoreboard_alt": "SPACE8 Space Pilot 即時比分板，展示比賽比分、勝場統計、球員排名及剩餘時段",
     "scoreboard_live": "即時賽事",
     "scoreboard_wins": "勝場記錄",
@@ -2264,7 +2264,7 @@
       },
       {
         "title": "免打擾模式",
-        "body": "專註打球時，螢幕只顯示時間。最後五分鐘才會提示——更配合氣氛，也更省電。"
+        "body": "專注打球時，螢幕只顯示時間。最後五分鐘才會提示——更配合氣氛，也更省電。"
       },
       {
         "title": "三語切換",
@@ -2314,7 +2314,7 @@
   },
   "homeVenue": {
     "eyebrow": "SPACE8 · 包廂體驗",
-    "title": "每個細節，都讓你專註於桌球。",
+    "title": "每個細節，都讓你專注於桌球。",
     "subtitle": "專業設備、智能系統，聚光在桌球本身。",
     "categories": {
       "equipment": "設備",
@@ -2376,8 +2376,8 @@
     ]
   },
   "homeFocus": {
-    "eyebrow": "專註於每一球",
-    "title": "零打擾，全專註，打造專屬桌球空間。",
+    "eyebrow": "專注於每一球",
+    "title": "零打擾，全專注，打造專屬桌球空間。",
     "items": [
       {
         "title": "獨立空間",
@@ -3659,7 +3659,7 @@
         },
         {
           "before": "",
-          "accent": "零打擾，全專註",
+          "accent": "零打擾，全專注",
           "after": "。"
         }
       ]
