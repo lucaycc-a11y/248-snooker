@@ -39,30 +39,33 @@ export async function POST(req: NextRequest) {
 
     console.log('[Stripe] webhook received', { type: event.type, id: event.id })
 
-    console.log('[Stripe] webhook received', { type: event.type, id: event.id })
-
-    // Idempotency: check if we've already processed this event
+    // Idempotency: claim event.id in webhook_events (primary key `id`, same
+    // ledger and convention as the KPay webhook). The previous code wrote
+    // non-existent `event_id`/`event_type` columns, so the claim silently
+    // failed and duplicates were never detected.
     const supabase = getLegacyServiceSupabase()
 
-    const { data: existingEvent } = await supabase
+    const { error: claimErr } = await supabase
       .from('webhook_events')
-      .select('id')
-      .eq('event_id', event.id)
-      .maybeSingle()
+      .insert({ id: event.id, type: event.type, provider: 'stripe', payload: event.data.object })
 
-    if (existingEvent) {
-      console.log('[Stripe] webhook: duplicate event', { eventId: event.id })
-      return NextResponse.json({ received: true, duplicate: true })
+    if (claimErr) {
+      if ((claimErr as { code?: string }).code !== '23505') {
+        console.error('[Stripe] webhook: claim failed', { eventId: event.id, code: (claimErr as { code?: string }).code })
+        // 500 → Stripe retries later; never process an unclaimed event.
+        return NextResponse.json({ error: 'Claim failed' }, { status: 500 })
+      }
+      const { data: existing } = await supabase
+        .from('webhook_events')
+        .select('status')
+        .eq('id', event.id)
+        .maybeSingle()
+      if (existing?.status === 'processed') {
+        console.log('[Stripe] webhook: duplicate event', { eventId: event.id })
+        return NextResponse.json({ received: true, duplicate: true })
+      }
+      // Earlier attempt did not finish → reprocess (handlers are state-guarded).
     }
-
-    // Store event for idempotency
-    await supabase.from('webhook_events').insert({
-      event_id: event.id,
-      event_type: event.type,
-      provider: 'stripe',
-      payload: event.data.object,
-      processed_at: new Date().toISOString(),
-    })
 
     // Handle the event based on type
     if (event.type === 'payment_intent.succeeded') {
@@ -74,6 +77,13 @@ export async function POST(req: NextRequest) {
     } else {
       console.log('[Stripe] webhook: unhandled event type', { type: event.type })
     }
+
+    // RPCs may already have stamped the row; this covers the other paths.
+    const { error: stampErr } = await supabase
+      .from('webhook_events')
+      .update({ status: 'processed', processed_at: new Date().toISOString() })
+      .eq('id', event.id)
+    if (stampErr) throw stampErr
 
     return NextResponse.json({ received: true })
   } catch (error) {
@@ -105,10 +115,12 @@ async function handleSucceeded(event: any, supabase: any) {
   //   2. Overpaid: confirm booking (customer paid more than required) but flag for
   //      support follow-up — do not silently keep excess without disclosure
   //   3. Underpaid: do NOT confirm booking, show contact-support message to user
-  const { data: rows } = await supabase
+  const { data: rows, error: rowsErr } = await supabase
     .from('bookings')
     .select('id, total_price, order_group_id, status, user_id, payment_method')
     .eq('id', bookingId)
+  // A DB error must reach the outer handler (500 → Stripe retries), not look like "not found".
+  if (rowsErr) throw rowsErr
 
   const bookingRow = rows?.[0]
   if (!bookingRow) {
@@ -116,7 +128,30 @@ async function handleSucceeded(event: any, supabase: any) {
     return
   }
 
-  const amountCheck = checkAmountMatch(Number(bookingRow.total_price), intent.amount)
+  // Currency is fixed to HKD at intent creation; anything else is not a payment for this booking.
+  if (String(intent.currency ?? '').toLowerCase() !== 'hkd') {
+    console.error('[Stripe] webhook: unexpected currency — not confirming', { bookingId, intentId: intent.id, currency: intent.currency })
+    await supabase
+      .from('bookings')
+      .update({ status: 'payment_review', payment_provider: 'stripe', provider_order_no: intent.id, stripe_payment_intent: intent.id })
+      .eq('id', bookingId)
+      .in('status', ['pending', 'payment_failed'])
+      .then(({ error }: { error: unknown }) => { if (error) throw error })
+    return
+  }
+
+  // A grouped order is charged once for every booking in the group.
+  let requiredTotal = Number(bookingRow.total_price)
+  if (bookingRow.order_group_id) {
+    const { data: siblings, error: sibErr } = await supabase
+      .from('bookings')
+      .select('total_price')
+      .eq('order_group_id', bookingRow.order_group_id)
+    if (sibErr || !siblings || siblings.length === 0) throw sibErr || new Error('Group bookings not found')
+    requiredTotal = siblings.reduce((sum: number, r: { total_price: number | string | null }) => sum + Number(r.total_price ?? 0), 0)
+  }
+
+  const amountCheck = checkAmountMatch(requiredTotal, intent.amount)
 
   if (!amountCheck.matches) {
     logAmountMismatch('webhook', {
@@ -139,7 +174,8 @@ async function handleSucceeded(event: any, supabase: any) {
         requiredCents: amountCheck.requiredCents,
         shortfallCents: Math.abs(amountCheck.discrepancyCents!),
       })
-      await supabase
+      // Never downgrade a booking that is already paid; for a group, park every sibling.
+      const review = supabase
         .from('bookings')
         .update({
           status: 'payment_review',
@@ -147,7 +183,11 @@ async function handleSucceeded(event: any, supabase: any) {
           provider_order_no: intent.id,
           stripe_payment_intent: intent.id,
         })
-        .eq('id', bookingId)
+        .in('status', ['pending', 'payment_failed'])
+      const { error: reviewErr } = bookingRow.order_group_id
+        ? await review.eq('order_group_id', bookingRow.order_group_id)
+        : await review.eq('id', bookingId)
+      if (reviewErr) throw reviewErr
       return
     } else if (amountCheck.scenario === 'overpaid') {
       // Overpaid: confirm booking (customer paid enough) but log prominently for
@@ -205,13 +245,20 @@ async function handleSucceeded(event: any, supabase: any) {
         eventId: event.id,
       })
 
-      await supabase.rpc('confirm_booking_group', {
+      const { data: groupResult, error: groupRpcErr } = await supabase.rpc('confirm_booking_group', {
         p_order_group_id: bookingRow.order_group_id,
         p_payment_intent_id: intent.id,
         p_payment_method: bookingRow.payment_method || 'card',
         p_qr_codes: qrCodes,
         p_event_id: event.id,
       })
+      if (groupRpcErr) throw groupRpcErr
+      // success:false is a final business outcome (e.g. not confirmable) — log it
+      // and skip notifications; retrying would not change the answer.
+      if (groupResult && groupResult.success === false) {
+        console.error('[Stripe] webhook: confirm_booking_group refused', { orderGroupId: bookingRow.order_group_id, reason: groupResult.reason })
+        return
+      }
     } else {
       // Single booking
       const { humanReadableCode } = await import('@/lib/qr/jwt')
@@ -223,13 +270,18 @@ async function handleSucceeded(event: any, supabase: any) {
         eventId: event.id,
       })
 
-      await supabase.rpc('confirm_booking', {
+      const { data: singleResult, error: singleRpcErr } = await supabase.rpc('confirm_booking', {
         p_booking_id: bookingId,
         p_payment_intent_id: intent.id,
         p_payment_method: bookingRow.payment_method || 'card',
         p_qr_code: humanCode,
         p_event_id: event.id,
       })
+      if (singleRpcErr) throw singleRpcErr
+      if (singleResult && singleResult.success === false) {
+        console.error('[Stripe] webhook: confirm_booking refused', { bookingId, reason: singleResult.reason })
+        return
+      }
     }
 
     // Send confirmation email and log notifications
@@ -281,7 +333,9 @@ async function handleFailed(event: any, supabase: any) {
 
   console.log('[Stripe] webhook: payment failed', { bookingId, intentId: intent.id })
 
-  // Update booking status to failed
+  // Only a still-pending booking may become payment_failed. A late or
+  // out-of-order failure (declined first attempt, then a successful retry)
+  // must never downgrade a confirmed booking.
   // Don't filter by payment_provider since it may be null
   await supabase
     .from('bookings')
@@ -292,6 +346,8 @@ async function handleFailed(event: any, supabase: any) {
       stripe_payment_intent: intent.id,
     })
     .eq('id', bookingId)
+    .eq('status', 'pending')
+    .then(({ error }: { error: unknown }) => { if (error) throw error })
 }
 
 async function handleRefunded(event: any, supabase: any) {
@@ -303,26 +359,32 @@ async function handleRefunded(event: any, supabase: any) {
     return
   }
 
-  console.log('[Stripe] webhook: refund processed', { paymentIntentId, chargeId: charge.id })
+  // Partial refunds (goodwill, overpayment returns) keep the booking. Only a
+  // full refund releases it, and that goes through the same RPCs as admin
+  // refunds so points and the slot are reversed exactly once.
+  if (!(Number(charge.amount_refunded) >= Number(charge.amount) && Number(charge.amount) > 0)) {
+    console.log('[Stripe] webhook: partial refund — booking kept', { paymentIntentId, chargeId: charge.id })
+    return
+  }
 
-  // Find booking by provider_order_no or stripe_payment_intent
-  const { data: booking } = await supabase
+  console.log('[Stripe] webhook: full refund', { paymentIntentId, chargeId: charge.id })
+
+  const { data: booking, error: lookupErr } = await supabase
     .from('bookings')
-    .select('id')
-    .or(`provider_order_no.eq.${paymentIntentId},stripe_payment_intent.eq.${paymentIntentId}`)
+    .select('id, order_group_id')
+    .eq('stripe_payment_intent', paymentIntentId)
+    .limit(1)
     .maybeSingle()
+  if (lookupErr) throw lookupErr
 
   if (!booking) {
     console.error('[Stripe] webhook: booking not found for refund', { paymentIntentId })
     return
   }
 
-  // Update booking status to refunded
-  await supabase
-    .from('bookings')
-    .update({
-      status: 'cancelled',
-      refunded_at: new Date().toISOString(),
-    })
-    .eq('id', booking.id)
+  const { data: result, error } = booking.order_group_id
+    ? await supabase.rpc('refund_group', { p_order_group_id: booking.order_group_id, p_event_id: event.id })
+    : await supabase.rpc('refund_booking', { p_payment_intent_id: paymentIntentId, p_event_id: event.id })
+  if (error) throw error
+  console.log('[Stripe] webhook: refund applied', { bookingId: booking.id, idempotent: result?.idempotent === true })
 }

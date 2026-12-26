@@ -6,6 +6,7 @@
  */
 import { NextResponse } from 'next/server'
 import { runHealthWatch } from '@/lib/admin/healthWatch'
+import { safeEqual } from '@/lib/security/safe-equal'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -16,7 +17,7 @@ async function handle(req: Request) {
   const vercel = process.env.CRON_SECRET
   const supplied = req.headers.get('x-cron-secret')
   const bearer = req.headers.get('authorization')
-  const ok = (secret && supplied === secret) || (vercel && bearer === `Bearer ${vercel}`)
+  const ok = (secret && safeEqual(supplied, secret)) || (vercel && safeEqual(bearer, `Bearer ${vercel}`))
   if (!ok) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const result = await runHealthWatch()

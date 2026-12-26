@@ -1,0 +1,6 @@
+Contact: mailto:info@space8.com.hk
+Contact: https://space8.com.hk/legal?doc=security
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: zh-Hant, en
+Canonical: https://space8.com.hk/.well-known/security.txt
+Policy: https://space8.com.hk/legal?doc=security

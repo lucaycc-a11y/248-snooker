@@ -17,7 +17,7 @@ const BASE = "https://space8.com.hk";
 // override the published date. Bump this when the legal text changes.
 const LEGAL_UPDATED_AT = "2026-11-23";
 
-const DOC_IDS: LegalDocId[] = ["terms", "website_terms", "privacy", "accessibility", "refund_policy", "delivery_policy", "brand_statement", "cookie_policy", "space_pilot"];
+const DOC_IDS: LegalDocId[] = ["terms", "website_terms", "privacy", "accessibility", "refund_policy", "delivery_policy", "brand_statement", "cookie_policy", "space_pilot", "security"];
 
 function resolveDocId(raw: string | undefined): LegalDocId {
   return (DOC_IDS as string[]).includes(raw ?? "") ? (raw as LegalDocId) : "terms";
@@ -116,6 +116,7 @@ export default async function LegalPage({
           brand_statement: t("nav.brand_statement"),
           cookie_policy: t("nav.cookie_policy"),
           space_pilot: t("nav.space_pilot"),
+          security: t("nav.security"),
         }}
         documents={documents}
       />
