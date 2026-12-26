@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '3.4'
-SITE_VERSION = '8.1.33'
+GUIDE_VERSION = '3.5'
+SITE_VERSION = '8.1.34'
 UPDATED = ('26 December 2026', '2026年12月26日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -77,8 +77,7 @@ SECTIONS = [
             'Admins also see Add to Apple Wallet (beta) under the card, here and after booking. The account menu has a Space Pilot item (admins).',
             'Membership card with QR code, Help, Space Pilot, Space Pts, Inbox.',
             'Space Pilot guide shortcut and booking history.',
-            'On phones the address is one line above the shortcuts; tap it for the map.',
-            'Super admins see a new account layout preview (beta).'], ('phone',), ['new', 'beta']),
+            'On phones the address is one line above the shortcuts; tap it for the map.'], ('phone',), ['new']),
         page('m-history', 'Past bookings', '過去的預訂', '/member/bookings/history', ['Past bookings, with a Book now button when empty.'], ('phone',)),
         page('m-points', 'Space Pts', '積分', '/member/points', [
             'Lifetime points, progress to the next HK$10 and activity list.',
@@ -88,11 +87,11 @@ SECTIONS = [
         page('m-pilot', 'My Space Pilot', '我的戰績', '/member/pilot', [
             'Totals, win rate, streak, top opponent and AI match analysis.',
             'Tabs: overview, matches and photos. Matches has quick buttons for multi-player and two-player records.',
-            'Change or delete your portrait; tap a photo to share or download; results show win, loss or draw.'], ('phone',), ['new', 'beta']),
+            'Change or delete your portrait; tap a photo to share or download; results show win, loss or draw.',
+            'A portrait uploaded here also shows on the iPad; deleting it brings back the Google picture (admins, beta).'], ('phone',), ['new', 'beta']),
         page('m-settings', 'Settings', '設定', '/member/settings', [
             'Profile, reminder switches and sign out.',
-            'Language buttons for everyone.',
-            'Super admins see a grouped settings preview (beta).'], ('phone',), ['new', 'beta']),
+            'Language buttons for everyone.'], ('phone',), ['new']),
         page('m-help', 'Help', '協助', '/member/help', ['Entry QR shortcut, refund questions, WhatsApp and e-mail.'], ('phone',)),
         page('m-safety', 'Safety', '安全守則', '/member/safety', ['Venue rules: self-service, 8 people per room, under-12s, no smoking, no pets.'], ('phone',)),
         page('m-manage', 'Manage account', '管理帳戶', '/member/manage', ['Overview, personal info, security, privacy and data.'], ('phone',)),

@@ -31,7 +31,7 @@
    `capture.py` against the local demo server (demo data only, never a real
    database). iPad screens are retaken in the iOS Simulator.
 4. **New or big changes ship as beta.** Gate them in code so only admins see
-   them (`useIsAdmin`, or `useIsSuperAdmin` for redesign previews), and list the
+   them (`useIsAdmin` from `lib/feature/use-is-admin.ts`), and list the
    version under `beta` in `version-status.json`. Move it to `public` only when
    the owner says so.
 5. Work from another agent that reached `main` without a version goes into the
