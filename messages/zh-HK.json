@@ -665,11 +665,11 @@
       "球臺上的黑八球與散落的球，背景為灰藍色吸音牆": "球臺上的黑八球與散落的球，背景為灰藍色吸音牆",
       "球臺絨布上的星牌刺繡標誌特寫": "球臺絨布上的星牌刺繡標誌特寫",
       "球臺一角的袋口與三顆球，燈光集中於球臺": "球臺一角的袋口與三顆球，燈光集中於球臺",
-      "球臺袋口與星牌標誌，背景為天花的暖色間接燈光": "球臺袋口與星牌標誌，背景為天花的暖色間接燈光",
       "牆邊的球杆架、兩張黑色高腳椅與置物桌": "牆邊的球杆架、兩張黑色高腳椅與置物桌",
       "球臺後方的休息區，設有扶手椅、沙發與小桌": "球臺後方的休息區，設有扶手椅、沙發與小桌",
       "球臺一角與兩張黑色高腳椅，背景為灰色吸音牆": "球臺一角與兩張黑色高腳椅，背景為灰色吸音牆",
-      "三角架內排好的彩色球": "三角架內排好的彩色球"
+      "三角架內排好的彩色球": "三角架內排好的彩色球",
+      "Space Pilot 智能對戰管家的 iPad 計分畫面": "Space Pilot 智能對戰管家的 iPad 計分畫面"
     },
     "wheel_aria": "SPACE8 場地相片"
   },
@@ -2100,10 +2100,8 @@
     "space_subtitle": "自助入場，無煙環境，專為桌球而設",
     "stat_label": "Space Pilot 智能管家",
     "stat_label_text": "Space Pilot 智能管家",
-    "stat_main": "即將推出",
-    "stat_footnote": "功能開發中，詳情將於日後公佈",
     "section_body": "空格",
-    "admin_cta": "探索 Space Pilot（Beta）",
+    "admin_cta": "探索 SPACE PILOT",
     "landing_badge": "Space Pilot",
     "landing_title": "每一球，都有紀錄",
     "landing_tagline": "牆上 iPad 即時計分，賽後戰績自動整理到你的會員頁。"
@@ -2356,7 +2354,11 @@
         "body": "安全存放隨身物品，安心打球無後顧之憂"
       }
     ],
-    "learn_more": "了解更多"
+    "learn_more": "了解更多",
+    "cueItem": {
+      "title": "品牌公杆",
+      "body": "品牌公杆陣容，大品牌任你選。$2000+級別球杆就在公杆陣容裏"
+    }
   },
   "homeRooms": {
     "eyebrow": "獨立球室",
@@ -3965,7 +3967,8 @@
     "compare_hint": "左右拖動，比較兩個包廂",
     "compare_value": "Space Infinity 顯示 {percent}%",
     "gallery_aria": "Space8 場地相片",
-    "coming_soon": "即將推出"
+    "coming_soon": "即將推出",
+    "next_item": "下一項（{current}/{total}）"
   },
   "imageAlts": {
     "orbit_infinity": "Space Infinity 包廂內部全景",

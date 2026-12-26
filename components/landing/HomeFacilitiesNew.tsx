@@ -6,63 +6,35 @@ import { Link } from "@/i18n/navigation";
 import { Reveal } from "@/components/shared/Reveal";
 import { BrandText } from '@/components/shared/brand-text'
 
-const FACILITY_IMAGES = [
-  "/images/pool-table-closeup-中八桌球-香港新蒲崗.webp",
-  "/images/pool-table-closeup-2-中八桌球-香港新蒲崗.webp",
-  "/gallery/spacepliot.webp",
-  "/images/qrcode-checkin-中八桌球-香港新蒲崗.webp",
-] as const;
-
-const FACILITY_CATEGORIES = [
-  "categories.equipment",
-  "categories.ambience",
-  "categories.smart_system",
-  "categories.entry",
-] as const;
-
 type Facility = {
   title: string;
   body: string;
 };
 
+/** Cards in display order. `item` is the index in homeVenue.items; "cue" reads homeVenue.cueItem. */
+const FACILITY_CARDS = [
+  { item: 2, category: "smart_system", image: "/gallery/spacepliot.webp" },
+  { item: 1, category: "ambience", image: "/images/pool-table-closeup-2-中八桌球-香港新蒲崗.webp" },
+  { item: 0, category: "equipment", image: "/images/pool-table-closeup-中八桌球-香港新蒲崗.webp" },
+  { item: "cue", category: "equipment", image: "/images/space8-house-cues-portrait.webp" },
+  { item: 3, category: "entry", image: "/images/qrcode-checkin-中八桌球-香港新蒲崗.webp" },
+] as const;
+
 export default function HomeFacilitiesNew() {
-    const tx = useTranslations()
   const t = useTranslations("homeVenue");
   const facilities = t.raw("items") as Facility[];
-  const visibleFacilities = facilities.slice(0, 4);
 
-  const items = visibleFacilities.map((facility, index) => {
-    const isSpacePilot = index === 2;
+  const items = FACILITY_CARDS.map((card) => {
+    const facility = card.item === "cue" ? (t.raw("cueItem") as Facility) : facilities[card.item];
+    const isSpacePilot = card.category === "smart_system";
 
     return {
-      id: `facility-${index}`,
-      image: FACILITY_IMAGES[index],
+      id: `facility-${card.item}`,
+      image: card.image,
       alt: facility.title,
-      category: t(FACILITY_CATEGORIES[index]),
+      category: t(`categories.${card.category}`),
       title: facility.title,
-      caption: isSpacePilot ? (
-        <>
-          <BrandText text={facility.title} />
-          <span
-            style={{
-              display: "inline-block",
-              marginLeft: "8px",
-              padding: "4px 12px",
-              fontSize: "11px",
-              fontWeight: 600,
-              color: "rgba(255,255,255,0.78)",
-              border: "1px solid rgba(255,255,255,0.25)",
-              borderRadius: "999px",
-              verticalAlign: "middle",
-              letterSpacing: "0.02em",
-            }}
-          >
-            {tx("aboutPage.hero_coming_soon")}
-                            </span>
-        </>
-      ) : (
-        facility.title
-      ),
+      caption: isSpacePilot ? <BrandText text={facility.title} /> : facility.title,
       detail: facility.body,
       ...(isSpacePilot && {
         media: {

@@ -259,18 +259,6 @@ export default function SpacePilotScoreboardExperience({ variant = "full", compa
               >
                 {t("stat_label_text")}
               </p>
-              <p
-                data-cms-key="spacePilot.stat_main"
-                className="mb-2.5 text-[clamp(1.5rem,2.4vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.015em] text-white"
-              >
-                {t("stat_main")}
-              </p>
-              <p
-                data-cms-key="spacePilot.stat_footnote"
-                className="text-[13px] leading-relaxed text-white/38"
-              >
-                {t("stat_footnote")}
-              </p>
             </div>
 
             {/* Right: paragraph */}

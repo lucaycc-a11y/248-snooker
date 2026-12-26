@@ -68,7 +68,7 @@
 
 .title {
   margin: 0 0 clamp(18px, 2.6vw, 32px);
-  font-size: clamp(30px, 5vw, 56px);
+  font-size: clamp(28px, 5vw, 56px);
   line-height: 1.1;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -76,12 +76,12 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'stage' 'side';
-  gap: 18px;
+  grid-template-areas: 'tabs' 'stage' 'panel';
+  gap: 16px;
 }
+/* below 1024px the tabs and the panel sit on either side of the photo */
 .side {
-  grid-area: side;
-  min-width: 0;
+  display: contents;
 }
 
 /* ───────── stage ───────── */
@@ -290,51 +290,54 @@
   }
 }
 
-/* ───────── pills: a swipeable row on phones, an accordion from 1024px ───────── */
+/* ───────── tabs: four equal buttons on phones, an accordion from 1024px ───────── */
 .pills {
-  position: relative;
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--rv-pad);
-  scrollbar-width: none;
-  margin-inline: calc(-1 * var(--rv-pad));
-  padding: 2px var(--rv-pad) 2px var(--rv-pad);
+  grid-area: tabs;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
-.pills::after {
-  content: '';
-  flex: 0 0 1px;
-  height: 1px;
-}
-.pills::-webkit-scrollbar {
-  display: none;
-}
-/* one pill is about 60% of the row, so the next one always peeks in at the right edge */
 .item {
-  flex: 0 0 clamp(150px, 60%, 260px);
-  scroll-snap-align: start;
+  display: grid;
 }
 .pill {
   width: 100%;
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: 999px;
+  min-height: 82px;
+  padding: 10px 2px 9px;
+  border-radius: 20px;
   border: 1px solid var(--rv-line);
-  background: rgba(255, 255, 255, 0.06);
-  font: 600 15px/1 var(--rv-font-cjk);
+  background: #131315;
+  font: 500 clamp(13px, 3.7vw, 15px)/1.25 var(--rv-font-cjk);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
-  white-space: nowrap;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
   cursor: pointer;
   transition: background 0.25s var(--rv-ease), color 0.25s var(--rv-ease);
+}
+.tabIcon,
+.next svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tabIcon {
+  width: 26px;
+  height: 26px;
+  color: var(--rv-accent);
 }
 .item[data-active='true'] .pill {
   background: var(--rv-text);
   color: #000;
   border-color: transparent;
+  font-weight: 700;
+}
+.item[data-active='true'] .tabIcon {
+  color: #000;
 }
 .ico,
 .slot {
@@ -348,12 +351,56 @@
   color: var(--rv-muted);
   flex: none;
 }
-.item[data-active='true'] .tag {
-  border-color: rgba(0, 0, 0, 0.28);
-  color: #3b3b40;
-}
 .panelsMobile {
-  padding-top: 18px;
+  grid-area: panel;
+  padding-top: 2px;
+}
+
+/* 下一項 (phones and tablets only) */
+.next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 68px;
+  margin-top: 20px;
+  padding: 10px 12px 10px 20px;
+  border: 1px solid var(--rv-line);
+  border-radius: 22px;
+  background: #131315;
+  text-align: left;
+  font-weight: 700;
+  cursor: pointer;
+}
+.next small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--rv-muted);
+}
+.next svg {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--rv-accent);
+  color: var(--rv-accent-ink);
+  stroke-width: 2.2;
+}
+
+/* `.root button { font: inherit }` outranks single-class rules, so phone weights need two classes */
+@media (max-width: 1023px) {
+  .item .pill {
+    font-size: clamp(13px, 3.7vw, 15px);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .item[data-active='true'] .pill {
+    font-weight: 700;
+  }
+}
+.root .next {
+  font-weight: 700;
 }
 
 /* panel content (shared by both layouts) */
@@ -653,6 +700,11 @@
     gap: 32px;
     align-items: start;
   }
+  .side {
+    display: block;
+    grid-area: side;
+    min-width: 0;
+  }
   .stage {
     /* Always fills its column. On a short desktop window the photo is cropped top and bottom
        instead of shrinking and leaving a wide empty gap beside the list. */
@@ -663,6 +715,7 @@
     top: calc(var(--rv-nav-h) + 16px);
   }
   .pills {
+    display: flex;
     flex-direction: column;
     overflow: visible;
     margin: 0;
@@ -670,6 +723,7 @@
     gap: 12px;
   }
   .item {
+    display: block;
     flex: none;
     border: 1px solid var(--rv-line);
     border-radius: 999px;
@@ -685,13 +739,20 @@
     width: 100%;
     min-height: 56px;
     padding: 0 20px;
+    flex-direction: row;
+    justify-content: flex-start;
     gap: 14px;
     border: 0;
     border-radius: inherit;
     background: none;
     color: var(--rv-text);
     font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
     text-align: left;
+  }
+  .tabIcon {
+    display: none;
   }
   .item[data-active='true'] .pill {
     background: none;

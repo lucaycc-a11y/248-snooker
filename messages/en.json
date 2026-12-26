@@ -665,11 +665,11 @@
       "球臺上的黑八球與散落的球，背景為灰藍色吸音牆": "Black eight ball and scattered balls on the table",
       "球臺絨布上的星牌刺繡標誌特寫": "Xing Pai embroidered logo on the table cloth",
       "球臺一角的袋口與三顆球，燈光集中於球臺": "Corner pocket and balls on the table under a spotlight",
-      "球臺袋口與星牌標誌，背景為天花的暖色間接燈光": "Table pocket with warm indirect ceiling lighting",
       "牆邊的球杆架、兩張黑色高腳椅與置物桌": "Cue rack by the wall with black high stools",
       "球臺後方的休息區，設有扶手椅、沙發與小桌": "Armchair and sofa lounge behind the table",
       "球臺一角與兩張黑色高腳椅，背景為灰色吸音牆": "Table corner with two black high stools",
-      "三角架內排好的彩色球": "Coloured balls racked in the triangle"
+      "三角架內排好的彩色球": "Coloured balls racked in the triangle",
+      "Space Pilot 智能對戰管家的 iPad 計分畫面": "Space Pilot scoring screen on an iPad"
     },
     "wheel_aria": "SPACE8 venue photos"
   },
@@ -2100,10 +2100,8 @@
     "space_subtitle": "Self-service entry. Smoke-free surroundings. Built entirely for the game.",
     "stat_label": "Space Pilot AI system",
     "stat_label_text": "AI-powered match recommendations and live scoring",
-    "stat_main": "Coming soon",
-    "stat_footnote": "In development. Details to follow.",
     "section_body": "placeholder",
-    "admin_cta": "Explore Space Pilot (Beta)",
+    "admin_cta": "Explore SPACE PILOT",
     "landing_badge": "Space Pilot",
     "landing_title": "Every shot, on the record",
     "landing_tagline": "Live scoring on the wall iPad, with every result saved to your member page."
@@ -2356,7 +2354,11 @@
         "body": "A safe place for your things while you play."
       }
     ],
-    "learn_more": "Learn more"
+    "learn_more": "Learn more",
+    "cueItem": {
+      "title": "Branded house cues",
+      "body": "A line-up of branded house cues from major makers, including cues in the $2000+ class."
+    }
   },
   "homeRooms": {
     "eyebrow": "Private rooms",
@@ -4043,7 +4045,8 @@
     "gallery_aria": "SPACE8 photos",
     "view_details": "View details",
     "close": "Close",
-    "coming_soon": "Coming soon"
+    "coming_soon": "Coming soon",
+    "next_item": "Next ({current}/{total})"
   },
   "a11y": {
     "prev_month": "Previous month",

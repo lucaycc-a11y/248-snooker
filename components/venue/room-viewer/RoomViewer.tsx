@@ -29,6 +29,25 @@ const ICONS: Record<IconKey, ReactNode> = {
   ),
 }
 
+/** Tab icons for the phone and tablet layout, keyed by pill id. */
+const TAB_ICONS: Record<string, ReactNode> = {
+  deco: <path d="M12 2v5M14.8 16a3 3 0 1 1-5.6 0M20.9 14.6A1 1 0 0 1 20 16H4a1 1 0 0 1-.9-1.4l3-7A1 1 0 0 1 7 7h10a1 1 0 0 1 .9.6z" />,
+  pilot: (
+    <>
+      <rect x="2" y="4" width="20" height="16" rx="3" />
+      <path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5" />
+    </>
+  ),
+  pro: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="9.6" r="2" />
+      <circle cx="12" cy="14.2" r="2.6" />
+    </>
+  ),
+  comfort: <path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0zM4 18v2M20 18v2M12 4v9" />,
+}
+
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v))
 
 
@@ -75,7 +94,6 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
 
   const rootRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
-  const rowRef = useRef<HTMLDivElement>(null)
 
   /* the divider value lives in a ref and is written to a CSS variable (never React state: no re-render while dragging) */
   const pRef = useRef(50)
@@ -162,20 +180,6 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
   }
 
   /* ───── tabs ───── */
-  const alignPill = useCallback((id: string) => {
-    const row = rowRef.current
-    if (!row || window.matchMedia('(min-width:1024px)').matches) return
-    const idx = pills.findIndex((p) => p.id === id)
-    const item = row.children[idx] as HTMLElement | undefined
-    if (!item) return
-    const pad = 16
-    const max = Math.max(0, row.scrollWidth - row.clientWidth)
-    const isLast = idx === pills.length - 1
-    // chosen pill goes to the left edge so the next one peeks in at the right; the last pill goes to the right edge
-    const left = isLast ? item.offsetLeft + item.offsetWidth + pad - row.clientWidth : item.offsetLeft - pad
-    row.scrollTo({ left: clamp(left, 0, max), behavior: reduceRef.current ? 'auto' : 'smooth' })
-  }, [pills])
-
   const select = useCallback(
     (id: string, focus = false) => {
       setActiveId(id)
@@ -190,10 +194,9 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
         sceneRef.current = id
         setSceneId(id)
       })
-      alignPill(id)
       if (focus) requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>(`[data-tab="${id}"]`)?.focus({ preventScroll: true }))
     },
-    [alignPill],
+    [],
   )
 
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -206,6 +209,12 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
     else return
     e.preventDefault()
     select(pills[i].id, true)
+  }
+
+  /* phones: the button under a panel opens the next tab and brings the section back to the top */
+  const goNext = (id: string) => {
+    select(id, true)
+    rootRef.current?.scrollIntoView({ block: 'start', behavior: reduceRef.current ? 'auto' : 'smooth' })
   }
 
   const pickEter = (key: string) => {
@@ -297,6 +306,8 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
     const hintId = `${uid}-hint-${pill.id}-${where}`
     const eterViews = pill.compare && Array.isArray(pill.compare.eternity) ? pill.compare.eternity : null
     const view = pill.views?.find((v) => v.key === proShown)
+    const index = pills.findIndex((p) => p.id === pill.id)
+    const next = where === 'mob' ? pills[index + 1] : undefined
     return (
       <div
         className={styles.panel}
@@ -408,6 +419,18 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
               />
             </div>
           )}
+
+          {next && (
+            <button type="button" className={styles.next} onClick={() => goNext(next.id)}>
+              <span>
+                <small>{tr('next_item', { current: index + 2, total: pills.length })}</small>
+                {next.name}
+              </span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14m-7-7 7 7-7 7" />
+              </svg>
+            </button>
+          )}
         </div>
       </div>
     )
@@ -423,6 +446,38 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
       </h2>
 
       <div className={styles.grid}>
+        {/* ───── pills + panels ───── */}
+        <div className={styles.side}>
+          <div className={styles.pills} role="tablist" aria-label={data.title} onKeyDown={onTabKey}>
+            {pills.map((p) => {
+              const on = activeId === p.id
+              return (
+                <div key={p.id} className={styles.item} data-active={on}>
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`${uid}-tab-${p.id}`}
+                    data-tab={p.id}
+                    aria-selected={on}
+                    tabIndex={on ? 0 : -1}
+                    className={styles.pill}
+                    onClick={() => select(p.id)}
+                  >
+                    <span className={styles.ico} aria-hidden="true" />
+                    <svg className={styles.tabIcon} viewBox="0 0 24 24" aria-hidden="true">
+                      {TAB_ICONS[p.id]}
+                    </svg>
+                    <span>{p.name}</span>
+                    {p.tag && <span className={styles.tag}>{p.tag}</span>}
+                  </button>
+                  <div className={styles.slot}>{renderPanel(p, 'desk')}</div>
+                </div>
+              )
+            })}
+          </div>
+          <div className={styles.panelsMobile}>{renderPanel(activePill, 'mob')}</div>
+        </div>
+
         {/* ───── stage ───── */}
         <div
           ref={stageRef}
@@ -491,35 +546,6 @@ export default function RoomViewer({ data = ROOM_VIEWER_DATA, className }: Props
               <i>{rooms.eternity.label}</i>
             </span>
           </button>
-        </div>
-
-        {/* ───── pills + panels ───── */}
-        <div className={styles.side}>
-          <div ref={rowRef} className={styles.pills} role="tablist" aria-label={data.title} onKeyDown={onTabKey}>
-            {pills.map((p) => {
-              const on = activeId === p.id
-              return (
-                <div key={p.id} className={styles.item} data-active={on}>
-                  <button
-                    type="button"
-                    role="tab"
-                    id={`${uid}-tab-${p.id}`}
-                    data-tab={p.id}
-                    aria-selected={on}
-                    tabIndex={on ? 0 : -1}
-                    className={styles.pill}
-                    onClick={() => select(p.id)}
-                  >
-                    <span className={styles.ico} aria-hidden="true" />
-                    <span>{p.name}</span>
-                    {p.tag && <span className={styles.tag}>{p.tag}</span>}
-                  </button>
-                  <div className={styles.slot}>{renderPanel(p, 'desk')}</div>
-                </div>
-              )
-            })}
-          </div>
-          <div className={styles.panelsMobile}>{renderPanel(activePill, 'mob')}</div>
         </div>
       </div>
     </section>

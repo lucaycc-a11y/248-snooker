@@ -4,6 +4,11 @@ import type { RoomViewerData } from './room-viewer.data'
 // Generated map: zh-HK source string → localized string.
 export const ROOM_VIEWER_TR: Record<'zh-CN' | 'en', Record<string, string>> = {
   "zh-CN": {
+    "精選桌球枱・品牌靚杆・比賽球": "精选桌球台・品牌靓杆・比赛球",
+    "球杆": "球杆",
+    "品牌公杆陣容": "品牌公杆阵容",
+    "品牌公杆陣容，內有$2000+級別球杆": "品牌公杆阵容，内有$2000+级别球杆",
+    "多款品牌公杆並排放在綠色枱布上": "多款品牌公杆并排放在绿色台布上",
     "兩間 1T 獨立球室": "两间 1T 独立球室",
     "拖動滑桿以觀看兩間球室": "拖动滑杆以查看两间球室",
     "無限空間球室": "无限空间球室",
@@ -49,6 +54,11 @@ export const ROOM_VIEWER_TR: Record<'zh-CN' | 'en', Record<string, string>> = {
     "SPACE8 專屬球桿架及專業球桿近照": "SPACE8 专属球杆架及专业球杆近照"
   },
   "en": {
+    "精選桌球枱・品牌靚杆・比賽球": "Selected tables, branded cues and match balls",
+    "球杆": "Cues",
+    "品牌公杆陣容": "Branded house cues",
+    "品牌公杆陣容，內有$2000+級別球杆": "Branded house cues, including cues in the $2000+ class",
+    "多款品牌公杆並排放在綠色枱布上": "Several branded house cues side by side on green cloth",
     "星牌 XING PAI": "Xing Pai",
     "兩間 1T 獨立球室": "Two private 1T rooms",
     "拖動滑桿以觀看兩間球室": "Drag the slider to compare the two rooms",

@@ -60,7 +60,7 @@ export const IMAGE_MANIFEST: readonly ManifestImage[] = [
   { src: '/images/space8-about-photos/images/about-01-table-eight-ball.webp', alt: '球枱上的黑八球與散落的球', pages: ['/about'] },
   { src: '/images/space8-about-photos/images/about-02-felt-xingpai.webp', alt: '球枱絨布上的星牌刺繡標誌', pages: ['/about'] },
   { src: '/images/space8-about-photos/images/about-03-corner-pocket.webp', alt: '聚光燈下球枱一角的袋口與球', pages: ['/about'] },
-  { src: '/images/space8-about-photos/images/about-04-cove-lighting.webp', alt: '球枱袋口與天花暖色間接燈光', pages: ['/about'] },
+  { src: '/images/space8-about-photos/images/about-04-space-pilot.webp', alt: 'Space Pilot 智能對戰管家的 iPad 計分畫面', pages: ['/about'] },
   { src: '/images/space8-about-photos/images/about-05-cue-rack.webp', alt: '牆邊球桿架與黑色高腳椅', pages: ['/about'] },
   { src: '/images/space8-about-photos/images/about-06-lounge.webp', alt: '球枱後方的扶手椅與沙發休息區', pages: ['/about'] },
   { src: '/images/space8-about-photos/images/about-07-stools.webp', alt: '球枱一角與兩張黑色高腳椅', pages: ['/about'] },
