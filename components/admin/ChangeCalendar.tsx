@@ -21,6 +21,8 @@ export default function ChangeCalendar({ periods, rooms }: { periods: Period[]; 
   const [error, setError] = useState('')
   const [loaded, setLoaded] = useState('')
   const [refresh, reload] = useState(0)
+  const [verifiedId, setVerifiedId] = useState('')
+  const [selectionError, setSelectionError] = useState('')
   const [term, setTerm] = useState('')
   const [results, setResults] = useState<Booking[]>([])
   const [searching, setSearching] = useState(false)
@@ -36,7 +38,9 @@ export default function ChangeCalendar({ periods, rooms }: { periods: Period[]; 
   const pick = (b: Booking) => {
     if (!b.date || b.date < hkDate()) return
     navigate(b.date)
-    select(b)
+    setSelectionError('')
+    setVerifiedId('')
+    select({ ...b })
     setTerm('')
   }
 
@@ -87,13 +91,48 @@ export default function ChangeCalendar({ periods, rooms }: { periods: Period[]; 
     return () => { clearTimeout(timer); abort.abort() }
   }, [term])
 
+  // Re-check the original booking independently, even after moving to another date.
+  useEffect(() => {
+    if (!selected) return
+    const abort = new AbortController()
+    async function check(original: Booking) {
+      try {
+        const response = await fetch('/api/admin/bookings?id=' + encodeURIComponent(original.id), {
+          signal: abort.signal, cache: 'no-store',
+        })
+        const data = await response.json()
+        if (!response.ok || data.error || !Array.isArray(data.bookings)) throw Error()
+        if (abort.signal.aborted) return
+        const current = (data.bookings as Booking[]).find(item => item.id === original.id)
+        if (!current || current.status !== 'confirmed' || current.isTest ||
+            current.date !== original.date || current.startTime !== original.startTime ||
+            current.endTime !== original.endTime || current.tableNumber !== original.tableNumber ||
+            current.price !== original.price) {
+          setVerifiedId('')
+          setTarget(null)
+          setSelectionError('原預約已變更，請重新選擇預約。')
+          return
+        }
+        setSelectionError('')
+        setVerifiedId(current.id)
+      } catch {
+        if (!abort.signal.aborted) {
+          setVerifiedId('')
+          setSelectionError('暫時無法核實原預約，請重新整理。')
+        }
+      }
+    }
+    void check(selected)
+    return () => abort.abort()
+  }, [selected, refresh])
+
   const weekend = [0,6].includes(new Date(day).getUTCDay())
   const hours = Array.from({ length: 24 }, (_, h) => h).filter(h => periods.some(p =>
     (p.days === 'all' || p.days === (weekend ? 'weekend' : 'weekday')) &&
     h * 60 >= minutes(p.start) && h * 60 < (minutes(p.end) || 1440)))
   const duration = selected ? (end(selected) - minutes(selected.startTime)) / 60 : 0
   const future = (h: number) => Date.parse(day + 'T' + label(h) + ':00+08:00') > now
-  const available = (room: number, h: number) => loaded === day && !!selected && Number.isInteger(duration) &&
+  const available = (room: number, h: number) => loaded === day && !!selected && verifiedId === selected.id && Number.isInteger(duration) &&
     duration > 0 && minutes(selected.startTime) % 60 === 0 && future(h) &&
     Date.parse(selected.date + 'T' + selected.startTime?.slice(0, 5) + ':00+08:00') > now &&
     Array.from({ length: duration }, (_, i) => h + i).every(x => hours.includes(x)) &&
@@ -146,8 +185,10 @@ export default function ChangeCalendar({ periods, rooms }: { periods: Period[]; 
         <strong>HK${selected.price}</strong>
         {valid && <p>新時段 · {day} · {rooms[valid.room-1]} · {label(valid.hour)}–{label(valid.hour+duration)}</p>}
         {target && !valid && <p role="alert">此時段已無法選取，請重新核對時間表。</p>}
+        {verifiedId !== selected.id ? <p role="status">{selectionError || '正在核實原預約…'}</p> : <>
         <WeatherBookingActions booking={selected} key={selected.id + JSON.stringify(valid)} initialSlot={valid} onRefresh={finish} />
         <details><summary className="cursor-pointer">取消預約（不退款）</summary><BookingCancelAction bookingId={selected.id} onCompleted={finish} /></details>
+        </>}
       </>}
     </section>
   </div>
