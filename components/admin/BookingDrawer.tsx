@@ -88,7 +88,7 @@ function StatusBadge({ status }: { status: string }) {
   const cls = STATUS_STYLES[status] ?? 'bg-[var(--admin-glass-bg)] text-[var(--admin-text-muted)]'
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>
-      {status}
+      {statusLabels[status] ?? status}
     </span>
   )
 }
@@ -106,7 +106,7 @@ function PaymentStatusBadge({ status }: { status: string }) {
   const cls = PAYMENT_STATUS_STYLES[status] ?? 'bg-[var(--admin-glass-bg)] text-[var(--admin-text-muted)]'
   return (
     <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${cls}`}>
-      {status}
+      {statusLabels[status] ?? status}
     </span>
   )
 }
@@ -139,11 +139,14 @@ function formatCurrency(hkd: number): string {
 
 /* ── Detail row helper ─────────────────────────────────────────────── */
 
+const detailLabels: Record<string, string> = {"Status":"預約狀態","Table":"房間","Date":"日期","Time":"時段","Price":"預約金額","Payment":"付款方式","Reference":"預約編號","Name":"姓名","Email":"電郵","Phone":"電話"}
+const statusLabels: Record<string, string> = { confirmed: '已確認', cancelled: '已取消', admin_cancelled: '後台已取消', pending: '待處理', payment_failed: '付款失敗', refunded: '已退款', payment_review: '待核實付款', succeeded: '已付款', failed: '失敗', expired: '已過期', claimed: '處理中' }
+
 function DetailRow({ label, value, mono = false }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2.5 border-b border-[var(--admin-border)]/50 last:border-0">
       <span className="text-xs text-[var(--admin-text-muted)] shrink-0" data-cms-key={`admin_booking_detail_${label.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`}>
-        {label}
+        {detailLabels[label] ?? label}
       </span>
       <span className={`text-sm text-[var(--admin-text)] text-right ${mono ? 'font-mono tabular-nums' : ''}`}>
         {value}
@@ -253,8 +256,9 @@ export default function BookingDrawer({ bookingId, onClose, onRefresh }: Booking
   // Cancel handler — delegates to existing cancel flow
   const handleCancel = useCallback(async () => {
     if (!booking) return
-    const reason = window.prompt('Cancel reason (required):')
-    if (!reason || reason.trim().length === 0) return
+    const reason = window.prompt('只取消預約，不退款或補回 Credit。確定繼續？請輸入至少 5 個字的原因。')
+    if (!reason) return
+    if (reason.trim().length < 5) return window.alert('取消原因至少需要 5 個字。')
     try {
       const res = await fetch(`/api/admin/bookings/${booking.id}`, {
         method: 'PATCH',
@@ -265,7 +269,11 @@ export default function BookingDrawer({ bookingId, onClose, onRefresh }: Booking
         setBooking({ ...booking, status: 'admin_cancelled' })
         onRefresh?.()
       }
-    } catch { /* ignore */ }
+      else {
+        const body = await res.json().catch(() => null)
+        window.alert(body?.error ?? '取消失敗，請重新核對預約狀態。')
+      }
+    } catch { window.alert('連線中斷，請先重新載入核對預約狀態。') }
   }, [booking, onRefresh])
 
   // Don't render anything if no booking selected
@@ -357,7 +365,7 @@ export default function BookingDrawer({ bookingId, onClose, onRefresh }: Booking
                   onToggleTest={handleToggleTest}
                   onCancel={handleCancel}
                   markingTest={markingTest}
-                  onRefresh={onRefresh}
+                  onRefresh={() => { onRefresh?.(); onClose() }}
                   onCancelled={() => {
                     if (booking) setBooking({ ...booking, status: 'admin_cancelled' })
                   }}
@@ -427,11 +435,11 @@ function DetailsTab({
       {/* Booking info */}
       <section>
         <h3 className="text-xs font-semibold text-[var(--admin-text-muted)] uppercase tracking-wider mb-3" data-cms-key="admin_booking_detail_booking_info">
-          Booking Info
+          預約資料
         </h3>
         <div className="rounded-xl bg-[var(--admin-glass-bg)] backdrop-blur-[var(--admin-glass-blur)] border border-[var(--admin-border)] px-4 py-2">
           <DetailRow label="Status" value={<StatusBadge status={booking.status} />} />
-          <DetailRow label="Table" value={`Table ${booking.tableNumber}`} />
+          <DetailRow label="Table" value={`房間 ${booking.tableNumber}`} />
           <DetailRow label="Date" value={booking.date ?? '—'} />
           <DetailRow label="Time" value={booking.startTime && booking.endTime ? `${booking.startTime} – ${booking.endTime}` : booking.startTime ?? '—'} />
           <DetailRow label="Price" value={<span className="font-code">{formatCurrency(booking.price)} HKD</span>} mono />
@@ -450,7 +458,7 @@ function DetailsTab({
       {/* Customer info */}
       <section>
         <h3 className="text-xs font-semibold text-[var(--admin-text-muted)] uppercase tracking-wider mb-3" data-cms-key="admin_booking_detail_customer_info">
-          Customer
+          會員資料
         </h3>
         <div className="rounded-xl bg-[var(--admin-glass-bg)] backdrop-blur-[var(--admin-glass-blur)] border border-[var(--admin-border)] px-4 py-2">
           <DetailRow label="Name" value={booking.userName ?? '—'} />
@@ -463,7 +471,7 @@ function DetailsTab({
       {cancellations.length > 0 && (
         <section>
           <h3 className="text-xs font-semibold text-[var(--admin-text-muted)] uppercase tracking-wider mb-3" data-cms-key="admin_booking_detail_cancellation_reasons">
-            Cancellation Reasons
+            取消原因
           </h3>
           <div className="space-y-2">
             {cancellations.map((c) => (
@@ -494,16 +502,16 @@ function DetailsTab({
       {/* Actions */}
       <section>
         <h3 className="text-xs font-semibold text-[var(--admin-text-muted)] uppercase tracking-wider mb-3" data-cms-key="admin_booking_detail_actions">
-          Actions
+          預約操作
         </h3>
         <div className="flex flex-wrap gap-2">
-          {booking.status !== 'admin_cancelled' && booking.status !== 'refunded' && (
+          {booking.status !== 'admin_cancelled' && booking.status !== 'refunded' && String(booking.status) !== 'cancelled' && (
             <button
               onClick={onCancel}
               className="flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-400 hover:bg-red-500/20 transition-colors"
             >
               <Ban size={14} />
-              <span data-cms-key="admin_booking_action_cancel">取消</span>
+              <span data-cms-key="admin_booking_action_cancel">只取消，不退款</span>
             </button>
           )}
           <button
@@ -527,7 +535,7 @@ function DetailsTab({
 
         {/* Weather flows: reschedule / cancel-with-credit */}
         <div style={{ marginTop: '0.75rem' }}>
-          <WeatherBookingActions
+          <WeatherBookingActions key={booking.id}
             booking={booking}
             onRefresh={onRefresh}
             onCancelled={onCancelled}
