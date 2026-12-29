@@ -358,10 +358,10 @@ function LinkCard({ customer, caseId, link, setLink, prefill, onDone }: { custom
     try {
       const d = await api('POST', '', { action: 'link_check', caseId, bookingId: link.bookingId })
       const outcome = String(d.outcome)
-      if (outcome === 'confirmed' || outcome === 'already_confirmed') setLinkMsg('已收到付款，預約已確認，確認電郵已發送')
+      if (outcome === 'confirmed' || outcome === 'already_confirmed') setLinkMsg('已核實付款，預約已確認。')
       else if (outcome === 'needs_review') setLinkMsg('已收到付款但需要人手審核，請到「付款」頁處理')
       else if (outcome === 'pending') {
-        setLinkMsg('客人未付款，已重新生成連結')
+        setLinkMsg('尚未確認收款，請使用下方最新連結。')
         if (typeof d.phoneUrl === 'string' && typeof d.desktopUrl === 'string') setLink({ ...link, phoneUrl: d.phoneUrl, desktopUrl: d.desktopUrl })
       } else if (outcome === 'closed') setLinkMsg('付款單已過期或關閉，請重新生成連結')
       else setLinkMsg('暫時未能向 KPay 核實，請稍後再試')
@@ -675,13 +675,13 @@ function HandlePanel({ c, customer, link, setLink, onGo, onDone }: { c: CaseRow;
         <h3>第 4 步：處理</h3>
         {v ? <p className="cs-hint">Spark 建議：{VERDICT_ACTION[v.action] ?? v.action}（{VERDICT_TYPE[v.type] ?? v.type}）</p> : <p className="ad-muted">未有 Spark 判斷，可先返回上一步診斷。</p>}
         <div className="cs-seg" role="group" aria-label="處理方式">
-          {([['link', '網站付唔到 · 付款連結'], ['payment', '已付款未確認'], ['other', '改期／取消／其他']] as const).map(([k, label]) => (
+          {([['link', '未能付款 · 建立連結'], ['payment', '已付款未確認'], ['other', '改期／取消／其他']] as const).map(([k, label]) => (
             <button key={k} type="button" className="cs-seg-btn" aria-pressed={mode === k} onClick={() => setMode(k)}>{label}</button>
           ))}
         </div>
         {mode === 'payment' ? (
           <div className="cs-stack">
-            <p className="ad-muted">客人話已付款但預約未確認：到付款記錄核實 KPay 狀態，需要時人手確認或審核。</p>
+            <p className="ad-muted">先到付款紀錄核對訂單編號、金額及 KPay 狀態。未確認交易結果前，請勿再次收款。</p>
             <div className="cs-row">
               {prefill ? <a className="ad-btn" href={`/admin/bookings/${prefill.id}`}>打開預約 {prefill.humanCode}（付款經過）</a> : null}
               <a className="ad-btn" href="/admin/payment-log">付款記錄</a>
@@ -692,10 +692,10 @@ function HandlePanel({ c, customer, link, setLink, onGo, onDone }: { c: CaseRow;
         ) : null}
         {mode === 'other' ? (
           <div className="cs-stack">
-            <p className="ad-muted">改期、取消或查看預約細節，到預約頁處理。處理完請返嚟記錄。</p>
+            <p className="ad-muted">要處理天氣改期或取消補償，請到預約列表搜尋並開啟預約。普通取消不會補回 Credit。完成後請返回工單記錄結果。</p>
             <div className="cs-row">
               {prefill ? <a className="ad-btn" href={`/admin/bookings/${prefill.id}`}>打開預約 {prefill.humanCode}</a> : null}
-              <a className="ad-btn" href="/admin/bookings">預約列表</a>
+              <a className="ad-btn" href={c.booking_code ? `/admin/bookings?search=${encodeURIComponent(c.booking_code)}` : '/admin/bookings'}>{c.booking_code ? `查找預約 ${c.booking_code}` : '預約列表'}</a>
             </div>
           </div>
         ) : null}
@@ -1019,7 +1019,7 @@ function CaseDetail({ id, templates, onBack, onChanged, task }: { id: string; te
           {!c.identity_verified_at ? <OtpCard customer={customer} caseId={id} onDone={refresh} /> : null}
           {!c.identity_verified_at && !c.identity_skipped_at ? (
             <section className="admin-card cs-pad cs-stack">
-              <p className="ad-muted">純查詢、唔涉及付款連結嘅工單可以略過核對（會記錄喺時間線）。付款連結一定要核對。</p>
+              <p className="ad-muted">一般查詢可略過核對，系統會保留紀錄。建立付款連結前必須核對身份。</p>
               <div><button type="button" className="ad-btn" onClick={() => { void api('POST', '', { action: 'identity_skip', caseId: id }).then(() => { refresh(); setStep('diagnose') }) }}>略過核對</button></div>
             </section>
           ) : null}
@@ -1212,7 +1212,15 @@ export default function CsCenter({ view = 'cases', initialCaseId }: { view?: CsV
                       <td className="ad-mono">{x.booking_code ?? ''}</td>
                       <td><span className="ad-chip" data-tone={x.status === 'resolved' ? undefined : x.status === 'pending' ? 'warn' : 'muted'}>{STATUS_LABEL[x.status]}</span></td>
                       {task ? <td><span className="ad-chip" data-tone={x.identity_verified_at ? undefined : 'warn'}>{x.identity_verified_at ? '已核對' : '未核對'}</span></td> : null}
-                      <td><button type="button" className="ad-btn cs-sm" onClick={(e) => { e.stopPropagation(); setOpenId(x.id) }}>{task ? QUICK_LABEL[task] : '開啟'}</button></td>
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <div className="cs-row">
+                          <button type="button" className="ad-btn cs-sm" onClick={() => setOpenId(x.id)}>{x.status === 'resolved' ? '查看紀錄' : task ? QUICK_LABEL[task] : '開啟'}</button>
+                          {!task && x.status !== 'resolved' ? <>
+                            <a className="ad-btn cs-sm" data-cms-key="admin.cs.verify_case" href={`/admin/cs/verify?case=${x.id}`}>核對身份</a>
+                            <a className="ad-btn cs-sm" data-cms-key="admin.cs.link_case" href={`/admin/cs/link?case=${x.id}`}>付款連結</a>
+                          </> : null}
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
