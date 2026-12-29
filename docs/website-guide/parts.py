@@ -204,7 +204,7 @@ BOXES = {
         B(200, 494, 440, 512, 'Colour legend', '顏色圖例', 'Free, normal, busy.'),
     ],
     'a-bookings': [
-        B(634, 102, 842, 132, 'Toggle and add', '開關及新增按鈕', 'Show test bookings or add one. For changes, use 更改／取消預約.'),
+        B(634, 102, 842, 132, 'Toggle and add', '開關及新增按鈕', 'Show test bookings or add one. Use 更改／取消預約 for same-price changes, Credit refunds or free bookings.'),
         B(188, 132, 842, 178, 'Filter bar', '篩選列', 'Keyword, status and date range.'),
         B(188, 180, 840, 257, 'Data table', '資料表格', 'Code, guest, time, table, amount, status.'),
         B(188, 264, 840, 300, 'Pagination', '分頁控制', 'Count, previous and next.'),

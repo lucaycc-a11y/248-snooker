@@ -1,11 +1,5 @@
-import { loadPeriods } from '@/lib/booking/server'
-import { getTableName } from '@/lib/booking/constants'
-import ChangeCalendar from '@/components/admin/ChangeCalendar'
-
-export const dynamic = 'force-dynamic'
-
-export default async function BookingChangePage() {
-  const periods = await loadPeriods()
-  return <ChangeCalendar periods={periods.map(({ start, end, days }) => ({ start, end, days }))}
-    rooms={[getTableName(1, 'zh-HK'), getTableName(2, 'zh-HK')]} />
+export default function BookingChangePage() {
+  return <iframe title="更改、取消及新增預約" src="/booking-editor/index.html?v=8.1.37"
+    data-cms-key="admin.booking.change_calendar"
+    style={{width:'100%',height:'calc(100dvh - 155px)',minHeight:540,border:0,display:'block'}} />
 }
