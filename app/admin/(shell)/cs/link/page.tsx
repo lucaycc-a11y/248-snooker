@@ -1,6 +1,9 @@
-import { redirect } from 'next/navigation'
+import CsCenter from '@/components/admin/CsCenter'
 
-// Identity check and payment links are now steps inside a case workflow.
-export default function CsStepRedirect() {
-  redirect('/admin/cs')
+export const dynamic = 'force-dynamic'
+
+export default async function CsQuickPage({ searchParams }: { searchParams: Promise<{ case?: string }> }) {
+  const { case: caseId } = await searchParams
+  const valid = typeof caseId === 'string' && /^[0-9a-f-]{36}$/i.test(caseId) ? caseId : null
+  return <CsCenter view="link" initialCaseId={valid} />
 }
