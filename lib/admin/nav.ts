@@ -50,7 +50,7 @@ export const ADMIN_AREAS: AdminArea[] = [
   },
   {
     id: 'today',
-    label: '今日',
+    label: '今日營運',
     shortLabel: '今日',
     cmsKey: 'admin.nav.today',
     icon: 'today',
@@ -70,7 +70,7 @@ export const ADMIN_AREAS: AdminArea[] = [
     icon: 'list',
     href: '/admin/bookings',
     items: [
-      { href: '/admin/bookings', label: '預約列表', cmsKey: 'admin.nav.bookings', hint: '搜尋、篩選與手動新增預約' },
+      { href: '/admin/bookings', label: '預約列表', cmsKey: 'admin.nav.bookings', hint: '查找預約、天氣改期、取消及補回 Credit' },
       { href: '/admin/orders', label: '訂單查詢', cmsKey: 'admin.nav.orders', hint: '以訂單編號查詢', menu: false },
       { href: '/admin/maintenance', label: '封枱', cmsKey: 'admin.nav.maintenance', hint: '暫停個別房間或時段' },
     ],
@@ -99,7 +99,7 @@ export const ADMIN_AREAS: AdminArea[] = [
   },
   {
     id: 'cs',
-    label: '客務',
+    label: '客務中心',
     shortLabel: '客務',
     cmsKey: 'admin.nav.cs_area',
     icon: 'support',
@@ -123,7 +123,7 @@ export const ADMIN_AREAS: AdminArea[] = [
       { href: '/admin/revenue', label: '收入報表', cmsKey: 'admin.nav.revenue', hint: '收入、銷售、每日與月報' },
       { href: '/admin/revenue-check', label: '收入核對', cmsKey: 'admin.nav.revenue_check', hint: '核對收入與付款，並可向 AI 查詢', menu: false },
       { href: '/admin/space8', label: 'SPACE8 費用', cmsKey: 'admin.nav.space8', superAdminOnly: true, hint: '開發費用、各人墊付、Claim 扣減與匯出 PDF' },
-      { href: '/admin/payment-log', label: '付款', cmsKey: 'admin.nav.payment_log', hint: '付款監控、核對、訂單與客戶查詢' },
+      { href: '/admin/payment-log', label: '付款與對帳', cmsKey: 'admin.nav.payment_log', hint: '付款監控、核對、訂單與客戶查詢' },
       { href: '/admin/sales-report', label: '銷售報表', cmsKey: 'admin.nav.sales_report', hint: '按期間的銷售明細', menu: false },
     ],
   },
@@ -141,7 +141,7 @@ export const ADMIN_AREAS: AdminArea[] = [
   },
   {
     id: 'site',
-    label: '網站資料',
+    label: '網站與推廣',
     shortLabel: '網站',
     cmsKey: 'admin.nav.site',
     icon: 'site',
@@ -159,7 +159,7 @@ export const ADMIN_AREAS: AdminArea[] = [
   },
   {
     id: 'system',
-    label: '系統',
+    label: '系統與權限',
     shortLabel: '系統',
     cmsKey: 'admin.nav.system',
     icon: 'shield',
@@ -345,7 +345,7 @@ export const ADMIN_QUICK_ACTIONS: Record<AdminAreaId, AdminNavItem[]> = {
   ],
   bookings: [
     { href: '/admin/bookings?new=1', label: '新增預約', cmsKey: 'admin.quick.new_booking' },
-    { href: '/admin/bookings', label: '查找／取消預約', cmsKey: 'admin.quick.manage_booking' },
+    { href: '/admin/bookings', label: '查詢、改期或取消', cmsKey: 'admin.quick.manage_booking' },
     { href: '/admin/cs/link', label: '生成付款連結', cmsKey: 'admin.quick.payment_link' },
     { href: '/admin/calendar', label: '時段日曆', cmsKey: 'admin.quick.calendar' },
   ],
