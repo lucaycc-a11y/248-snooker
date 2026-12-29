@@ -237,9 +237,9 @@ BOXES = {
         B(188, 189, 840, 291, 'Template list', '範本清單', 'Saved message templates.'),
     ],
     'a-cs': [
-        B(188, 116, 399, 150, 'Section tabs', '分頁標籤', 'Tickets, Ask Spark, reply templates.'),
+        B(188, 116, 399, 150, 'Section tabs', '分頁標籤', 'Tickets, identity verification, payment links, Spark and reply templates.'),
         B(212, 192, 828, 248, 'Filter and new ticket', '篩選及新工單', 'Status, search and create.'),
-        B(188, 255, 842, 345, 'Ticket list', '工單清單', 'Open tickets.'),
+        B(188, 255, 842, 345, 'Ticket list', '工單清單', 'Open a ticket or choose verification or payment directly.'),
     ],
     'a-cs-spark': [
         B(188, 101, 399, 135, 'Section tabs', '分頁標籤', 'Switch support tools.'),
