@@ -27,10 +27,12 @@ export const GET = withAdminSecurity(async req => {
   ])
   if (!orders.data || !slots.data || !maintenance.data || !periods.length || orders.data.length>=1000 || slots.data.length>=1000 || maintenance.data.length>=1000) return fail('LOAD',503)
   const ids = orders.data.map(b => b.id)
-  const points = ids.length ? await db.from('points_ledger').select('reference_id,points').eq('type','booking').in('reference_id',ids) : {data:[]}
-  if (!points.data) return fail('LOAD',503)
   const earned = new Map<string,number>()
-  for (const p of points.data) earned.set(p.reference_id,(earned.get(p.reference_id) || 0)+Number(p.points))
+  for (let offset=0; offset<ids.length; offset+=100) {
+    const points = await db.from('points_ledger').select('reference_id,points').eq('type','booking').in('reference_id',ids.slice(offset,offset+100))
+    if (!points.data) return fail('LOAD',503)
+    for (const p of points.data) earned.set(p.reference_id,(earned.get(p.reference_id) || 0)+Number(p.points))
+  }
   const booked = new Set(orders.data.map(b => b.slot_id))
   const blocks = slots.data.filter(s => !booked.has(s.id) && (s.status==='booked' || Date.parse(s.locked_until)>Date.now()))
     .map(s => ({date:s.date,room:s.table_number,start:hour(s.start_time),len:Number(s.duration_hours)}))

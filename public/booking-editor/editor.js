@@ -62,6 +62,11 @@ function select(id){
   goDate(b.date);
 }
 function goDate(d){
+  if (S.date !== d) {
+    S.to = null;
+    S.msg = null;
+    S.add.start = null;
+  }
   S.date = d;
   const gap = Math.round((toUTC(d) - toUTC(S.week)) / 864e5);
   if (gap < 0 || gap > 6) S.week = d < addDays(now().date, 7) ? now().date : d;
@@ -227,7 +232,7 @@ function drawPanel(){
     const df = toDiff(), np = price(S.to.start, b.len);
     const where = row('新時段', `${dLabel(S.to.date)} ${ROOMS[S.to.room].name}<br>${span(S.to.start, b.len)}`);
     if (df) return wrap(pickCard(b) + tabs + errBox() + `<dl class="bk-rows">${where}${row('原收費', hk(b.total))}${row('新收費', hk(np))}${row('差價', signed(df).replace(/([+−])/, '$1HK$'), 'big amber')}</dl>
-      <div class="bk-msg warn"><b>不能直接更改</b>${df > 0 ? '客人要補錢' : '要退回差價'}，${CREDIT}也會不同。請取消原預約（退回 Credit 並調整積分），再請客人自行預約新時段。</div>`,
+      <div class="bk-msg warn"><b>不能直接更改</b>${df > 0 ? '新時段收費較高' : '新時段收費較低'}。請先取得客人同意，取消原預約（退回 Credit 並調整積分），再請客人自行預約新時段。</div>`,
       `<button type="button" class="bk-btn red" data-act="toCancel" data-k="toCancel">取消原預約，客人重新預約</button>`);
     return wrap(pickCard(b) + tabs + errBox() + `<dl class="bk-rows">${where}${b.manual ? row('收費', '沒有收款') : row('差價', 'HK$0') + row(CREDIT, '不變')}</dl>`
       + webPreview(b, { ...S.to, len:b.len }) + notifyBox(b, moveMsg(b)),
@@ -298,6 +303,7 @@ async function run(fn, onErr){
   try { await fn(); }
   catch(e) {
     S.error=errors[e.code] || otherErr;
+    if(!errors[e.code] && S.tab==='add') S.add.start=null;
     if(onErr) onErr();
     if(!errors[e.code] || e.code==='STALE') {S.sel=null; S.to=null;}
   }
@@ -309,7 +315,7 @@ function doMove(){
   run(async () => {
     const result=await save('move',b,{...to,notify,message:msg});
     S.done = { title:'已更改預約', who:who(b), msg:b.code && msg, preview:webPreview(from, { ...to, len:b.len }).replace('會顯示', '現在顯示'),
-      rows:[['新時段', `${dLabel(to.date)} ${ROOMS[to.room].name}<br>${span(to.start, b.len)}`], ['原時段', `${dLabel(from.date)} ${ROOMS[from.room].name}<br>${span(from.start, b.len)}`], ['預約紀錄', '已更新'], ...(b.manual ? [] : [['已付金額及' + CREDIT, '不變'],['確認電郵', result.email?'已提交發送':'未能確認發送，請跟進']]), ...(b.code ? [notifyRow(result.notified)] : [])] };
+      rows:[['新時段', `${dLabel(to.date)} ${ROOMS[to.room].name}<br>${span(to.start, b.len)}`], ['原時段', `${dLabel(from.date)} ${ROOMS[from.room].name}<br>${span(from.start, b.len)}`], ['預約紀錄', '已更新'], ...(b.manual ? [] : [['已付金額及' + CREDIT, '不變']]), ...(result.email===null?[]:[['確認電郵', result.email?'已提交發送':'未能確認發送，請跟進']]), ...(b.code ? [notifyRow(result.notified)] : [])] };
     goDate(to.date);
   }, () => S.to = null);
 }
@@ -354,7 +360,7 @@ document.addEventListener('click', e => {
   if (!t || t.disabled || S.busy || !ready) return;
   const D = t.dataset;
   if (D.tab){ setTab(D.tab); return draw(); }
-  if (D.day){ S.done && (S.done = null, S.sel = null); goDate(D.day); return draw(); }
+  if (D.day){ S.done && (S.done = null, S.sel = null, S.to = null); goDate(D.day); return draw(); }
   if (D.seg){
     S.error = null;
     if (D.seg === 'action'){ S.action = D.v; S.msg = null; if (D.v === 'cancel') S.reason = S.to && toDiff() ? 'rebook' : 'ask'; }
