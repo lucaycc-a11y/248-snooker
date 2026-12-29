@@ -182,6 +182,34 @@ export const POST = withAdminSecurity(
         return out.ok ? NextResponse.json(out) : err(out.error, 409)
       }
 
+      case 'change_estimate': {
+        if (!isUuid(body.bookingId)) return err('請選擇預約')
+        const db = getLegacyServiceSupabase()
+        const { data: order, error } = await db.from('bookings')
+          .select('user_id,total_price,status').eq('id', body.bookingId).maybeSingle()
+        if (error || !order?.user_id || order.status !== 'confirmed' || order.total_price == null) {
+          return err('只可估算已確認的會員預約。', 409)
+        }
+        const startHour = Number(body.startHour)
+        const duration = Number(body.duration)
+        if (startHour < 0 || startHour + duration > 24) return err('請選擇同日的有效時段。')
+        const quote = await quoteCsSlot({ userId: order.user_id, date: s(body.date, 10), startHour, duration })
+        if (!quote.ok) return err(quote.error)
+        const [wallet, holds] = await Promise.all([
+          db.from('users').select('credits').eq('id', order.user_id).single(),
+          db.from('credit_holds').select('credits').eq('user_id', order.user_id).eq('status', 'held'),
+        ])
+        if (wallet.error || holds.error || wallet.data?.credits == null || !holds.data) return err('未能核對可用 Credit，請稍後重試。', 503)
+        const reserved = holds.data.reduce((sum: number, h: { credits: number }) => sum + Number(h.credits), 0)
+        const available = Math.max(0, Number(wallet.data.credits) - reserved)
+        const original = Number(order.total_price)
+        if (![original, available, quote.total].every(Number.isFinite)) return err('未能核對金額。', 409)
+        const difference = Math.round((quote.total - original) * 100) / 100
+        const used = Math.min(available, Math.max(0, difference))
+        return NextResponse.json({ original, total: quote.total, available, used,
+          due: Math.round((Math.max(0, difference) - used) * 100) / 100, refund: Math.max(0, -difference) })
+      }
+
       case 'link_quote': {
         if (!isUuid(body.userId)) return err('請先選擇會員')
         const q = await quoteCsSlot({ userId: body.userId, date: s(body.date, 10), startHour: Number(body.startHour), duration: Number(body.duration) })
