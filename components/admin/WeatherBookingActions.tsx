@@ -89,6 +89,10 @@ export default function WeatherBookingActions({ booking, initialSlot, onRefresh,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           whatsappNote,
+          original: {
+            date: booking.date, start: booking.startTime, end: booking.endTime,
+            room: booking.tableNumber, price: booking.price,
+          },
           date: newDate,
           startHour,
           durationHours,
@@ -105,7 +109,7 @@ export default function WeatherBookingActions({ booking, initialSlot, onRefresh,
     } finally {
       setLoading(false)
     }
-  }, [booking.id, whatsappNote, newDate, startHour, durationHours, tableNumber, close, onRefresh])
+  }, [booking, whatsappNote, newDate, startHour, durationHours, tableNumber, close, onRefresh])
 
   const submitWeatherCancel = useCallback(async () => {
     setLoading(true)
