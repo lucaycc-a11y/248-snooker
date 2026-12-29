@@ -18,7 +18,7 @@ import { useState, useCallback } from 'react'
 import { CalendarClock, CloudRain, Loader2, X } from 'lucide-react'
 import type { AdminBookingRow } from '@/lib/data/getAdminBookings'
 
-type Mode = 'resched' | 'wcancel' | null
+type Mode = 'estimate' | 'resched' | 'wcancel' | null
 
 type Props = {
   booking: AdminBookingRow
@@ -40,6 +40,25 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
   const [tableNumber, setTableNumber] = useState<1 | 2>(
     (booking.tableNumber === 2 ? 2 : 1) as 1 | 2,
   )
+
+  const [estimate, setEstimate] = useState<{ key: string; original: number; total: number; available: number; used: number; due: number; refund: number } | null>(null)
+  const estimateKey = [booking.id, newDate, startHour, durationHours, tableNumber].join('/')
+  async function previewChange() {
+    setLoading(true)
+    setEstimate(null)
+    setError(null)
+    try {
+      const result = await fetch('/api/admin/cs', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'change_estimate', bookingId: booking.id, date: newDate, startHour, duration: durationHours }),
+      })
+      const data = await result.json()
+      if (!result.ok) throw new Error(data.error || '未能取得估算。')
+      setEstimate({ ...data, key: estimateKey })
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '請重新核對預約。')
+    } finally { setLoading(false) }
+  }
 
   // wcancel form
   const [cancelReason, setCancelReason] = useState('')
@@ -156,6 +175,10 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
     <div>
       {!isCancelled && (
         <div className="flex flex-wrap gap-2">
+          <button type="button" style={btnStyle} data-cms-key="admin.booking.estimate"
+            onClick={() => { setEstimate(null); setError(null); setMode(mode === 'estimate' ? null : 'estimate') }}>
+            <CalendarClock size={14} />改期費用試算
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -184,11 +207,11 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
       )}
 
       {/* ── Reschedule panel ─────────────────────────────────────────── */}
-      {mode === 'resched' && (
+      {(mode === 'resched' || mode === 'estimate') && (
         <div style={panelStyle}>
           <div className="mb-3 flex items-center justify-between">
             <h4 className="text-sm font-bold" style={{ color: 'var(--admin-text)' }} data-cms-key="admin.booking.weather_reschedule">
-              天氣改期
+              {mode === 'estimate' ? '改期費用試算' : '天氣改期'}
             </h4>
             <button type="button" onClick={close} style={{ color: 'var(--admin-text-muted)' }}>
               <X size={14} />
@@ -197,9 +220,9 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
 
           <p className="ad-muted mb-3" data-cms-key="admin.booking.weather_summary">
             原預約 {booking.date} · {booking.startTime}–{booking.endTime} · 房間 {booking.tableNumber}。
-            天氣改期維持原價 HK${booking.price}，不會收取差額或扣除 Credit。成功後會發送確認電郵。
+            {mode === 'estimate' ? '按會員標準收費估算，未核實優惠及時段供應。試算不會更改預約、扣款或發送電郵。' : `天氣改期維持原價 HK${booking.price}，不會收取差額或扣除 Credit。成功後會發送確認電郵。`}
           </p>
-          <label style={labelStyle} data-cms-key="admin.booking.whatsapp_note_label">
+          {mode === 'resched' && <><label style={labelStyle} data-cms-key="admin.booking.whatsapp_note_label">
             客戶 WhatsApp 要求紀錄（必填）
           </label>
           <textarea
@@ -210,6 +233,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
             style={{ ...inputStyle, resize: 'vertical' }}
           />
 
+          </>}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div>
               <label style={labelStyle} data-cms-key="admin.booking.new_date_label">
@@ -269,6 +293,14 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
             </div>
           </div>
 
+          {mode === 'estimate' && estimate?.key === estimateKey && (
+            <section style={panelStyle} aria-live="polite" data-cms-key="admin.booking.change_breakdown">
+              {([['原預約金額', estimate.original], ['新時段標準收費', estimate.total], ['可用 Credit', estimate.available],
+                ['預計使用 Credit', estimate.used], ['預計退回 Credit', estimate.refund], ['尚需購買 Credit', estimate.due]] as const).map(([label, amount]) =>
+                <div className="flex justify-between py-1" key={label}><span>{label}</span><b>HK${amount.toFixed(2)}</b></div>)}
+              <p className="ad-muted">僅供核對。請勿使用新增預約的付款連結收取差額。</p>
+            </section>
+          )}
           <p role="status" className="mt-3 ad-muted" data-cms-key="admin.booking.weather_preview">
             {startHour + durationHours > 24 ? '結束時間不可跨日，請縮短時段。' : `新預約 ${newDate} · ${startHour}:00–${startHour + durationHours}:00 · 房間 ${tableNumber}`}
           </p>
@@ -289,8 +321,8 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
             </button>
             <button
               type="button"
-              disabled={loading || !whatsappNote.trim() || !newDate || startHour + durationHours > 24}
-              onClick={submitReschedule}
+              disabled={loading || (mode === 'resched' && !whatsappNote.trim()) || !newDate || startHour + durationHours > 24}
+              onClick={mode === 'estimate' ? previewChange : submitReschedule}
               className="flex-1 rounded-xl px-3 py-2 text-xs font-semibold disabled:opacity-50"
               style={{
                 ...btnStyle,
@@ -300,7 +332,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
                 border: 'none',
               }}
             >
-              {loading ? <Loader2 size={14} className="animate-spin" /> : '確認改期並通知客人'}
+              {loading ? <Loader2 size={14} className="animate-spin" /> : mode === 'estimate' ? '計算差額' : '確認改期並通知客人'}
             </button>
           </div>
         </div>
