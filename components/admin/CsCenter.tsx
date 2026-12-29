@@ -13,6 +13,8 @@ import { Markdown } from '@/components/admin/AiText'
 
 type Category = 'payment' | 'booking' | 'account' | 'website' | 'other'
 type Status = 'open' | 'pending' | 'resolved'
+type QuickTask = 'verify' | 'link'
+const QUICK_LABEL: Record<QuickTask, string> = { verify: '身份核對', link: '生成付款連結' }
 type Customer = { id: string; email: string | null; displayName: string | null; memberCode: string | null; phone: string | null }
 type CaseRow = {
   id: string
@@ -135,10 +137,10 @@ function CustomerPicker({ onPick }: { onPick: (c: Customer) => void }) {
 }
 
 /* ── New case ──────────────────────────────────────────── */
-function NewCase({ onCreated, onCancel }: { onCreated: (id: string) => void; onCancel: () => void }) {
+function NewCase({ onCreated, onCancel, task }: { onCreated: (id: string) => void; onCancel: () => void; task?: QuickTask }) {
   const [customer, setCustomer] = useState<Customer | null>(null)
-  const [category, setCategory] = useState<Category>('payment')
-  const [subject, setSubject] = useState('')
+  const [category, setCategory] = useState<Category>(task === 'verify' ? 'account' : 'payment')
+  const [subject, setSubject] = useState(task ? QUICK_LABEL[task] : '')
   const [detail, setDetail] = useState('')
   const [bookingCode, setBookingCode] = useState('')
   const [paste, setPaste] = useState('')
@@ -185,7 +187,7 @@ function NewCase({ onCreated, onCancel }: { onCreated: (id: string) => void; onC
 
   return (
     <section className="admin-card cs-pad cs-stack">
-      <h3>新工單 · 第 1 步：收單</h3>
+      <h3>{task ? `新操作 · ${QUICK_LABEL[task]}` : '新工單 · 第 1 步：收單'}</h3>
       <div className="cs-stack">
         <span className="cs-lbl">客人</span>
         {customer ? (
@@ -197,14 +199,14 @@ function NewCase({ onCreated, onCancel }: { onCreated: (id: string) => void; onC
           <CustomerPicker onPick={setCustomer} />
         )}
       </div>
-      <div className="cs-spark-box cs-stack">
+      {!task ? <div className="cs-spark-box cs-stack">
         <span className="cs-lbl">貼上客人原話，Spark 幫你整理（電郵、電話會先遮蓋，不會傳給 AI）</span>
         <textarea className="ad-input cs-ta" rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="例如：我今朝付咗錢但係冇收到確認電郵，預約編號 SPACE8-…" />
         <div className="cs-row">
           <button type="button" className="ad-btn" disabled={sparkBusy || paste.trim().length < 5} onClick={() => void organise()}>{sparkBusy ? 'Spark 整理中…' : 'Spark 整理'}</button>
           {sparkNote ? <span className="cs-hint">{sparkNote}</span> : null}
         </div>
-      </div>
+      </div> : null}
       <div className="cs-grid2">
         <label className="ad-field">
           <span>類別</span>
@@ -228,7 +230,7 @@ function NewCase({ onCreated, onCancel }: { onCreated: (id: string) => void; onC
       <p className="cs-hint">建立後 Spark 會自動查客人帳戶紀錄同 Vercel 日誌，並把調查報告電郵俾 Luca。{category === 'website' ? '網站問題會即時再通知一次。' : ''}</p>
       {error ? <p className="cs-err">{error}</p> : null}
       <div className="cs-row">
-        <button type="button" className="ad-btn ad-btn-primary" disabled={busy || subject.trim().length < 3} onClick={() => void submit()}>{busy ? '建立中…' : '建立工單，開始流程'}</button>
+        <button type="button" className="ad-btn ad-btn-primary" disabled={busy || subject.trim().length < 3 || (!!task && !customer)} onClick={() => void submit()}>{busy ? '建立中…' : task ? '建立紀錄並繼續' : '建立工單，開始流程'}</button>
         <button type="button" className="ad-btn" onClick={onCancel}>取消</button>
       </div>
     </section>
@@ -811,13 +813,14 @@ function ClosePanel({ c, onGo, onDone }: { c: CaseRow; onGo: (s: StepId) => void
 }
 
 /* ── Case detail ───────────────────────────────────────── */
-function CaseDetail({ id, templates, onBack, onChanged }: { id: string; templates: Template[]; onBack: () => void; onChanged: () => void }) {
+function CaseDetail({ id, templates, onBack, onChanged, task }: { id: string; templates: Template[]; onBack: () => void; onChanged: () => void; task?: QuickTask }) {
   const [c, setC] = useState<CaseRow | null>(null)
   const [notes, setNotes] = useState<Note[]>([])
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [loadErr, setLoadErr] = useState('')
   const [step, setStep] = useState<StepId | null>(null)
   const [link, setLink] = useState<LinkResult | null>(null)
+  const [quickPrefill, setQuickPrefill] = useState<Prefill | null>(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -832,6 +835,16 @@ function CaseDetail({ id, templates, onBack, onChanged }: { id: string; template
     }
   }, [id])
   useEffect(() => { void load() }, [load])
+  const bookingCode = c?.booking_code
+  useEffect(() => {
+    setQuickPrefill(null)
+    if (task !== 'link' || !bookingCode) return
+    let cancelled = false
+    void api('POST', '', { action: 'booking_for_case', caseId: id })
+      .then((d) => { if (!cancelled) setQuickPrefill(isRecord(d.booking) ? (d.booking as unknown as Prefill) : null) })
+      .catch(() => undefined)
+    return () => { cancelled = true }
+  }, [task, bookingCode, id])
 
   const done: Record<StepId, boolean> = useMemo(() => ({
     intake: !!customer,
@@ -893,6 +906,48 @@ function CaseDetail({ id, templates, onBack, onChanged }: { id: string; template
   if (loadErr && !c) return <section className="admin-card cs-pad"><p className="cs-err">{loadErr}</p><button type="button" className="ad-btn" onClick={onBack}>返回</button></section>
   if (!c) return <section className="admin-card cs-pad"><p className="ad-muted">載入中…</p></section>
   const cur: StepId = step ?? 'intake'
+
+  if (task) {
+    const verified = !!c.identity_verified_at && !!customer && c.user_id === customer.id
+    const active = c.status !== 'resolved'
+    return (
+      <div className="cs-stack">
+        <section className="admin-card cs-pad cs-stack">
+          <div className="cs-row cs-between">
+            <button type="button" className="ad-btn cs-sm" onClick={onBack}>← 返回選擇</button>
+            <a className="ad-btn cs-sm" href={`/admin/cs?case=${id}`}>完整工單</a>
+          </div>
+          <h3>{QUICK_LABEL[task]} · {c.subject}</h3>
+          <div className="cs-row">
+            <span className="ad-chip">{STATUS_LABEL[c.status]}</span>
+            <span className="ad-chip" data-tone={verified ? undefined : 'warn'}>{verified ? '身份已核對' : '尚未核對身份'}</span>
+          </div>
+          {customer ? (
+            <div className="cs-cust">
+              <div className="cs-cust-text">
+                <b>{customer.displayName ?? '（未有姓名）'}</b>
+                <span className="ad-muted">{[customer.memberCode, customer.phone, customer.email].filter(Boolean).join(' · ')}</span>
+              </div>
+            </div>
+          ) : active ? <CustomerPicker onPick={(cu) => void attach(cu)} /> : null}
+          {loadErr ? <p className="cs-err">{loadErr}</p> : null}
+          {!active ? <p className="ad-muted">工單已結案，請建立新操作或查看完整工單。</p> : null}
+        </section>
+        {active && customer && !verified ? <OtpCard key={customer.id} customer={customer} caseId={id} onDone={refresh} /> : null}
+        {verified ? <section className="admin-card cs-pad"><p className="cs-ok">身份已核對 · {c.identity_verified_at ? hk(c.identity_verified_at) : ''}</p></section> : null}
+        {active && verified && task === 'verify' ? (
+          <section className="admin-card cs-pad cs-row">
+            <a className="ad-btn ad-btn-primary" href={`/admin/cs/link?case=${id}`}>繼續生成付款連結</a>
+            <a className="ad-btn" href={`/admin/cs?case=${id}`}>查看工單及紀錄</a>
+          </section>
+        ) : null}
+        {active && verified && task === 'link' ? (
+          <LinkCard customer={customer} caseId={id} link={link} setLink={setLink} prefill={quickPrefill} onDone={refresh} />
+        ) : null}
+        {active && task === 'link' && !verified ? <p className="cs-hint">完成身份核對後，付款連結表格會自動顯示。</p> : null}
+      </div>
+    )
+  }
 
   return (
     <div className="cs-stack">
@@ -1064,9 +1119,10 @@ function TemplatesTab({ templates, onSaved }: { templates: Template[]; onSaved: 
 }
 
 /* ── Main ──────────────────────────────────────────────── */
-export type CsView = 'cases' | 'spark' | 'templates'
+export type CsView = 'cases' | 'spark' | 'templates' | QuickTask
 
 export default function CsCenter({ view = 'cases', initialCaseId }: { view?: CsView; initialCaseId?: string | null }) {
+  const task: QuickTask | undefined = view === 'verify' || view === 'link' ? view : undefined
   const [filter, setFilter] = useState<'active' | Status>('active')
   const [q, setQ] = useState('')
   const [cases, setCases] = useState<CaseRow[]>([])
@@ -1076,7 +1132,7 @@ export default function CsCenter({ view = 'cases', initialCaseId }: { view?: CsV
   const [creating, setCreating] = useState(false)
   const [templates, setTemplates] = useState<Template[]>([])
   const loadCases = useCallback(async () => {
-    if (view !== 'cases') return
+    if (view === 'spark' || view === 'templates') return
     setLoading(true)
     try {
       const d = await api('GET', `?view=cases&status=${filter}&q=${encodeURIComponent(q)}`)
@@ -1115,11 +1171,15 @@ export default function CsCenter({ view = 'cases', initialCaseId }: { view?: CsV
   return (
     <div className="cs-stack">
       {creating ? (
-        <NewCase onCreated={(id) => { setCreating(false); setOpenId(id); void loadCases() }} onCancel={() => setCreating(false)} />
+        <NewCase task={task} onCreated={(id) => { setCreating(false); setOpenId(id); void loadCases() }} onCancel={() => setCreating(false)} />
       ) : openId ? (
-        <CaseDetail id={openId} templates={templates} onBack={() => { setOpenId(null); void loadCases() }} onChanged={() => void loadCases()} />
+        <CaseDetail key={openId} task={task} id={openId} templates={templates} onBack={() => { setOpenId(null); void loadCases() }} onChanged={() => void loadCases()} />
       ) : (
         <section className="admin-card">
+          {task ? <div className="cs-pad cs-stack">
+            <h3>{QUICK_LABEL[task]}</h3>
+            <p className="ad-muted">選擇現有工單，或建立新操作。身份驗證及付款紀錄仍會保存在工單內。</p>
+          </div> : null}
           <form className="ad-filters" onSubmit={(e) => { e.preventDefault(); void loadCases() }}>
             <label className="ad-field">
               <span>狀態</span>
@@ -1135,14 +1195,14 @@ export default function CsCenter({ view = 'cases', initialCaseId }: { view?: CsV
               <input className="ad-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="標題、預約編號或客人電郵" />
             </label>
             <button type="submit" className="ad-btn">搜尋</button>
-            <button type="button" className="ad-btn ad-btn-primary" onClick={() => setCreating(true)}>新工單</button>
+            <button type="button" className="ad-btn ad-btn-primary" onClick={() => setCreating(true)}>{task ? '新操作' : '新工單'}</button>
           </form>
           {counts.website > 0 ? <p className="cs-banner">有 {counts.website} 張未解決的網站問題工單</p> : null}
           {error ? <p className="cs-err cs-pad">{error}</p> : null}
           <div className="ad-table-wrap" style={{ borderTop: '1px solid var(--admin-border-subtle)' }}>
             {loading ? <p className="ad-empty">載入中…</p> : cases.length === 0 ? <p className="ad-empty">沒有工單</p> : (
               <table className="ad-table">
-                <thead><tr><th>時間</th><th>標題</th><th>類別</th><th>預約</th><th>狀態</th></tr></thead>
+                <thead><tr><th>時間</th><th>標題</th><th>類別</th><th>預約</th><th>狀態</th>{task ? <th>身份</th> : null}<th>操作</th></tr></thead>
                 <tbody>
                   {cases.map((x) => (
                     <tr key={x.id} className="cs-click" onClick={() => setOpenId(x.id)}>
@@ -1151,6 +1211,8 @@ export default function CsCenter({ view = 'cases', initialCaseId }: { view?: CsV
                       <td><span className="ad-chip" data-tone={x.website_issue ? 'bad' : 'muted'}>{CAT_LABEL[x.category]}</span></td>
                       <td className="ad-mono">{x.booking_code ?? ''}</td>
                       <td><span className="ad-chip" data-tone={x.status === 'resolved' ? undefined : x.status === 'pending' ? 'warn' : 'muted'}>{STATUS_LABEL[x.status]}</span></td>
+                      {task ? <td><span className="ad-chip" data-tone={x.identity_verified_at ? undefined : 'warn'}>{x.identity_verified_at ? '已核對' : '未核對'}</span></td> : null}
+                      <td><button type="button" className="ad-btn cs-sm" onClick={(e) => { e.stopPropagation(); setOpenId(x.id) }}>{task ? QUICK_LABEL[task] : '開啟'}</button></td>
                     </tr>
                   ))}
                 </tbody>
