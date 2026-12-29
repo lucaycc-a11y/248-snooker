@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Sheet } from '@/components/ui/sheet'
 import { adminTokens as tokens } from '@/lib/admin/admin-tokens'
 
-export default function BookingCancelAction({ bookingId, compact = false }: { bookingId: string; compact?: boolean }) {
+export default function BookingCancelAction({ bookingId, compact = false, onCompleted }: { bookingId: string; compact?: boolean; onCompleted?: () => void }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
@@ -30,6 +30,7 @@ export default function BookingCancelAction({ bookingId, compact = false }: { bo
       }
       setOpen(false)
       setReason('')
+      onCompleted?.()
       router.refresh()
     } catch {
       setError('連線中斷，請先重新載入核對預約狀態。')

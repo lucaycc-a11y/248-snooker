@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '3.6'
-SITE_VERSION = '8.1.35'
-UPDATED = ('29 December 2026', '2026年12月29日')
+GUIDE_VERSION = '3.7'
+SITE_VERSION = '8.1.36'
+UPDATED = ('30 December 2026', '2026年12月30日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.36','8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -98,16 +98,16 @@ SECTIONS = [
     ]),
     dict(id='admin', title='Admin Dashboard', zh='管理後台', intro='Staff only. Screens use an empty demo account, so figures show zero.', pages=[
         page(i, t, zh, u, [text], ('desk',), badges) for i, t, zh, u, text, badges in [
-            ('a-home', 'Home', '首頁', '/admin', 'Use 按情況搜尋操作 to find a task by keyword. Review bookings, income and the room timeline.', ('new', 'beta')),
+            ('a-home', 'Home', '首頁', '/admin', 'Use 按情況搜尋操作 to find a task by keyword. Review bookings, income and the room timeline.', ('beta',)),
             ('a-today', 'Today', '今日', '/admin/today', "Today's bookings and room status; add a booking by hand.", ()),
             ('a-calendar', 'Calendar', '日曆', '/admin/calendar', 'Bookings by date.', ()),
-            ('a-bookings', 'Bookings', '預約列表', '/admin/bookings', 'Open a confirmed booking and select 改期費用試算 to compare the standard rate with available Credit. Estimates do not collect payment or change the booking. Weather changes keep the existing price and send a confirmation email.', ('new', 'beta')),
+            ('a-bookings', 'Bookings', '預約列表', '/admin/bookings', 'Choose 更改／取消預約 to find a confirmed booking. Pick a new date and room to check the Credit difference. Only approved weather changes can be applied here. No automatic top-up.', ('new', 'beta')),
             ('a-maintenance', 'Block a table', '封枱', '/admin/maintenance', 'Pause a room or time slot, or schedule maintenance.', ()),
             ('a-members', 'Members', '會員列表', '/admin/members', 'Search and manage members; ask AI about member figures.', ()),
             ('a-follow-ups', 'Follow-ups', '跟進名單', '/admin/follow-ups', 'Members to contact, such as unfinished payments.', ()),
             ('a-cases', 'Violation cases', '違規個案', '/admin/cases', 'Smoking, damage or overtime: notice, payment and blacklist.', ()),
             ('a-notifications', 'Notice templates', '通知範本', '/admin/notifications', 'Message and e-mail templates.', ()),
-            ('a-cs', 'Support tickets', '工單流程', '/admin/cs', 'Choose 身份核對 or 付款連結 directly from an open ticket. Verify by email before creating a new booking payment link. Do not use this link for a Credit top-up.', ('new', 'beta')),
+            ('a-cs', 'Support tickets', '工單流程', '/admin/cs', 'Choose 身份核對 or 付款連結 directly from an open ticket. Verify by email before creating a new booking payment link. Do not use this link for a Credit top-up.', ('beta',)),
             ('a-cs-spark', 'Ask Spark (support)', 'Spark 問答', '/admin/cs/spark', 'Read-only questions about logs, database and payments.', ()),
             ('a-cs-templates', 'Reply templates', '回覆範本', '/admin/cs/templates', 'Reusable support replies.', ()),
             ('a-revenue', 'Revenue', '收入報表', '/admin/revenue', 'Income, sales, daily and monthly reports with Excel export.', ()),
@@ -225,7 +225,7 @@ TASKS = [
         'Check the confirmation e-mail. Test bookings are not counted in revenue.']),
     ('Add a booking by hand', '手動新增預約', ['Open Today or Bookings.', 'Add the booking and check it on the Calendar.']),
     ('Block a table', '封枱', ['Open Block a table (/admin/maintenance).', 'Choose the room and time, or schedule maintenance.']),
-    ('Check a booking change', '試算改期費用', ['Open a confirmed member booking. Select 改期費用試算 and choose the proposed slot.', 'Check available Credit after holds. This preview does not reserve a slot or charge the member.', 'For an approved weather change, select 天氣改期 and record the request. If the email fails, contact the member without moving the booking again.']),
+    ('Check a booking change', '試算改期費用', ['Open /admin/bookings/change. Search for a confirmed booking or select it on the timetable. Choose a free slot of the same length.', 'Check Credit and the difference. The schedule refreshes every 30 seconds. Estimates do not reserve slots or collect payment.', 'For an approved weather change, select 天氣改期 and record the request. If the email fails, contact the member without moving the booking again.']),
     ('Find a payment', '查付款', ['Open Payments (/admin/payment-log).', 'Look up the order and check it against the booking.']),
     ('Handle a violation', '處理違規', ['Open Violation cases.', 'Record smoking, damage or overtime, then follow notice and payment.']),
     ('E-mail members', '發送電郵', ['Open E-mail (/admin/email).', 'Write and preview before you send.']),

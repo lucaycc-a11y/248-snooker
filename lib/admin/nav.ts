@@ -71,6 +71,7 @@ export const ADMIN_AREAS: AdminArea[] = [
     href: '/admin/bookings',
     items: [
       { href: '/admin/bookings', label: '預約列表', cmsKey: 'admin.nav.bookings', hint: '搜尋預約、試算改期費用、處理天氣改期或取消預約' },
+      { href: '/admin/bookings/change', label: '更改／取消預約', cmsKey: 'admin.nav.booking_change', hint: '選擇原預約及新時段，核對差額或取消預約' },
       { href: '/admin/orders', label: '訂單查詢', cmsKey: 'admin.nav.orders', hint: '以訂單編號查詢', menu: false },
       { href: '/admin/maintenance', label: '封枱', cmsKey: 'admin.nav.maintenance', hint: '暫停個別房間或時段' },
     ],
@@ -261,6 +262,8 @@ export const ADMIN_TAB_GROUPS: AdminTabGroup[] = [
     id: 'bookings',
     tabs: [
       { href: '/admin/bookings', label: '預約列表' },
+      { href: '/admin/bookings/change', label: '更改／取消預約' },
+      { href: '/admin/bookings?new=1', label: '新增預約' },
       { href: '/admin/maintenance', label: '封枱時段' },
     ],
   },

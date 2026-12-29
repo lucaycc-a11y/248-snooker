@@ -23,6 +23,7 @@ import { writeAdminActionLog } from '@/lib/admin/audit'
 export const runtime = 'nodejs'
 
 type WeatherRescheduleRequest = {
+  original?: { date: string; start: string; end: string; room: number; price: number }
   /** Evidence the the customer asked for the change. Required. */
   whatsappNote: string
   date: string
@@ -53,7 +54,7 @@ async function handleWeatherReschedule(
     }
 
     const body = await req.json().catch(() => null)
-    const { whatsappNote, date, startHour, durationHours, tableNumber } =
+    const { whatsappNote, date, startHour, durationHours, tableNumber, original } =
       (body ?? {}) as Partial<WeatherRescheduleRequest>
 
     if (!whatsappNote || typeof whatsappNote !== 'string' || whatsappNote.trim().length === 0) {
@@ -97,6 +98,15 @@ async function handleWeatherReschedule(
 
     if (status !== 'confirmed' || startHour + durationHours > 24) {
       return NextResponse.json({ error: '只可更改已確認的預約，結束時間不可跨日。' }, { status: 400 })
+    }
+    if (original && (booking.date !== original.date || booking.start_time !== original.start ||
+        booking.end_time !== original.end || booking.table_number !== original.room ||
+        Number(booking.total_price) !== original.price)) {
+      return NextResponse.json({ error: '原預約已變更，請重新選擇預約。' }, { status: 409 })
+    }
+    if (original && (Date.parse(date + 'T' + pad2(startHour) + ':00:00+08:00') <= Date.now() ||
+        Date.parse(booking.date + 'T' + String(booking.start_time).slice(0, 5) + ':00+08:00') <= Date.now())) {
+      return NextResponse.json({ error: '已開始的時段不可改期。' }, { status: 409 })
     }
     const startTime = `${pad2(startHour)}:00:00`
     const endHour = startHour + durationHours
@@ -149,6 +159,7 @@ async function handleWeatherReschedule(
       .eq('start_time', booking.start_time)
       .eq('end_time', booking.end_time)
       .eq('table_number', booking.table_number)
+      .eq('total_price', booking.total_price)
       .select('id').maybeSingle()
 
     if (!updateErr && !moved) return NextResponse.json({ error: '預約已變更，請重新載入後核對。' }, { status: 409 })

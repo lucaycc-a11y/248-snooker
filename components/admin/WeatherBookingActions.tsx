@@ -14,36 +14,37 @@
  * CSS-variable only — no inline hex, no shadows.
  */
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { CalendarClock, CloudRain, Loader2, X } from 'lucide-react'
 import type { AdminBookingRow } from '@/lib/data/getAdminBookings'
 
 type Mode = 'estimate' | 'resched' | 'wcancel' | null
 
 type Props = {
+  initialSlot?: { date: string; hour: number; room: number } | null
   booking: AdminBookingRow
   onRefresh?: () => void
   onCancelled?: () => void
 }
 
-export default function WeatherBookingActions({ booking, onRefresh, onCancelled }: Props) {
-  const [mode, setMode] = useState<Mode>(null)
+export default function WeatherBookingActions({ booking, initialSlot, onRefresh, onCancelled }: Props) {
+  const [mode, setMode] = useState<Mode>(initialSlot ? 'estimate' : null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   // resched form
   const [whatsappNote, setWhatsappNote] = useState('')
-  const [newDate, setNewDate] = useState(booking.date ?? '')
-  const [startHour, setStartHour] = useState(Number(booking.startTime?.slice(0, 2) || 0))
+  const [newDate, setNewDate] = useState(initialSlot?.date ?? booking.date ?? '')
+  const [startHour, setStartHour] = useState(initialSlot?.hour ?? Number(booking.startTime?.slice(0, 2) || 0))
   const originalEnd = Number(booking.endTime?.slice(0, 2)) || 24
-  const [durationHours, setDurationHours] = useState(booking.endTime && booking.startTime ? Math.max(1, originalEnd - startHour) : 1)
+  const [durationHours, setDurationHours] = useState(booking.endTime && booking.startTime ? Math.max(1, originalEnd - Number(booking.startTime.slice(0, 2))) : 1)
   const [tableNumber, setTableNumber] = useState<1 | 2>(
-    (booking.tableNumber === 2 ? 2 : 1) as 1 | 2,
+    ((initialSlot?.room ?? booking.tableNumber) === 2 ? 2 : 1) as 1 | 2,
   )
 
   const [estimate, setEstimate] = useState<{ key: string; original: number; total: number; available: number; used: number; due: number; refund: number } | null>(null)
   const estimateKey = [booking.id, newDate, startHour, durationHours, tableNumber].join('/')
-  async function previewChange() {
+  const previewChange = useCallback(async () => {
     setLoading(true)
     setEstimate(null)
     setError(null)
@@ -58,7 +59,14 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '請重新核對預約。')
     } finally { setLoading(false) }
-  }
+  }, [booking.id, newDate, startHour, durationHours, estimateKey])
+
+  const fromCalendar = Boolean(initialSlot)
+  useEffect(() => {
+    if (!fromCalendar || mode !== 'estimate') return
+    const timer = setTimeout(() => { void previewChange() }, 250)
+    return () => clearTimeout(timer)
+  }, [fromCalendar, mode, previewChange])
 
   // wcancel form
   const [cancelReason, setCancelReason] = useState('')
@@ -81,6 +89,10 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           whatsappNote,
+          original: {
+            date: booking.date, start: booking.startTime, end: booking.endTime,
+            room: booking.tableNumber, price: booking.price,
+          },
           date: newDate,
           startHour,
           durationHours,
@@ -97,7 +109,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
     } finally {
       setLoading(false)
     }
-  }, [booking.id, whatsappNote, newDate, startHour, durationHours, tableNumber, close, onRefresh])
+  }, [booking, whatsappNote, newDate, startHour, durationHours, tableNumber, close, onRefresh])
 
   const submitWeatherCancel = useCallback(async () => {
     setLoading(true)
@@ -234,7 +246,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
           />
 
           </>}
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className={initialSlot ? "hidden" : "mt-3 grid grid-cols-2 gap-2"}>
             <div>
               <label style={labelStyle} data-cms-key="admin.booking.new_date_label">
                 新日期

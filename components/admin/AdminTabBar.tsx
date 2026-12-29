@@ -10,7 +10,7 @@ const tasks = [
   ['網站未能付款', '確認沒有成功扣款，再核對會員身份及建立付款連結。', '/admin/cs/link', '收款 KPay 付款網址'],
   ['核對會員身份', '選擇或建立工單，向登記電郵發送驗證碼。', '/admin/cs/verify', 'OTP 驗證 帳戶'],
   ['顧客找不到預約', '用電話或預約編號查詢預約及付款紀錄。', '/admin/lookup', '查單 訂單'],
-  ['改期試算、天氣改期或取消補償', '開啟已確認的預約，選擇「改期費用試算」。天氣改期及取消補償可在同一頁處理。', '/admin/bookings', '改時間 更改預約 退款 黑雨 颱風 Credit 補款 差額 寬免'],
+  ['改期試算、天氣改期或取消補償', '開啟已確認的預約，選擇「改期費用試算」。天氣改期及取消補償可在同一頁處理。', '/admin/bookings/change', '改時間 更改預約 退款 黑雨 颱風 Credit 補款 差額 寬免'],
   ['新增預約', '選擇會員、日期、房間及時段，再核對預約資料。', '/admin/bookings?new=1', '手動 代客'],
   ['房間暫停使用', '按房間和時段封枱，先查看已有預約。', '/admin/maintenance', '維修 封房'],
   ['收入與收款紀錄不符', '核對收入及付款，再查看相關訂單。', '/admin/revenue-check', '對帳 報表'],
@@ -48,14 +48,16 @@ export default function AdminTabBar({ isSuperAdmin = false }: { isSuperAdmin?: b
     <>
       {hit ? (
         <nav aria-label="相關頁面" className="atb">
-          {hit.group.tabs.map((tab) => (
+          {hit.group.tabs.map((tab) => tab.href.includes('?') ? (
+            <a key={tab.href} href={tab.href} className="atb-tab">{tab.label}</a>
+          ) : (
             <Link key={tab.href} href={tab.href} className="atb-tab" aria-current={tab.href === hit.active ? 'page' : undefined}>
               {tab.label}
             </Link>
           ))}
         </nav>
       ) : null}
-      {actions.length ? (
+      {actions.length && hit?.group.id !== 'bookings' ? (
         <nav aria-label="快捷操作" className="cs-row" style={{ flexWrap: 'wrap', marginBottom: 12 }}>
           <span className="ad-muted" data-cms-key="admin.quick.label">快捷操作</span>
           {actions.map((action) => (
@@ -63,7 +65,7 @@ export default function AdminTabBar({ isSuperAdmin = false }: { isSuperAdmin?: b
           ))}
         </nav>
       ) : null}
-      <TaskFinder key={pathname} />
+      {pathname !== '/admin/bookings/change' && <TaskFinder key={pathname} />}
     </>
   )
 }
