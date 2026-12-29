@@ -98,8 +98,15 @@ const heading = (text: string) =>
   `<h2 style="color:#22c55e;font-size:13px;font-weight:700;letter-spacing:1px;margin:0 0 14px;">${text}</h2>`
 
 /** Full e-mail with {{placeholders}} for the booking values. */
-export function bookingConfirmationTemplate(locale: EmailLocale): string {
-  const c = BOOKING_EMAIL_COPY[locale]
+export const CHANGE_COPY = {
+  'zh-HK': { title: '預訂更改已確認', old: '原有預訂', next: '最新預訂', note: '請按最新時段到場。是次天氣改期維持原價，毋須另行付款。' },
+  'zh-CN': { title: '预订更改已确认', old: '原有预订', next: '最新预订', note: '请按最新时段到场。本次天气改期维持原价，无需另行付款。' },
+  en: { title: 'Booking change confirmed', old: 'Previous booking', next: 'Updated booking', note: 'Please arrive at the updated time. This weather change keeps your original price. No additional payment is required.' },
+}
+
+export function bookingConfirmationTemplate(locale: EmailLocale, changed = false): string {
+  const copy = CHANGE_COPY[locale]
+  const c = changed ? { ...BOOKING_EMAIL_COPY[locale], title: copy.title } : BOOKING_EMAIL_COPY[locale]
   return `<!DOCTYPE html>
 <html lang="${locale}">
 <head>
@@ -115,6 +122,7 @@ export function bookingConfirmationTemplate(locale: EmailLocale): string {
   <h1 style="color:#ffffff;font-size:26px;font-weight:700;margin:20px 0 6px;">${c.title}</h1>
   <p style="color:#8a8a8a;font-size:13px;margin:0;">${c.reference} <span style="font-family:monospace;letter-spacing:1px;color:#ffffff;">{{humanCode}}</span></p>
 </td></tr>
+${changed ? section(`<table role="presentation" width="100%">${row(copy.old, '{{previousSlot}}')}${row(copy.next, '{{bookingDate}}<br/>{{startTime}}–{{endTime}} · {{venueDisplayName}}', true)}</table><p style="color:#ccc;font-size:14px;line-height:1.6">${copy.note}</p>`) : ''}
 ${section(`<div style="text-align:center;">${heading(c.cardHeading)}{{qrImageHtml}}{{walletButtonHtml}}<p style="color:#8a8a8a;font-size:13px;line-height:1.5;margin:14px 0 10px;">${c.cardHint}</p><a href="{{memberEntryUrl}}" style="color:#22c55e;font-size:13px;font-weight:600;text-decoration:none;">${c.openMember} →</a></div>`)}
 ${section(`<p style="color:#ffffff;font-size:18px;font-weight:700;margin:0 0 10px;">{{venueDisplayName}}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -133,7 +141,7 @@ ${section(`${heading(c.address)}{{venueAddressBlockHtml}}<a href="{{googleMapsUr
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${step(1, c.step1, c.step1d)}${step(2, c.step2, c.step2d)}${step(3, c.step3, c.step3d)}</table></div>`)}
 <tr><td style="text-align:center;padding:12px 0 0;">
   <p style="color:#8a8a8a;font-size:13px;margin:0 0 16px;">${c.help} <a href="https://wa.me/{{whatsappNumber}}" style="color:#25d366;font-weight:600;text-decoration:none;">${c.whatsapp}</a></p>
-  <p style="color:#5c5c5c;font-size:11px;line-height:1.7;margin:0;">${c.receipt}<br/><a href="https://space8.com.hk/legal?doc=refund_policy" style="color:#5c5c5c;">${c.refund}</a> · <a href="https://space8.com.hk/member" style="color:#5c5c5c;">${c.prefs}</a></p>
+  <p style="color:#5c5c5c;font-size:11px;line-height:1.7;margin:0;">${changed ? '' : `${c.receipt}<br/>`}<a href="https://space8.com.hk/legal?doc=refund_policy" style="color:#5c5c5c;">${c.refund}</a> · <a href="https://space8.com.hk/member" style="color:#5c5c5c;">${c.prefs}</a></p>
   <p style="color:#5c5c5c;font-size:11px;margin:12px 0 0;">&copy; {{currentYear}} SPACE8 · Hong Kong</p>
 </td></tr>
 </table>

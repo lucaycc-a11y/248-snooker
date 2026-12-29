@@ -82,7 +82,7 @@ async function handleWeatherReschedule(
 
     const { data: booking, error: fetchErr } = await service
       .from('bookings')
-      .select('id, user_id, status, date, start_time, end_time, table_number, duration_hours, human_code')
+      .select('id, user_id, status, date, start_time, end_time, table_number, duration_hours, human_code, total_price')
       .eq('id', bookingId)
       .single()
 
@@ -95,9 +95,18 @@ async function handleWeatherReschedule(
       return NextResponse.json({ error: 'Cannot reschedule a cancelled booking' }, { status: 400 })
     }
 
+    if (status !== 'confirmed' || startHour + durationHours > 24) {
+      return NextResponse.json({ error: '只可更改已確認的預約，結束時間不可跨日。' }, { status: 400 })
+    }
     const startTime = `${pad2(startHour)}:00:00`
     const endHour = startHour + durationHours
     const endTime = `${pad2(endHour)}:00:00`
+
+    if (booking.date === date && booking.table_number === tableNumber &&
+        String(booking.start_time).slice(0, 5) === startTime.slice(0, 5) &&
+        Number(booking.duration_hours) === durationHours) {
+      return NextResponse.json({ error: '新舊預約相同，請更改日期、時段或房間。' }, { status: 400 })
+    }
 
     // ── Reserve the target slot ────────────────────────────────────────
     // find_or_lock_slot refuses an occupied slot and holds a free one for
@@ -125,7 +134,7 @@ async function handleWeatherReschedule(
     }
 
     // ── Move the booking ───────────────────────────────────────────────
-    const { error: updateErr } = await service
+    const { data: moved, error: updateErr } = await service
       .from('bookings')
       .update({
         date,
@@ -135,7 +144,14 @@ async function handleWeatherReschedule(
         table_number: tableNumber,
       })
       .eq('id', bookingId)
+      .eq('status', 'confirmed')
+      .eq('date', booking.date)
+      .eq('start_time', booking.start_time)
+      .eq('end_time', booking.end_time)
+      .eq('table_number', booking.table_number)
+      .select('id').maybeSingle()
 
+    if (!updateErr && !moved) return NextResponse.json({ error: '預約已變更，請重新載入後核對。' }, { status: 409 })
     if (updateErr) {
       console.error('[weather-reschedule] update_failed', {
         bookingId,
@@ -177,8 +193,19 @@ async function handleWeatherReschedule(
       to: { date, start: startTime, table: tableNumber },
     })
 
+    let emailAccepted = false
+    try {
+      const { sendWeatherChangeConfirmation } = await import('@/lib/resend/template-send')
+      const result = await sendWeatherChangeConfirmation(bookingId, {
+        date: booking.date, start: booking.start_time, end: booking.end_time, room: booking.table_number,
+      })
+      emailAccepted = !!result.emailId
+    } catch {
+      console.error('[weather-reschedule] confirmation email failed', { bookingId })
+    }
     return NextResponse.json({
       success: true,
+      emailAccepted,
       bookingId,
       slot: {
         date,

@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '3.5'
-SITE_VERSION = '8.1.34'
-UPDATED = ('26 December 2026', '2026年12月26日')
+GUIDE_VERSION = '3.6'
+SITE_VERSION = '8.1.35'
+UPDATED = ('29 December 2026', '2026年12月29日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -25,21 +25,21 @@ SECTIONS = [
             'WhatsApp / chat button at the bottom right on every public page.',
             'On phones and tablets the scroll effects are still pictures; the map no longer traps swipes.',
             'Space Pilot section: admins on phones see a light 2D float-up instead of the still picture (beta).',
-            'Language buttons are open to all visitors; the home page opens in the device language.'], BOTH, ['new', 'beta']),
+            'Language buttons are open to all visitors; the home page opens in the device language.'], BOTH, ['beta']),
         page('venue', 'Venue', '場地', '/venue', [
             'Photo gallery of the two private rooms (SPACE INFINITY and SPACE ETERNITY).',
             'Why SPACE8, transparent pricing, services and house notes.',
             'Bad weather arrangements, directions and map.',
-            'Top of the page: the photo orbit now plays once as an entrance, instead of a pinned scroll scene.'], BOTH, ['new']),
+            'Top of the page: the photo orbit now plays once as an entrance, instead of a pinned scroll scene.'], BOTH, []),
         page('about', 'About', '關於', '/about', [
             'Photo ring around the "private space" slogan with Book and Venue buttons.',
             'Scrolling story of the Chinese eight-ball space and contact details.',
             'Slogan now has a white outline so it stays readable over photos.',
-            'Phones and tablets show the original photo ring and wheel again.'], BOTH, ['new']),
+            'Phones and tablets show the original photo ring and wheel again.'], BOTH, []),
         page('book', 'Booking', '預約', '/book', [
             'Step 1 of 4: pick a date, then one or more start times for either room.',
             'Free, selected and booked slots are marked; longer bookings get a discount.',
-            'Sign in and pay; the confirmation shows your member card and the address. Admin test modes.'], BOTH, ['new']),
+            'Sign in and pay; the confirmation shows your member card and the address. Admin test modes.'], BOTH, []),
         page('membership', 'Membership', '會員', '/membership', [
             'One membership with a QR code for the whole venue.',
             'Points: HK$1 earns 1 point, 100 points = HK$10, 100-point welcome bonus.',
@@ -48,7 +48,7 @@ SECTIONS = [
             'The iPad beside each table: live scoring and match records.',
             'Entry button to your own Space Pilot records; links to the user guide.',
             'The scoreboard demo was removed from here; it now lives on the 404 page.',
-            'Phones and tablets show the original wall and iPad animation again; photo booth and recap card are mentioned in words only.'], BOTH, ['new', 'beta']),
+            'Phones and tablets show the original wall and iPad animation again; photo booth and recap card are mentioned in words only.'], BOTH, ['beta']),
         page('blog', 'Blog', '博客・桌球指南', '/blog', [
             '36 billiards guides in Traditional Chinese, Simplified Chinese and English.',
             'Space Pilot guide feature block at the top.',
@@ -77,7 +77,7 @@ SECTIONS = [
             'Admins also see Add to Apple Wallet (beta) under the card, here and after booking. The account menu has a Space Pilot item (admins).',
             'Membership card with QR code, Help, Space Pilot, Space Pts, Inbox.',
             'Space Pilot guide shortcut and booking history.',
-            'On phones the address is one line above the shortcuts; tap it for the map.'], ('phone',), ['new']),
+            'On phones the address is one line above the shortcuts; tap it for the map.'], ('phone',), []),
         page('m-history', 'Past bookings', '過去的預訂', '/member/bookings/history', ['Past bookings, with a Book now button when empty.'], ('phone',)),
         page('m-points', 'Space Pts', '積分', '/member/points', [
             'Lifetime points, progress to the next HK$10 and activity list.',
@@ -88,26 +88,26 @@ SECTIONS = [
             'Totals, win rate, streak, top opponent and AI match analysis.',
             'Tabs: overview, matches and photos. Matches has quick buttons for multi-player and two-player records.',
             'Change or delete your portrait; tap a photo to share or download; results show win, loss or draw.',
-            'A portrait uploaded here also shows on the iPad; deleting it brings back the Google picture (admins, beta).'], ('phone',), ['new', 'beta']),
+            'A portrait uploaded here also shows on the iPad; deleting it brings back the Google picture (admins, beta).'], ('phone',), ['beta']),
         page('m-settings', 'Settings', '設定', '/member/settings', [
             'Profile, reminder switches and sign out.',
-            'Language buttons for everyone.'], ('phone',), ['new']),
+            'Language buttons for everyone.'], ('phone',), []),
         page('m-help', 'Help', '協助', '/member/help', ['Entry QR shortcut, refund questions, WhatsApp and e-mail.'], ('phone',)),
         page('m-safety', 'Safety', '安全守則', '/member/safety', ['Venue rules: self-service, 8 people per room, under-12s, no smoking, no pets.'], ('phone',)),
         page('m-manage', 'Manage account', '管理帳戶', '/member/manage', ['Overview, personal info, security, privacy and data.'], ('phone',)),
     ]),
     dict(id='admin', title='Admin Dashboard', zh='管理後台', intro='Staff only. Screens use an empty demo account, so figures show zero.', pages=[
         page(i, t, zh, u, [text], ('desk',), badges) for i, t, zh, u, text, badges in [
-            ('a-home', 'Home', '首頁', '/admin', 'Today at a glance: income, bookings, who is playing, what needs action and the room timeline.', ()),
+            ('a-home', 'Home', '首頁', '/admin', 'Use 按情況搜尋操作 to find a task by keyword. Review bookings, income and the room timeline.', ('new', 'beta')),
             ('a-today', 'Today', '今日', '/admin/today', "Today's bookings and room status; add a booking by hand.", ()),
             ('a-calendar', 'Calendar', '日曆', '/admin/calendar', 'Bookings by date.', ()),
-            ('a-bookings', 'Bookings', '預約列表', '/admin/bookings', 'Search, filter and add bookings.', ()),
+            ('a-bookings', 'Bookings', '預約列表', '/admin/bookings', 'Open a confirmed booking and select 改期費用試算 to compare the standard rate with available Credit. Estimates do not collect payment or change the booking. Weather changes keep the existing price and send a confirmation email.', ('new', 'beta')),
             ('a-maintenance', 'Block a table', '封枱', '/admin/maintenance', 'Pause a room or time slot, or schedule maintenance.', ()),
             ('a-members', 'Members', '會員列表', '/admin/members', 'Search and manage members; ask AI about member figures.', ()),
             ('a-follow-ups', 'Follow-ups', '跟進名單', '/admin/follow-ups', 'Members to contact, such as unfinished payments.', ()),
             ('a-cases', 'Violation cases', '違規個案', '/admin/cases', 'Smoking, damage or overtime: notice, payment and blacklist.', ()),
             ('a-notifications', 'Notice templates', '通知範本', '/admin/notifications', 'Message and e-mail templates.', ()),
-            ('a-cs', 'Support tickets', '工單流程', '/admin/cs', 'Intake, check, diagnose, reply and close.', ()),
+            ('a-cs', 'Support tickets', '工單流程', '/admin/cs', 'Choose 身份核對 or 付款連結 directly from an open ticket. Verify by email before creating a new booking payment link. Do not use this link for a Credit top-up.', ('new', 'beta')),
             ('a-cs-spark', 'Ask Spark (support)', 'Spark 問答', '/admin/cs/spark', 'Read-only questions about logs, database and payments.', ()),
             ('a-cs-templates', 'Reply templates', '回覆範本', '/admin/cs/templates', 'Reusable support replies.', ()),
             ('a-revenue', 'Revenue', '收入報表', '/admin/revenue', 'Income, sales, daily and monthly reports with Excel export.', ()),
@@ -225,6 +225,7 @@ TASKS = [
         'Check the confirmation e-mail. Test bookings are not counted in revenue.']),
     ('Add a booking by hand', '手動新增預約', ['Open Today or Bookings.', 'Add the booking and check it on the Calendar.']),
     ('Block a table', '封枱', ['Open Block a table (/admin/maintenance).', 'Choose the room and time, or schedule maintenance.']),
+    ('Check a booking change', '試算改期費用', ['Open a confirmed member booking. Select 改期費用試算 and choose the proposed slot.', 'Check available Credit after holds. This preview does not reserve a slot or charge the member.', 'For an approved weather change, select 天氣改期 and record the request. If the email fails, contact the member without moving the booking again.']),
     ('Find a payment', '查付款', ['Open Payments (/admin/payment-log).', 'Look up the order and check it against the booking.']),
     ('Handle a violation', '處理違規', ['Open Violation cases.', 'Record smoking, damage or overtime, then follow notice and payment.']),
     ('E-mail members', '發送電郵', ['Open E-mail (/admin/email).', 'Write and preview before you send.']),

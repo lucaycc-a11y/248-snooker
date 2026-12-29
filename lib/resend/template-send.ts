@@ -20,6 +20,7 @@ import {
   mapRemoteUrl,
   walletRemoteUrl,
   BOOKING_EMAIL_COPY,
+  CHANGE_COPY,
   type EmailLocale,
 } from './templates/booking-confirmation'
 import { renderMemberCardImage } from './member-card-image'
@@ -184,7 +185,7 @@ async function logQrFailure(userId: string, bookingId: string, errorMessage: str
 
 /** Substitute {{variable}} placeholders in the booking e-mail of one language. */
 function renderTemplate(locale: EmailLocale, replacements: Record<string, string>): string {
-  let html = bookingConfirmationTemplate(locale)
+  let html = bookingConfirmationTemplate(locale, !!replacements['{{previousSlot}}'])
   for (const [key, value] of Object.entries(replacements)) {
     html = html.replaceAll(key, () => value)
   }
@@ -211,7 +212,9 @@ async function getMemberEmailLocale(userId: string): Promise<EmailLocale> {
 
 /* ── Confirmation Email ───────────────────────────────────────────────────── */
 
-async function renderBookingConfirmationHtml(bookingId: string): Promise<{
+type PreviousSlot = { date: string; start: string; end: string; room: number }
+
+async function renderBookingConfirmationHtml(bookingId: string, previous?: PreviousSlot): Promise<{
   html: string
   subject: string
   to: string
@@ -231,6 +234,8 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
   if (bookingErr || !booking) {
     throw new Error(`Failed to fetch booking ${bookingId}: ${bookingErr?.message ?? 'not found'}`)
   }
+
+  if (previous && booking.status !== 'confirmed') throw new Error('booking_no_longer_confirmed')
 
   // ── Fetch user ─────────────────────────────────────────────────────────────
   const { data: user, error: userErr } = await supabase
@@ -359,6 +364,7 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
 
   // ── Load template and substitute ───────────────────────────────────────────
   let html = renderTemplate(locale, {
+    '{{previousSlot}}': previous ? escapeHtml(`${formatDate(previous.date, locale)} · ${formatTime(previous.start)}–${formatTime(previous.end)} · ${getTableName(previous.room, locale)}`) : '',
     '{{customerName}}': escapeHtml(customerName),
     '{{customerEmail}}': escapeHtml(customerEmail),
     '{{venueDisplayName}}': venueDisplayName,
@@ -383,7 +389,7 @@ async function renderBookingConfirmationHtml(bookingId: string): Promise<{
     '{{currentYear}}': currentYear,
   })
 
-  const subject = `${BOOKING_EMAIL_COPY[locale].title} · SPACE8 · ${bookingDate} ${startTime}–${endTime}`
+  const subject = `${previous ? CHANGE_COPY[locale].title : BOOKING_EMAIL_COPY[locale].title} · SPACE8 · ${bookingDate} ${startTime}–${endTime}`
 
   return { html, subject, to: customerEmail, locale, attachments, userId: booking.user_id }
 }
@@ -393,7 +399,15 @@ export async function sendBookingConfirmation(bookingId: string): Promise<{ emai
   const { notifyNewBooking } = await import('@/lib/push/admin-notify')
   await notifyNewBooking(bookingId)
 
-  const rendered = await renderBookingConfirmationHtml(bookingId)
+  return sendBookingEmail(bookingId)
+}
+
+export function sendWeatherChangeConfirmation(bookingId: string, previous: PreviousSlot) {
+  return sendBookingEmail(bookingId, previous)
+}
+
+async function sendBookingEmail(bookingId: string, previous?: PreviousSlot): Promise<{ emailId: string | null }> {
+  const rendered = await renderBookingConfirmationHtml(bookingId, previous)
   const { subject, to, userId, locale } = rendered
   let { html, attachments } = rendered
 
@@ -431,8 +445,8 @@ export async function sendBookingConfirmation(bookingId: string): Promise<{ emai
     throw new Error(`resend_send_failed: ${result.error.message}`)
   }
 
-  // Stamp sent time — non-fatal
-  await supabase
+  // A change notification must not count as the original receipt.
+  if (!previous) await supabase
     .from('bookings')
     .update({ confirmation_email_sent_at: new Date().toISOString() })
     .eq('id', bookingId)

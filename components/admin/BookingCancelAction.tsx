@@ -31,6 +31,8 @@ export default function BookingCancelAction({ bookingId, compact = false }: { bo
       setOpen(false)
       setReason('')
       router.refresh()
+    } catch {
+      setError('連線中斷，請先重新載入核對預約狀態。')
     } finally {
       setSubmitting(false)
     }
@@ -48,11 +50,11 @@ export default function BookingCancelAction({ bookingId, compact = false }: { bo
         <p style={{ color: tokens.colors.textMuted, fontSize: 13, marginBottom: tokens.spacing.sm }}>
           這會釋放房間時段，並把預約標記為「後台已取消」。此操作不會自動退款；如需把款項退回客人，請另行處理。
         </p>
-        <Input placeholder="取消原因（必填）" value={reason} onChange={(e) => setReason(e.target.value)} />
+        <Input placeholder="取消原因（至少 5 個字）" value={reason} onChange={(e) => setReason(e.target.value)} />
         {error ? <div style={{ color: tokens.colors.danger, fontSize: 13, marginTop: 8 }}>{error}</div> : null}
         <div style={{ display: 'flex', gap: tokens.spacing.sm, marginTop: tokens.spacing.md }}>
-          <Button variant="primary" disabled={submitting || !reason.trim()} onClick={submit}>
-            {submitting ? '取消中…' : '確認取消'}
+          <Button variant="primary" disabled={submitting || reason.trim().length < 5} onClick={submit}>
+            {submitting ? '取消中…' : '確認取消，不退款'}
           </Button>
           <Button variant="secondary" onClick={() => setOpen(false)}>
             返回

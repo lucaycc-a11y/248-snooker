@@ -50,7 +50,7 @@ export const ADMIN_AREAS: AdminArea[] = [
   },
   {
     id: 'today',
-    label: '今日',
+    label: '今日營運',
     shortLabel: '今日',
     cmsKey: 'admin.nav.today',
     icon: 'today',
@@ -70,7 +70,7 @@ export const ADMIN_AREAS: AdminArea[] = [
     icon: 'list',
     href: '/admin/bookings',
     items: [
-      { href: '/admin/bookings', label: '預約列表', cmsKey: 'admin.nav.bookings', hint: '搜尋、篩選與手動新增預約' },
+      { href: '/admin/bookings', label: '預約列表', cmsKey: 'admin.nav.bookings', hint: '搜尋預約、試算改期費用、處理天氣改期或取消預約' },
       { href: '/admin/orders', label: '訂單查詢', cmsKey: 'admin.nav.orders', hint: '以訂單編號查詢', menu: false },
       { href: '/admin/maintenance', label: '封枱', cmsKey: 'admin.nav.maintenance', hint: '暫停個別房間或時段' },
     ],
@@ -99,13 +99,15 @@ export const ADMIN_AREAS: AdminArea[] = [
   },
   {
     id: 'cs',
-    label: '客務',
+    label: '客務中心',
     shortLabel: '客務',
     cmsKey: 'admin.nav.cs_area',
     icon: 'support',
     href: '/admin/cs',
     items: [
       { href: '/admin/cs', label: '工單流程', cmsKey: 'admin.nav.cs', hint: '收單、核對、Spark 診斷、處理、回覆、結案' },
+      { href: '/admin/cs/verify', label: '身份核對', cmsKey: 'admin.nav.cs_verify', hint: '選擇工單及會員，使用電郵驗證碼核對身份' },
+      { href: '/admin/cs/link', label: '付款連結', cmsKey: 'admin.nav.cs_link', hint: '核對身份後生成 KPay 付款連結' },
       { href: '/admin/cs/spark', label: 'Spark 問答', cmsKey: 'admin.nav.cs_spark', hint: '直接問 Spark 查 Vercel 日誌、資料庫與付款' },
       { href: '/admin/cs/templates', label: '回覆範本', cmsKey: 'admin.nav.cs_templates', hint: '客務回覆用語，可套用或由 Spark 起草' },
     ],
@@ -121,7 +123,7 @@ export const ADMIN_AREAS: AdminArea[] = [
       { href: '/admin/revenue', label: '收入報表', cmsKey: 'admin.nav.revenue', hint: '收入、銷售、每日與月報' },
       { href: '/admin/revenue-check', label: '收入核對', cmsKey: 'admin.nav.revenue_check', hint: '核對收入與付款，並可向 AI 查詢', menu: false },
       { href: '/admin/space8', label: 'SPACE8 費用', cmsKey: 'admin.nav.space8', superAdminOnly: true, hint: '開發費用、各人墊付、Claim 扣減與匯出 PDF' },
-      { href: '/admin/payment-log', label: '付款', cmsKey: 'admin.nav.payment_log', hint: '付款監控、核對、訂單與客戶查詢' },
+      { href: '/admin/payment-log', label: '付款與對帳', cmsKey: 'admin.nav.payment_log', hint: '付款監控、核對、訂單與客戶查詢' },
       { href: '/admin/sales-report', label: '銷售報表', cmsKey: 'admin.nav.sales_report', hint: '按期間的銷售明細', menu: false },
     ],
   },
@@ -139,7 +141,7 @@ export const ADMIN_AREAS: AdminArea[] = [
   },
   {
     id: 'site',
-    label: '網站資料',
+    label: '網站與推廣',
     shortLabel: '網站',
     cmsKey: 'admin.nav.site',
     icon: 'site',
@@ -152,12 +154,12 @@ export const ADMIN_AREAS: AdminArea[] = [
       { href: '/admin/media', label: '媒體', cmsKey: 'admin.nav.media', hint: '圖片與檔案' },
       { href: '/admin/ai-settings', label: 'AI 設定', cmsKey: 'admin.nav.ai_settings', hint: '客服 AI 回覆設定' },
       { href: '/admin/site-gate', label: '全站維修', cmsKey: 'admin.nav.site_gate', superAdminOnly: true, hint: '切換維修模式與開放' },
-      { href: '/admin/christmas', label: '聖誕預覽', cmsKey: 'admin.nav.christmas', superAdminOnly: true, hint: '揀選可見聖誕主題的管理員' },
+      { href: '/admin/christmas', label: '聖誕預覽', cmsKey: 'admin.nav.christmas', superAdminOnly: true, hint: '選擇可預覽聖誕主題的管理員' },
     ],
   },
   {
     id: 'system',
-    label: '系統',
+    label: '系統與權限',
     shortLabel: '系統',
     cmsKey: 'admin.nav.system',
     icon: 'shield',
@@ -168,7 +170,7 @@ export const ADMIN_AREAS: AdminArea[] = [
       { href: '/admin/team', label: '管理員', cmsKey: 'admin.nav.team', superAdminOnly: true, hint: '邀請與角色' },
       { href: '/admin/payment-system', label: '支付系統', cmsKey: 'admin.nav.payment_system', hint: 'KPay / Stripe / PaymentX 切換與測試' },
       { href: '/admin/hidden-users', label: '隱藏帳戶', cmsKey: 'admin.nav.hidden_users', superAdminOnly: true, hint: '不計入統計的帳戶' },
-      { href: '/admin/wallet-beta', label: 'Apple Wallet 測試', cmsKey: 'admin.nav.wallet_beta', superAdminOnly: true, hint: '揀邊啲會員可以加入 Apple Wallet' },
+      { href: '/admin/wallet-beta', label: 'Apple Wallet 測試', cmsKey: 'admin.nav.wallet_beta', superAdminOnly: true, hint: '選擇可使用 Apple Wallet 的會員' },
       { href: '/admin/pilot', label: 'Space Pilot 巡場', cmsKey: 'admin.nav.pilot', hint: '兩間房實時比分、結束比賽、警報' },
       { href: '/admin/versions', label: '版本記錄', cmsKey: 'admin.nav.versions', hint: '各版本新增、更改與移除' },
       { href: '/admin/audit', label: '審計記錄', cmsKey: 'admin.nav.audit', hint: '後台操作記錄', menu: false },
@@ -249,9 +251,34 @@ export type AdminTabGroup = { id: string; tabs: { href: string; label: string }[
 
 export const ADMIN_TAB_GROUPS: AdminTabGroup[] = [
   {
+    id: 'today',
+    tabs: [
+      { href: '/admin/today', label: '今日預約' },
+      { href: '/admin/calendar', label: '日曆' },
+    ],
+  },
+  {
+    id: 'bookings',
+    tabs: [
+      { href: '/admin/bookings', label: '預約列表' },
+      { href: '/admin/maintenance', label: '封枱時段' },
+    ],
+  },
+  {
+    id: 'members',
+    tabs: [
+      { href: '/admin/members', label: '會員列表' },
+      { href: '/admin/follow-ups', label: '跟進名單' },
+      { href: '/admin/cases', label: '違規個案' },
+      { href: '/admin/notifications', label: '通知範本' },
+    ],
+  },
+  {
     id: 'cs',
     tabs: [
       { href: '/admin/cs', label: '工單流程' },
+      { href: '/admin/cs/verify', label: '身份核對' },
+      { href: '/admin/cs/link', label: '付款連結' },
       { href: '/admin/cs/spark', label: 'Spark 問答' },
       { href: '/admin/cs/templates', label: '回覆範本' },
     ],
@@ -301,4 +328,64 @@ export function tabGroupForPath(pathname: string): { group: AdminTabGroup; activ
 /** Areas with at least one page the viewer may open. */
 export function visibleAreas(isSuperAdmin: boolean): AdminArea[] {
   return ADMIN_AREAS.filter((area) => visibleItems(area.items, isSuperAdmin).length > 0)
+}
+
+
+/** Contextual shortcuts use existing guarded pages rather than duplicating mutations. */
+export const ADMIN_QUICK_ACTIONS: Record<AdminAreaId, AdminNavItem[]> = {
+  home: [
+    { href: '/admin/bookings?new=1', label: '新增預約', cmsKey: 'admin.quick.new_booking' },
+    { href: '/admin/lookup', label: '查客戶／訂單', cmsKey: 'admin.quick.lookup' },
+    { href: '/admin/cs', label: '工單', cmsKey: 'admin.quick.cases' },
+  ],
+  today: [
+    { href: '/admin/bookings?new=1', label: '新增預約', cmsKey: 'admin.quick.new_booking' },
+    { href: '/admin/calendar', label: '查看日曆', cmsKey: 'admin.quick.calendar' },
+    { href: '/admin/maintenance', label: '封枱時段', cmsKey: 'admin.quick.maintenance' },
+  ],
+  bookings: [
+    { href: '/admin/bookings?new=1', label: '新增預約', cmsKey: 'admin.quick.new_booking' },
+    { href: '/admin/bookings', label: '查詢、改期或取消', cmsKey: 'admin.quick.manage_booking' },
+    { href: '/admin/cs/link', label: '生成付款連結', cmsKey: 'admin.quick.payment_link' },
+    { href: '/admin/calendar', label: '時段日曆', cmsKey: 'admin.quick.calendar' },
+  ],
+  members: [
+    { href: '/admin/lookup', label: '查客戶紀錄', cmsKey: 'admin.quick.lookup' },
+    { href: '/admin/cs/verify', label: '核對會員身份', cmsKey: 'admin.quick.verify' },
+    { href: '/admin/members?tab=flags', label: '帳戶異常', cmsKey: 'admin.quick.flags' },
+    { href: '/admin/follow-ups', label: '跟進會員', cmsKey: 'admin.quick.follow_ups' },
+  ],
+  cs: [
+    { href: '/admin/cs', label: '所有工單', cmsKey: 'admin.quick.cases' },
+    { href: '/admin/lookup', label: '查客戶紀錄', cmsKey: 'admin.quick.lookup' },
+    { href: '/admin/bookings', label: '預約處理', cmsKey: 'admin.quick.manage_booking' },
+    { href: '/admin/payment-log', label: '核實付款', cmsKey: 'admin.quick.check_payment' },
+  ],
+  money: [
+    { href: '/admin/cs/link', label: '生成付款連結', cmsKey: 'admin.quick.payment_link' },
+    { href: '/admin/payment-log', label: '核實付款', cmsKey: 'admin.quick.check_payment' },
+    { href: '/admin/revenue-check', label: '收入核對', cmsKey: 'admin.quick.reconcile' },
+    { href: '/admin/orders', label: '查詢訂單', cmsKey: 'admin.quick.orders' },
+  ],
+  spark: [
+    { href: '/admin/cs/spark', label: '客務診斷', cmsKey: 'admin.quick.diagnose' },
+    { href: '/admin/spark/log', label: '操作紀錄', cmsKey: 'admin.quick.spark_log' },
+  ],
+  site: [
+    { href: '/admin/settings', label: '價格與規則', cmsKey: 'admin.quick.settings' },
+    { href: '/admin/promos', label: '優惠碼', cmsKey: 'admin.quick.promos' },
+    { href: '/admin/email', label: '發送電郵', cmsKey: 'admin.quick.email' },
+  ],
+  system: [
+    { href: '/admin/errors', label: '檢查錯誤', cmsKey: 'admin.quick.errors' },
+    { href: '/admin/audit', label: '操作審計', cmsKey: 'admin.quick.audit' },
+    { href: '/admin/pilot', label: 'Space Pilot 巡場', cmsKey: 'admin.quick.pilot' },
+    { href: '/admin/team', label: '管理員權限', cmsKey: 'admin.quick.team', superAdminOnly: true },
+  ],
+}
+
+export function quickActionsForPath(pathname: string, isSuperAdmin: boolean): AdminNavItem[] {
+  return ADMIN_QUICK_ACTIONS[areaForPath(pathname)].filter((action) =>
+    (isSuperAdmin || !action.superAdminOnly) && action.href !== pathname,
+  )
 }

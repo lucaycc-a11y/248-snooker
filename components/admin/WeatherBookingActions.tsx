@@ -18,7 +18,7 @@ import { useState, useCallback } from 'react'
 import { CalendarClock, CloudRain, Loader2, X } from 'lucide-react'
 import type { AdminBookingRow } from '@/lib/data/getAdminBookings'
 
-type Mode = 'resched' | 'wcancel' | null
+type Mode = 'estimate' | 'resched' | 'wcancel' | null
 
 type Props = {
   booking: AdminBookingRow
@@ -34,15 +34,35 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
   // resched form
   const [whatsappNote, setWhatsappNote] = useState('')
   const [newDate, setNewDate] = useState(booking.date ?? '')
-  const [startHour, setStartHour] = useState(12)
-  const [durationHours, setDurationHours] = useState(2)
+  const [startHour, setStartHour] = useState(Number(booking.startTime?.slice(0, 2) || 0))
+  const originalEnd = Number(booking.endTime?.slice(0, 2)) || 24
+  const [durationHours, setDurationHours] = useState(booking.endTime && booking.startTime ? Math.max(1, originalEnd - startHour) : 1)
   const [tableNumber, setTableNumber] = useState<1 | 2>(
     (booking.tableNumber === 2 ? 2 : 1) as 1 | 2,
   )
 
+  const [estimate, setEstimate] = useState<{ key: string; original: number; total: number; available: number; used: number; due: number; refund: number } | null>(null)
+  const estimateKey = [booking.id, newDate, startHour, durationHours, tableNumber].join('/')
+  async function previewChange() {
+    setLoading(true)
+    setEstimate(null)
+    setError(null)
+    try {
+      const result = await fetch('/api/admin/cs', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'change_estimate', bookingId: booking.id, date: newDate, startHour, duration: durationHours }),
+      })
+      const data = await result.json()
+      if (!result.ok) throw new Error(data.error || '未能取得估算。')
+      setEstimate({ ...data, key: estimateKey })
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '請重新核對預約。')
+    } finally { setLoading(false) }
+  }
+
   // wcancel form
   const [cancelReason, setCancelReason] = useState('')
-  const [creditAmount, setCreditAmount] = useState('')
+  const [creditAmount, setCreditAmount] = useState(String(booking.price))
   const [differenceReason, setDifferenceReason] = useState('')
   const [cancelWhatsappRef, setCancelWhatsappRef] = useState('')
 
@@ -69,6 +89,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
       })
       const data = await res.json().catch(() => null)
       if (!res.ok) throw new Error(data?.error ?? '改期失敗')
+      window.alert(data?.emailAccepted ? '預約已更改，確認信已交由電郵服務發送。' : '預約已更改，但未能確認電郵已發送。請跟進通知客人，毋須再次改期。')
       close()
       onRefresh?.()
     } catch (err) {
@@ -106,7 +127,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
   }, [booking.id, cancelReason, creditAmount, differenceReason, cancelWhatsappRef, close, onCancelled, onRefresh])
 
   const isCancelled =
-    booking.status === 'admin_cancelled' || booking.status === 'refunded'
+    booking.status !== 'confirmed'
 
   const btnStyle: React.CSSProperties = {
     display: 'flex',
@@ -154,6 +175,10 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
     <div>
       {!isCancelled && (
         <div className="flex flex-wrap gap-2">
+          <button type="button" style={btnStyle} data-cms-key="admin.booking.estimate"
+            onClick={() => { setEstimate(null); setError(null); setMode(mode === 'estimate' ? null : 'estimate') }}>
+            <CalendarClock size={14} />改期費用試算
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -176,24 +201,28 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
             data-cms-key="admin.booking.weather_cancel"
           >
             <CloudRain size={14} />
-            天氣取消＋Credit
+            天氣取消並補回 Credit
           </button>
         </div>
       )}
 
       {/* ── Reschedule panel ─────────────────────────────────────────── */}
-      {mode === 'resched' && (
+      {(mode === 'resched' || mode === 'estimate') && (
         <div style={panelStyle}>
           <div className="mb-3 flex items-center justify-between">
             <h4 className="text-sm font-bold" style={{ color: 'var(--admin-text)' }} data-cms-key="admin.booking.weather_reschedule">
-              天氣改期
+              {mode === 'estimate' ? '改期費用試算' : '天氣改期'}
             </h4>
             <button type="button" onClick={close} style={{ color: 'var(--admin-text-muted)' }}>
               <X size={14} />
             </button>
           </div>
 
-          <label style={labelStyle} data-cms-key="admin.booking.whatsapp_note_label">
+          <p className="ad-muted mb-3" data-cms-key="admin.booking.weather_summary">
+            原預約 {booking.date} · {booking.startTime}–{booking.endTime} · 房間 {booking.tableNumber}。
+            {mode === 'estimate' ? '按會員標準收費估算，未核實優惠及時段供應。試算不會更改預約、扣款或發送電郵。' : `天氣改期維持原價 HK${booking.price}，不會收取差額或扣除 Credit。成功後會發送確認電郵。`}
+          </p>
+          {mode === 'resched' && <><label style={labelStyle} data-cms-key="admin.booking.whatsapp_note_label">
             客戶 WhatsApp 要求紀錄（必填）
           </label>
           <textarea
@@ -204,6 +233,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
             style={{ ...inputStyle, resize: 'vertical' }}
           />
 
+          </>}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div>
               <label style={labelStyle} data-cms-key="admin.booking.new_date_label">
@@ -254,7 +284,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
                 onChange={(e) => setDurationHours(Number(e.target.value))}
                 style={inputStyle}
               >
-                {[1, 2, 3, 4, 5, 6].map((d) => (
+                {Array.from(new Set([1, 2, 3, 4, 5, 6, durationHours])).map((d) => (
                   <option key={d} value={d}>
                     {d} 小時
                   </option>
@@ -263,6 +293,17 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
             </div>
           </div>
 
+          {mode === 'estimate' && estimate?.key === estimateKey && (
+            <section style={panelStyle} aria-live="polite" data-cms-key="admin.booking.change_breakdown">
+              {([['原預約金額', estimate.original], ['新時段標準收費', estimate.total], ['可用 Credit', estimate.available],
+                ['預計使用 Credit', estimate.used], ['預計退回 Credit', estimate.refund], ['尚需購買 Credit', estimate.due]] as const).map(([label, amount]) =>
+                <div className="flex justify-between py-1" key={label}><span>{label}</span><b>HK${amount.toFixed(2)}</b></div>)}
+              <p className="ad-muted">僅供核對。請勿使用新增預約的付款連結收取差額。</p>
+            </section>
+          )}
+          <p role="status" className="mt-3 ad-muted" data-cms-key="admin.booking.weather_preview">
+            {startHour + durationHours > 24 ? '結束時間不可跨日，請縮短時段。' : `新預約 ${newDate} · ${startHour}:00–${startHour + durationHours}:00 · 房間 ${tableNumber}`}
+          </p>
           {error && (
             <p className="mt-2 text-xs" style={{ color: 'var(--admin-danger)' }}>
               {error}
@@ -276,12 +317,12 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
               className="flex-1 rounded-xl px-3 py-2 text-xs font-semibold"
               style={{ ...btnStyle, justifyContent: 'center' }}
             >
-              取消
+              返回
             </button>
             <button
               type="button"
-              disabled={loading || !whatsappNote.trim() || !newDate}
-              onClick={submitReschedule}
+              disabled={loading || (mode === 'resched' && !whatsappNote.trim()) || !newDate || startHour + durationHours > 24}
+              onClick={mode === 'estimate' ? previewChange : submitReschedule}
               className="flex-1 rounded-xl px-3 py-2 text-xs font-semibold disabled:opacity-50"
               style={{
                 ...btnStyle,
@@ -291,7 +332,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
                 border: 'none',
               }}
             >
-              {loading ? <Loader2 size={14} className="animate-spin" /> : '確認改期'}
+              {loading ? <Loader2 size={14} className="animate-spin" /> : mode === 'estimate' ? '計算差額' : '確認改期並通知客人'}
             </button>
           </div>
         </div>
@@ -302,7 +343,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
         <div style={panelStyle}>
           <div className="mb-3 flex items-center justify-between">
             <h4 className="text-sm font-bold" style={{ color: 'var(--admin-text)' }} data-cms-key="admin.booking.weather_cancel">
-              天氣取消＋Credit
+              天氣取消並補回 Credit
             </h4>
             <button type="button" onClick={close} style={{ color: 'var(--admin-text-muted)' }}>
               <X size={14} />
@@ -310,7 +351,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
           </div>
 
           <label style={labelStyle} data-cms-key="admin.booking.cancel_reason_label">
-            取消原因
+            取消原因（至少 5 個字）
           </label>
           <input
             type="text"
@@ -321,7 +362,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
           />
 
           <label style={{ ...labelStyle, marginTop: '0.75rem' }} data-cms-key="admin.booking.credit_amount_label">
-            Credit 金額（HK$）
+            補回錢包的 Credit（HK$），不會原路退款
           </label>
           <input
             type="number"
@@ -338,7 +379,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
             type="text"
             value={differenceReason}
             onChange={(e) => setDifferenceReason(e.target.value)}
-            placeholder="金額與訂單相同時可留空"
+            placeholder="不同金額請填至少 5 個字，相同可留空"
             style={inputStyle}
           />
 
@@ -366,11 +407,11 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
               className="flex-1 rounded-xl px-3 py-2 text-xs font-semibold"
               style={{ ...btnStyle, justifyContent: 'center' }}
             >
-              取消
+              返回
             </button>
             <button
               type="button"
-              disabled={loading || !cancelReason.trim() || !creditAmount || cancelWhatsappRef.trim().length < 3}
+              disabled={loading || cancelReason.trim().length < 5 || Number(creditAmount) <= 0 || (Number(creditAmount) !== booking.price && differenceReason.trim().length < 5) || cancelWhatsappRef.trim().length < 3}
               onClick={submitWeatherCancel}
               className="flex-1 rounded-xl px-3 py-2 text-xs font-semibold disabled:opacity-50"
               style={{
@@ -381,7 +422,7 @@ export default function WeatherBookingActions({ booking, onRefresh, onCancelled 
                 border: 'none',
               }}
             >
-              {loading ? <Loader2 size={14} className="animate-spin" /> : '確認取消'}
+              {loading ? <Loader2 size={14} className="animate-spin" /> : '確認取消並補回 Credit'}
             </button>
           </div>
         </div>
