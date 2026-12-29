@@ -37,8 +37,8 @@ type CaseRow = {
   resolution_note: string | null
 }
 type Verdict = { type: string; website: string; action: string }
-const VERDICT_TYPE: Record<string, string> = { user_error: '客人操作問題', payment_unconfirmed: '已付款未確認', payment_failed: '付款失敗', website_bug: '網站 bug', slot_conflict: '時段衝突', account: '帳戶問題', unknown: '未能確定' }
-const VERDICT_ACTION: Record<string, string> = { payment_link: '生成付款連結', check_payment: '核實付款', review_booking: '檢查預約', reply_only: '直接回覆客人', escalate: '交俾 Luca 跟進' }
+const VERDICT_TYPE: Record<string, string> = { user_error: '顧客操作問題', payment_unconfirmed: '已付款未確認', payment_failed: '付款失敗', website_bug: '網站 bug', slot_conflict: '時段衝突', account: '帳戶問題', unknown: '未能確定' }
+const VERDICT_ACTION: Record<string, string> = { payment_link: '生成付款連結', check_payment: '核實付款', review_booking: '檢查預約', reply_only: '直接回覆顧客', escalate: '交由 Luca 跟進' }
 type Prefill = { id: string; humanCode: string; date: string; startHour: number; duration: number; table: number; status: string; amount: number }
 type Note = { id: number; created_at: string; author: string; kind: string; body: string }
 type Template = { id: string; title: string; category: Category; body: string }
@@ -189,7 +189,7 @@ function NewCase({ onCreated, onCancel, task }: { onCreated: (id: string) => voi
     <section className="admin-card cs-pad cs-stack">
       <h3>{task ? `新操作 · ${QUICK_LABEL[task]}` : '新工單 · 第 1 步：收單'}</h3>
       <div className="cs-stack">
-        <span className="cs-lbl">客人</span>
+        <span className="cs-lbl">顧客</span>
         {customer ? (
           <div className="cs-row">
             <span className="ad-chip">{customer.displayName ?? customer.memberCode ?? customer.email}</span>
@@ -200,8 +200,8 @@ function NewCase({ onCreated, onCancel, task }: { onCreated: (id: string) => voi
         )}
       </div>
       {!task ? <div className="cs-spark-box cs-stack">
-        <span className="cs-lbl">貼上客人原話，Spark 幫你整理（電郵、電話會先遮蓋，不會傳給 AI）</span>
-        <textarea className="ad-input cs-ta" rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="例如：我今朝付咗錢但係冇收到確認電郵，預約編號 SPACE8-…" />
+        <span className="cs-lbl">貼上顧客的原文，由 Spark 整理（電郵、電話會先遮蓋，不會傳給 AI）</span>
+        <textarea className="ad-input cs-ta" rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="例如：我今早已付款，但未收到確認電郵，預約編號 SPACE8-…" />
         <div className="cs-row">
           <button type="button" className="ad-btn" disabled={sparkBusy || paste.trim().length < 5} onClick={() => void organise()}>{sparkBusy ? 'Spark 整理中…' : 'Spark 整理'}</button>
           {sparkNote ? <span className="cs-hint">{sparkNote}</span> : null}
@@ -227,7 +227,7 @@ function NewCase({ onCreated, onCancel, task }: { onCreated: (id: string) => voi
         <span>詳情</span>
         <textarea className="ad-input cs-ta" rows={4} value={detail} onChange={(e) => setDetail(e.target.value)} />
       </label>
-      <p className="cs-hint">建立後 Spark 會自動查客人帳戶紀錄同 Vercel 日誌，並把調查報告電郵俾 Luca。{category === 'website' ? '網站問題會即時再通知一次。' : ''}</p>
+      <p className="cs-hint">建立後 Spark 會自動查閱顧客的帳戶紀錄及 Vercel 日誌，並把調查報告以電郵發送給 Luca。{category === 'website' ? '網站問題會即時再通知一次。' : ''}</p>
       {error ? <p className="cs-err">{error}</p> : null}
       <div className="cs-row">
         <button type="button" className="ad-btn ad-btn-primary" disabled={busy || subject.trim().length < 3 || (!!task && !customer)} onClick={() => void submit()}>{busy ? '建立中…' : task ? '建立紀錄並繼續' : '建立工單，開始流程'}</button>
@@ -277,7 +277,7 @@ function OtpCard({ customer, caseId, onDone }: { customer: Customer | null; case
   return (
     <section className="admin-card cs-pad cs-stack">
       <h3>身份核對（電郵驗證碼）</h3>
-      <p className="ad-muted">向客人登記的電郵發送 6 位數驗證碼，客人讀出驗證碼後在此輸入核對。</p>
+      <p className="ad-muted">向顧客登記的電郵發送 6 位數驗證碼，顧客讀出驗證碼後在此輸入核對。</p>
       <div className="cs-row">
         <button type="button" className="ad-btn" disabled={!customer || busy} onClick={() => void send()}>發送驗證碼</button>
       </div>
@@ -377,7 +377,7 @@ function LinkCard({ customer, caseId, link, setLink, prefill, onDone }: { custom
     setBusy(true)
     try {
       await api('POST', '', { action: 'link_email', caseId, userId: customer.id, url: link.phoneUrl, humanCode: link.humanCode, amount: link.amount, summary: link.summary })
-      setLinkMsg('已電郵付款連結俾客人')
+      setLinkMsg('已透過電郵向顧客發送付款連結')
       onDone()
     } catch (e) {
       setLinkMsg(msg(e))
@@ -388,7 +388,7 @@ function LinkCard({ customer, caseId, link, setLink, prefill, onDone }: { custom
   return (
     <section className="admin-card cs-pad cs-stack">
       <h3>全託管付款連結</h3>
-      <p className="ad-muted">網站未能付款時使用：預留時段並生成 KPay 收銀台連結，客人付款後自動確認預約並發送確認電郵。</p>
+      <p className="ad-muted">網站未能付款時使用：預留時段並生成 KPay 收銀台連結，顧客付款後自動確認預約並發送確認電郵。</p>
       {prefill ? (
         <div className="cs-row">
           <button type="button" className="ad-btn cs-sm" onClick={() => { setDate(prefill.date); setStartHour(String(prefill.startHour)); setEndHour(String(prefill.startHour + prefill.duration)); setTable(String(prefill.table)) }}>按原預約 {prefill.humanCode} 預填（{prefill.date} {String(prefill.startHour).padStart(2, '0')}:00 · {prefill.duration} 小時 · 房{prefill.table}）</button>
@@ -415,10 +415,10 @@ function LinkCard({ customer, caseId, link, setLink, prefill, onDone }: { custom
       </div>
       {duration > 0 && date ? (
         <div className="cs-avail" data-ok={avail ? (blocked ? 'no' : 'yes') : 'wait'}>
-          {!avail ? <span>檢查時段中…</span> : avail.pastCutoff ? <span>呢個時段已過截止時間，不能預約</span> : (
+          {!avail ? <span>檢查時段中…</span> : avail.pastCutoff ? <span>此時段已過截止時間，不能預約</span> : (
             <>
-              <b>{blocked ? `房${table} 唔可以預約：${roomState?.conflict ?? ''}` : `房${table} 呢個時段可以預約`}</b>
-              <span>{(['1', '2'] as const).filter((r) => r !== table).map((r) => `房${r}：${avail.rooms[r]?.free ? '有位' : avail.rooms[r]?.conflict ?? '無位'}`).join('　')}</span>
+              <b>{blocked ? `房${table} 不可預約：${roomState?.conflict ?? ''}` : `房${table} 此時段可以預約`}</b>
+              <span>{(['1', '2'] as const).filter((r) => r !== table).map((r) => `房${r}：${avail.rooms[r]?.free ? '可預約' : avail.rooms[r]?.conflict ?? '已額滿'}`).join('　')}</span>
             </>
           )}
         </div>
@@ -443,7 +443,7 @@ function LinkCard({ customer, caseId, link, setLink, prefill, onDone }: { custom
           <p className="ad-muted">{link.summary} · 時段預留 {link.holdMinutes} 分鐘，連結過期請重新生成</p>
           <div className="cs-row"><span className="cs-lbl">手機</span><CopyButton text={link.phoneUrl} /><CopyButton text={link.desktopUrl} label="複製電腦版" /></div>
           <div className="cs-row">
-            <button type="button" className="ad-btn" disabled={busy} onClick={() => void email()}>電郵連結俾客人</button>
+            <button type="button" className="ad-btn" disabled={busy} onClick={() => void email()}>以電郵發送付款連結</button>
             <button type="button" className="ad-btn" disabled={busy} onClick={() => void check()}>核實付款</button>
           </div>
         </div>
@@ -477,7 +477,7 @@ function SparkCard({ caseId, onDone }: { caseId: string | null; onDone: () => vo
     <section className="admin-card cs-pad cs-stack">
       <h3>Spark 協助</h3>
       <p className="ad-muted">Spark 會自動查付款、預約、KPay 狀態、Vercel 日誌和資料庫狀況（只讀，不會改任何資料）。</p>
-      <textarea className="ad-input cs-ta" rows={caseId ? 2 : 4} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder={caseId ? '補充資料（選填），例如客人話咩時間、點付款' : '問 Spark，例如：網站而家有冇問題？今日有冇付款失敗？預約 SPACE8-… 點解未確認？'} />
+      <textarea className="ad-input cs-ta" rows={caseId ? 2 : 4} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder={caseId ? '補充資料（選填），例如顧客提供的交易時間及付款方式' : '問 Spark，例如：網站目前是否正常？今日是否出現付款失敗的紀錄？預約 SPACE8-… 為何尚未確認？'} />
       <div className="cs-row">
         {caseId ? (
           <>
@@ -549,7 +549,7 @@ function WithCustomer({ children }: { children: (c: Customer | null) => React.Re
   return (
     <div className="cs-stack">
       <section className="admin-card cs-pad cs-stack">
-        <span className="cs-lbl">客人</span>
+        <span className="cs-lbl">顧客</span>
         {customer ? (
           <div className="cs-row">
             <span className="ad-chip">{customer.displayName ?? customer.memberCode ?? customer.email}</span>
@@ -636,15 +636,15 @@ function DiagnosePanel({ c, notes, onGo, onDone }: { c: CaseRow; notes: Note[]; 
   return (
     <section className="admin-card cs-pad cs-stack">
       <h3>第 3 步：Spark 診斷</h3>
-      <p className="ad-muted">Spark 會查客人帳戶紀錄、付款時間線、KPay 狀態、Vercel 日誌同資料庫（只讀，唔會改任何資料）。</p>
-      {waiting ? <p className="cs-hint cs-pulse">Spark 正在自動調查，完成後會顯示喺呢度並電郵俾 Luca…</p> : null}
+      <p className="ad-muted">Spark 會查閱顧客的帳戶紀錄、付款時間線、KPay 狀態、Vercel 日誌及資料庫（只讀，不會更改任何資料）。</p>
+      {waiting ? <p className="cs-hint cs-pulse">Spark 正在自動調查，完成後會在此顯示並以電郵發送給 Luca…</p> : null}
       <VerdictRow v={v} />
-      {report ? <div className="cs-ai"><Markdown text={report.body.replace(/^【自動調查】\n?/, '')} /><span className="ad-muted">{hk(report.created_at)}</span></div> : !waiting ? <p className="ad-muted">未有調查結果，撳「Spark 診斷」開始。</p> : null}
+      {report ? <div className="cs-ai"><Markdown text={report.body.replace(/^【自動調查】\n?/, '')} /><span className="ad-muted">{hk(report.created_at)}</span></div> : !waiting ? <p className="ad-muted">未有調查結果，按「Spark 診斷」開始。</p> : null}
       {v && v.action !== 'escalate' ? (
         <button type="button" className="ad-btn ad-btn-primary" onClick={() => onGo(goFor(v.action))}>按 Spark 建議：{VERDICT_ACTION[v.action] ?? v.action} →</button>
-      ) : v ? <p className="cs-hint">Spark 建議交俾 Luca 跟進。可撳「電郵 Luca」再發一次報告。</p> : null}
+      ) : v ? <p className="cs-hint">Spark 建議交由 Luca 跟進。可按「電郵 Luca」再發一次報告。</p> : null}
       <label className="ad-field"><span>補充資料（選填）</span>
-        <textarea className="ad-input cs-ta" rows={2} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="例如客人話咩時間、點付款、見到咩錯誤" />
+        <textarea className="ad-input cs-ta" rows={2} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="例如顧客提供的交易時間及付款方式、顯示的錯誤訊息" />
       </label>
       <div className="cs-row">
         <button type="button" className="ad-btn" disabled={busy !== ''} onClick={() => void run()}>{busy === 'diagnose' ? 'Spark 調查中…' : report ? '重新診斷' : 'Spark 診斷'}</button>
@@ -736,9 +736,9 @@ function ReplyPanel({ c, customer, link, templates, onGo, onDone }: { c: CaseRow
   return (
     <div className="cs-stack">
       <section className="admin-card cs-pad cs-stack">
-        <h3>第 5 步：回覆客人</h3>
-        <p className="ad-muted">Spark 會按調查結果同處理紀錄起草回覆（只用查到嘅事實）；你修改後複製，再記錄為已回覆。</p>
-        <label className="ad-field"><span>想 Spark 特別提到嘅（選填）</span>
+        <h3>第 5 步：回覆顧客</h3>
+        <p className="ad-muted">Spark 會按調查結果及處理紀錄起草回覆（僅採用已核實的資料）；你修改後複製，再記錄為已回覆。</p>
+        <label className="ad-field"><span>需要特別說明的內容（選填）</span>
           <input className="ad-input" value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="例如：已退款、請今晚前完成付款、道歉" />
         </label>
         <div className="cs-row"><button type="button" className="ad-btn ad-btn-primary" disabled={busy} onClick={() => void draftIt()}>{busy ? 'Spark 起草中…' : draft ? 'Spark 重新起草' : 'Spark 起草回覆'}</button></div>
@@ -798,8 +798,8 @@ function ClosePanel({ c, onGo, onDone }: { c: CaseRow; onGo: (s: StepId) => void
         </>
       ) : (
         <>
-          <p className="ad-muted">寫低解決方法（必填）。Spark 可以按整張工單嘅紀錄起草。</p>
-          <textarea className="ad-input cs-ta" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="做咗咩、結果如何" />
+          <p className="ad-muted">請記錄解決方法（必填）。Spark 可以按完整工單紀錄起草。</p>
+          <textarea className="ad-input cs-ta" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="已採取的措施及處理結果" />
           <div className="cs-row">
             <button type="button" className="ad-btn" disabled={busy !== ''} onClick={() => void draft()}>{busy === 'spark' ? 'Spark 起草中…' : 'Spark 起草解決方法'}</button>
             <button type="button" className="ad-btn ad-btn-primary" disabled={busy !== '' || text.trim().length < 3} onClick={() => void close()}>{busy === 'close' ? '處理中…' : '標為已解決'}</button>
@@ -1192,7 +1192,7 @@ export default function CsCenter({ view = 'cases', initialCaseId }: { view?: CsV
             </label>
             <label className="ad-field">
               <span>搜尋</span>
-              <input className="ad-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="標題、預約編號或客人電郵" />
+              <input className="ad-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="標題、預約編號或顧客電郵" />
             </label>
             <button type="submit" className="ad-btn">搜尋</button>
             <button type="button" className="ad-btn ad-btn-primary" onClick={() => setCreating(true)}>{task ? '新操作' : '新工單'}</button>
