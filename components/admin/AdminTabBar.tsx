@@ -10,7 +10,7 @@ const tasks = [
   ['網站未能付款', '確認沒有成功扣款，再核對會員身份及建立付款連結。', '/admin/cs/link', '收款 KPay 付款網址'],
   ['核對會員身份', '選擇或建立工單，向登記電郵發送驗證碼。', '/admin/cs/verify', 'OTP 驗證 帳戶'],
   ['顧客找不到預約', '用電話或預約編號查詢預約及付款紀錄。', '/admin/lookup', '查單 訂單'],
-  ['天氣改期或取消補償', '搜尋預約並開啟詳情，選擇天氣改期或取消並補回 Credit。', '/admin/bookings', '改時間 更改預約 退款 黑雨 颱風'],
+  ['改期試算、天氣改期或取消補償', '開啟已確認的預約，選擇「改期費用試算」。天氣改期及取消補償可在同一頁處理。', '/admin/bookings', '改時間 更改預約 退款 黑雨 颱風 Credit 補款 差額 寬免'],
   ['新增預約', '選擇會員、日期、房間及時段，再核對預約資料。', '/admin/bookings?new=1', '手動 代客'],
   ['房間暫停使用', '按房間和時段封枱，先查看已有預約。', '/admin/maintenance', '維修 封房'],
   ['收入與收款紀錄不符', '核對收入及付款，再查看相關訂單。', '/admin/revenue-check', '對帳 報表'],
@@ -20,10 +20,10 @@ const tasks = [
 function TaskFinder() {
   const [query, setQuery] = useState('')
   const term = query.trim().toLowerCase()
-  const results = tasks.filter((task) => task.join(' ').toLowerCase().includes(term))
+  const results = tasks.filter((task) => term.split(/\s+/).every((word) => task.join(' ').toLowerCase().includes(word)))
   return (
     <details className="admin-card" style={{ marginBottom: 12 }}>
-      <summary className="cs-pad" style={{ cursor: 'pointer' }} data-cms-key="admin.tasks.title">按情況找功能</summary>
+      <summary className="cs-pad" style={{ cursor: 'pointer' }} data-cms-key="admin.tasks.title">按情況搜尋操作</summary>
       <div className="cs-stack cs-pad">
         <input className="ad-input" type="search" aria-label="搜尋常見情況" placeholder="例如：已付款、改期、核對身份" value={query} onChange={(event) => setQuery(event.target.value)} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 10 }}>
