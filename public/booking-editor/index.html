@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更改／取消預約｜SPACE8 後台</title>
+<style>
+/* ============================================================
+   1. 設計變數（取自現有後台截圖）
+   ============================================================ */
+:root{
+  --bg:#f2f4f3; --card:#fff; --line:#e4e9e6; --line-2:#eef1ef;
+  --ink:#111613; --ink-2:#3b4540; --ink-3:#66716b;
+  --green:#1b6a42; --green-deep:#0f3c27; --green-hover:#165836;
+  --green-soft:#e4f1ea; --green-line:#a9d2bc; --green-ink:#17603b;
+  --amber-soft:#fdf1da; --amber-line:#ecc985; --amber-ink:#875300; --amber:#b87408;
+  --red:#b3261e; --red-hover:#961d17; --red-soft:#fcebea; --red-line:#efbdb9;
+  --r1:#1f5fa5; --r1-soft:#e5eef8; --r1-line:#b4cdea; --r1-ink:#174a83;
+  --r2:#96376e; --r2-soft:#f8e8f1; --r2-line:#e2b5cf; --r2-ink:#7a2a59;
+  --past:#f5f7f6;
+  --shadow:0 1px 2px rgba(17,22,19,.04);
+  --font:"Noto Sans TC","Noto Sans TC Variable","Noto Sans HK","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;
+  --row:34px;
+}
+[data-theme="dark"]{
+  --bg:#0e1210; --card:#171c19; --line:#29312d; --line-2:#212825;
+  --ink:#f1f5f3; --ink-2:#c9d2cd; --ink-3:#94a19a;
+  --green:#23794d; --green-deep:#0f3c27; --green-hover:#2a8a59;
+  --green-soft:#173526; --green-line:#2f6a4a; --green-ink:#86d3a9;
+  --amber-soft:#3a2c10; --amber-line:#7a5a1e; --amber-ink:#f0c06a; --amber:#d49427;
+  --red:#c9382f; --red-hover:#da4a41; --red-soft:#3b1b19; --red-line:#74322d;
+  --r1:#5c9ce0; --r1-soft:#182a3f; --r1-line:#315780; --r1-ink:#a9cdf5;
+  --r2:#d073a5; --r2-soft:#381d2d; --r2-line:#713c59; --r2-ink:#f0b4d2;
+  --past:#131815; --shadow:none;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.55 var(--font);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bk-head{margin:8px 0 14px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.bk-head h1{font-size:32px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+.bk-ver{display:inline-flex;gap:6px;margin-top:2px}
+.bk-ver span{border:1px solid var(--line);border-radius:20px;padding:0 10px;font-size:12px;font-weight:600;color:var(--ink-2);line-height:22px}
+.bk-ver .demo{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber-ink)}
+.bk-head p{margin-top:10px;color:var(--ink-2)}
+.bk-tabs{margin-left:auto;display:flex;gap:4px}
+.bk-tabs button{height:36px;padding:0 17px;border-radius:18px;font-size:15px;color:var(--ink-2)}
+.bk-tabs button:hover{background:var(--line)}
+.bk-tabs button.on{background:var(--green);color:#fff;font-weight:700}
+
+.bk-grid{display:grid;grid-template-columns:minmax(0,1fr) 356px;gap:16px;align-items:start}
+.bk-card{background:var(--card);border:1px solid var(--line-2);border-radius:20px;box-shadow:var(--shadow)}
+
+/* --- 時間表 --- */
+.bk-cal{padding:16px}
+.bk-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.bk-bar h2{font-size:18px;font-weight:700;margin:0 4px}
+.bk-sq{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.bk-sq:hover:not(:disabled){background:var(--bg)} .bk-sq:disabled{opacity:.35}
+.bk-pill{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);font-weight:600}
+.bk-pill:hover{background:var(--bg)}
+.bk-key{margin-left:auto;display:flex;gap:12px;font-size:12.5px;color:var(--ink-2)}
+.bk-key span{display:flex;align-items:center;gap:6px}
+.bk-key i{width:14px;height:14px;border-radius:4px;border:1px solid}
+.bk-key .g{background:var(--green-soft);border-color:var(--green-line)}
+.bk-key .a{background:var(--amber-soft);border-color:var(--amber-line)}
+
+.bk-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.bk-week button{border:1px solid var(--line);border-radius:12px;padding:6px 2px 7px;line-height:1.3;text-align:center}
+.bk-week button:hover:not(:disabled){border-color:var(--green-line)}
+.bk-week button:disabled{opacity:.4}
+.bk-week small{display:block;font-size:12px;color:var(--ink-3)}
+.bk-week b{display:block;font-size:17px;font-weight:700}
+.bk-week em{font-style:normal;font-size:12px;color:var(--ink-3)}
+.bk-week em.ok{color:var(--green-ink);font-weight:700}
+.bk-week .on{background:var(--green);border-color:var(--green);color:#fff}
+.bk-week .on small,.bk-week .on em{color:#fff}
+
+.bk-rooms,.bk-day{display:grid;grid-template-columns:58px 48px minmax(0,1fr) minmax(0,1fr);column-gap:6px}
+.bk-rooms{padding-bottom:0;position:sticky;top:0;background:var(--card);z-index:6;padding-top:4px}
+.bk-room{grid-column:3;border-bottom:3px solid var(--r1);padding:0 2px 5px;display:flex;align-items:baseline;gap:7px;min-width:0}
+.bk-room.r2{grid-column:4;border-color:var(--r2)}
+.bk-room b{font-size:15px} .bk-room span{color:var(--ink-3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-room em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+
+.bk-day{grid-template-rows:repeat(18,var(--row));position:relative;margin-top:9px}
+.bk-period{grid-column:1;border-radius:10px;background:var(--bg);margin:1px 0;padding:8px 0;text-align:center;font-size:12px;line-height:1.45;color:var(--ink-2)}
+.bk-period b{display:block;font-size:13px;color:var(--ink)}
+.bk-period span{display:block;color:var(--ink-3)}
+.bk-hour{grid-column:2;font-size:12.5px;color:var(--ink-3);text-align:right;padding-right:4px;line-height:1;transform:translateY(-6px)}
+.bk-cell{border-top:1px solid var(--line);min-width:0;width:100%;text-align:center;font-size:12.5px;font-weight:600;color:transparent}
+.bk-cell.past{background:var(--past)}
+.bk-cell.add:hover,.bk-cell.add:focus-visible{background:var(--bg);color:var(--ink-2)}
+.bk-cell.free{margin:1px 0;border:1px solid var(--green-line);border-radius:8px;background:var(--green-soft);color:var(--green-ink)}
+.bk-cell.free:hover{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.bk-cell.diff{margin:1px 0;border:1px solid var(--amber-line);border-radius:8px;background:var(--amber-soft);color:var(--amber-ink);font-weight:500}
+.bk-cell.diff:hover{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.bk-cell.no{cursor:default;display:grid;place-items:center}
+.bk-cell.short{color:var(--ink-3);font-weight:400}
+
+.bk-ev{margin:1px 0;border-radius:8px;border:1px solid var(--r1-line);border-left:4px solid var(--r1);background:var(--r1-soft);color:var(--r1-ink);padding:5px 8px;text-align:left;overflow:hidden;z-index:2;line-height:1.4;min-width:0;display:flex;flex-direction:column}
+.bk-ev.r2{border-color:var(--r2-line);border-left-color:var(--r2);background:var(--r2-soft);color:var(--r2-ink)}
+.bk-ev b{font-size:13px;white-space:nowrap} .bk-ev span{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-ev.one{flex-direction:row;align-items:center;gap:8px;padding-top:0;padding-bottom:0}
+.bk-ev:not(:disabled):hover{filter:brightness(.97)}
+.bk-ev .tag{font-style:normal;white-space:nowrap;flex:none;margin-left:auto;font-size:11.5px;font-weight:600;opacity:.85}
+.bk-ev:not(.one) .tag{position:absolute;right:8px;top:6px}
+.bk-ev{position:relative}
+.bk-ev.past,.bk-ev.dim{background:var(--past);border-color:var(--line);color:var(--ink-3)}
+.bk-ev.from{pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(17,22,19,.07) 6px 8px);border:2px dashed var(--ink-3);color:var(--ink);z-index:3}
+[data-theme="dark"] .bk-ev.from{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.09) 6px 8px)}
+.bk-ev.sel{background:var(--green);border-color:var(--green);color:#fff}
+.bk-ev.to{pointer-events:none;background:var(--green);border-color:var(--green);color:#fff;z-index:4}
+.bk-ev.to.amber{background:var(--amber);border-color:var(--amber)}
+.bk-ev.kill{background:var(--red);border-color:var(--red);color:#fff}
+.bk-now{position:absolute;left:58px;right:0;height:0;border-top:2px solid var(--red);z-index:1;pointer-events:none}
+.bk-now span{position:absolute;left:4px;top:-11px;background:var(--red);color:#fff;border-radius:6px;font-size:12px;font-weight:700;padding:0 6px;line-height:20px}
+
+/* --- 右邊操作面板 --- */
+.bk-panel{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden}
+.bk-scroll{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.bk-scroll>*{flex:none}
+.bk-foot{padding:12px 16px 16px;border-top:1px solid var(--line-2);background:var(--card)}
+.bk-panel h2{font-size:18px;font-weight:700}
+.bk-panel h3{font-size:14px;font-weight:700;margin-bottom:7px}
+.bk-note{color:var(--ink-2)}
+.bk-btn{width:100%;min-height:44px;border-radius:22px;background:var(--green);color:#fff;font-weight:700;font-size:15px;padding:8px 16px;line-height:1.35}
+.bk-btn:hover:not(:disabled){background:var(--green-hover)}
+.bk-btn:disabled{background:var(--line);color:var(--ink-3)}
+.bk-btn.red{background:var(--red)} .bk-btn.red:hover:not(:disabled){background:var(--red-hover)}
+.bk-btn.line{background:none;border:1px solid var(--line);color:var(--ink)} .bk-btn.line:hover{background:var(--bg)}
+
+.bk-pick{border-radius:16px;padding:14px 16px;color:#fff;position:relative;background:radial-gradient(120% 130% at 100% 0,rgba(120,180,145,.42),transparent 55%),linear-gradient(150deg,#1b6841,#0f3c27)}
+.bk-pick .x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.bk-pick .x:hover{background:rgba(255,255,255,.28)} .bk-pick :focus-visible{outline-color:#fff}
+.bk-pick .d{font-weight:600;opacity:.86}
+.bk-pick .t{font-size:27px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+.bk-pick .c{overflow-wrap:anywhere}
+.bk-pick dl{display:flex;gap:22px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.2)}
+.bk-pick dt{font-size:12.5px;opacity:.82} .bk-pick dd{font-weight:700}
+
+.bk-seg{display:flex;background:var(--bg);border-radius:20px;padding:3px}
+.bk-seg button{flex:1;height:34px;border-radius:17px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.bk-seg button:hover:not(.on):not(:disabled){color:var(--ink)}
+.bk-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(17,22,19,.14)}
+.bk-seg button.on.red{color:var(--red)} [data-theme="dark"] .bk-seg button.on.red{color:#ff9a92}
+.bk-seg button:disabled{opacity:.45}
+
+.bk-msg{border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:var(--bg)}
+.bk-msg b{display:block;font-size:15px}
+.bk-msg.ok{background:var(--green-soft);border-color:var(--green-line);color:var(--green-ink)}
+.bk-msg.warn{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber-ink)}
+.bk-msg.err{background:var(--red-soft);border-color:var(--red-line);color:var(--red)} [data-theme="dark"] .bk-msg.err{color:#ff9a92}
+
+.bk-rows{display:grid;gap:0}
+.bk-rows>div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line-2)}
+.bk-rows>div:last-child{border:0}
+.bk-rows dt{color:var(--ink-2);flex:none} .bk-rows dd{font-weight:700;text-align:right}
+.bk-rows .big dd{font-size:17px}
+.bk-rows .amber dd{color:var(--amber-ink)}
+.bk-rows .dash{color:var(--ink-3);font-weight:500}
+
+/* 網站預約頁預覽：用網站本身的深色樣式 */
+.bk-web{background:#17181c;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;color:#fff;display:grid;gap:10px}
+.bk-web p{font-size:12.5px;color:#b9bdc4;margin-bottom:6px}
+.bk-web ul{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.bk-web li{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);border-radius:10px;padding:5px 8px;font-size:13px;display:flex;justify-content:space-between}
+.bk-web li.full{border-color:rgba(255,69,58,.38);background:rgba(255,69,58,.1);color:#ff8a80}
+
+.bk-field{display:grid;gap:6px}
+.bk-field>label,.bk-field>span{font-weight:700}
+.bk-in{width:100%;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);min-width:0}
+select.bk-in{appearance:none;padding-right:34px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(-45deg,transparent 50%,var(--ink-3) 50%);background-size:6px 6px;background-position:right 19px center,right 13px center;background-repeat:no-repeat}
+textarea.bk-in{field-sizing:content;height:auto;padding:10px 12px;line-height:1.6;resize:vertical;min-height:112px}
+.bk-in:focus{outline:2px solid var(--green);outline-offset:-1px}
+.bk-in.bad{border-color:var(--red)}
+.bk-in::placeholder{color:var(--ink-3)}
+.bk-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk-check{display:flex;align-items:center;gap:9px;font-weight:600;cursor:pointer}
+.bk-check input{width:18px;height:18px;accent-color:var(--green);margin:0}
+.bk-between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bk-link{color:var(--green-ink);font-weight:700;padding:4px 0} .bk-link:hover{text-decoration:underline}
+.bk-bad{color:var(--red);font-size:13px} [data-theme="dark"] .bk-bad{color:#ff9a92}
+
+.bk-list li{border-top:1px solid var(--line-2)}
+.bk-list li:first-child{border:0}
+.bk-list button{width:100%;display:grid;grid-template-columns:6px 1fr auto;gap:0 11px;text-align:left;padding:9px 6px;border-radius:10px;align-items:center}
+.bk-list button:hover{background:var(--bg)}
+.bk-list i{width:6px;height:34px;border-radius:3px;background:var(--r1)} .bk-list .r2 i{background:var(--r2)}
+.bk-list b{display:block} .bk-list span span{color:var(--ink-3);font-size:12.5px}
+.bk-list em{font-style:normal;color:var(--ink-3);font-size:12.5px}
+.bk-list h4{margin:10px 0 2px;font-size:12.5px;font-weight:600;color:var(--ink-3)}
+
+.bk-done{display:flex;align-items:center;gap:12px}
+.bk-done i{width:42px;height:42px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}
+
+dialog.bk-dlg{border:0;border-radius:22px;padding:22px;width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.28)}
+dialog.bk-dlg::backdrop{background:rgba(10,16,13,.5)}
+.bk-dlg h2{font-size:20px;margin-bottom:4px}
+.bk-dlg .bk-rows{margin:14px 0}
+.bk-dlg .act{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:6px}
+
+@media (max-width:1060px){
+  .shell{grid-template-columns:minmax(0,1fr)} .side{display:none}
+  .body{padding:10px 14px 40px}
+}
+@media (max-width:820px){
+  .bk-grid{grid-template-columns:minmax(0,1fr)}
+  .bk-panel{position:static;max-height:none}
+  .me span,.top .rbtn.opt{display:none}
+  .bk-tabs{margin-left:0} .bk-key{margin-left:0}
+  .bk-rooms,.bk-day{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr);column-gap:4px}
+  .bk-period{display:none} .bk-hour{grid-column:1;padding-right:2px}
+  .bk-room{grid-column:2} .bk-room.r2{grid-column:3} .bk-room span{display:none}
+  .bk-now{left:0} .bk-now span{left:0;padding:0 4px}
+  .bk-cal{padding:12px 10px}
+  .bk-ev.one b{font-size:12px} .bk-ev.one .tag{display:none}
+  .bk-week{gap:4px} .bk-week em{font-size:11.5px;white-space:nowrap} .bk-week button{padding-left:0;padding-right:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bk-btn,.bk-cell,.bk-tabs button,.bk-seg button{transition:background-color .12s,box-shadow .12s}
+}
+body{padding:4px 4px 24px}.bk-grid[inert]{opacity:.55} #sync{margin-left:8px}</style>
+</head><body>
+    <main id="booking-edit">
+      <div class="bk-head">
+        <div>
+          <h1 id="title">更改／取消預約</h1>
+          <div class="bk-ver"><span>v8.1.37 (test)</span><button id="sync" class="bk-link">載入中…</button></div>
+          <p id="subtitle"></p>
+        </div>
+        <div class="bk-tabs" role="tablist" aria-label="預約操作">
+          <button type="button" role="tab" data-tab="change">更改／取消</button>
+          <button type="button" role="tab" data-tab="add">新增預約</button>
+        </div>
+      </div>
+      <p role="alert" id="warning" style="color:var(--red);margin-bottom:8px"></p><div class="bk-grid" inert>
+        <section class="bk-card bk-cal" id="cal" aria-label="預約時間表"></section>
+        <aside class="bk-card bk-panel" id="panel" aria-live="polite"></aside>
+      </div>
+    </main>
+    <dialog class="bk-dlg" id="dlg" aria-labelledby="dlgTitle"></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M21 9V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4M3 9h7M8 2v4M16 2v4"/><circle cx="16" cy="16" r="6"/><path d="M16 13.5V16l1.7 1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.2a4 4 0 0 1 0 7.6M22 21v-2a5 5 0 0 0-3.5-4.8"/></symbol>
+  <symbol id="i-head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 14h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM20 14h-2a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1zM20 19a3 3 0 0 1-3 3h-4"/></symbol>
+  <symbol id="i-side" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M9 4v16M16 9.5 13.5 12l2.5 2.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-calplus" viewBox="0 0 24 24"><path d="M21 12V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h8M3 9h18M8 2v4M16 2v4M18 15v6M15 18h6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+</defs></svg>
+<script src="./editor.js?v=8.1.37"></script></body></html>
