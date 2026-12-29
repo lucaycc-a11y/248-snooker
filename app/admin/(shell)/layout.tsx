@@ -67,7 +67,7 @@ export default async function AdminShellLayout({
   return (
     <AdminShell admin={admin} isSuperAdmin={isSuperAdmin} versionLabel={appVersion?.label}>
       <TestModeBanner />
-      <AdminTabBar />
+      <AdminTabBar isSuperAdmin={isSuperAdmin} />
       {children}
     </AdminShell>
   )
