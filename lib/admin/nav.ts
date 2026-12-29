@@ -70,7 +70,7 @@ export const ADMIN_AREAS: AdminArea[] = [
     icon: 'list',
     href: '/admin/bookings',
     items: [
-      { href: '/admin/bookings', label: '預約列表', cmsKey: 'admin.nav.bookings', hint: '查找預約、天氣改期、取消及補回 Credit' },
+      { href: '/admin/bookings', label: '預約列表', cmsKey: 'admin.nav.bookings', hint: '搜尋預約、試算改期費用、處理天氣改期或取消預約' },
       { href: '/admin/orders', label: '訂單查詢', cmsKey: 'admin.nav.orders', hint: '以訂單編號查詢', menu: false },
       { href: '/admin/maintenance', label: '封枱', cmsKey: 'admin.nav.maintenance', hint: '暫停個別房間或時段' },
     ],
@@ -154,7 +154,7 @@ export const ADMIN_AREAS: AdminArea[] = [
       { href: '/admin/media', label: '媒體', cmsKey: 'admin.nav.media', hint: '圖片與檔案' },
       { href: '/admin/ai-settings', label: 'AI 設定', cmsKey: 'admin.nav.ai_settings', hint: '客服 AI 回覆設定' },
       { href: '/admin/site-gate', label: '全站維修', cmsKey: 'admin.nav.site_gate', superAdminOnly: true, hint: '切換維修模式與開放' },
-      { href: '/admin/christmas', label: '聖誕預覽', cmsKey: 'admin.nav.christmas', superAdminOnly: true, hint: '揀選可見聖誕主題的管理員' },
+      { href: '/admin/christmas', label: '聖誕預覽', cmsKey: 'admin.nav.christmas', superAdminOnly: true, hint: '選擇可預覽聖誕主題的管理員' },
     ],
   },
   {
@@ -170,7 +170,7 @@ export const ADMIN_AREAS: AdminArea[] = [
       { href: '/admin/team', label: '管理員', cmsKey: 'admin.nav.team', superAdminOnly: true, hint: '邀請與角色' },
       { href: '/admin/payment-system', label: '支付系統', cmsKey: 'admin.nav.payment_system', hint: 'KPay / Stripe / PaymentX 切換與測試' },
       { href: '/admin/hidden-users', label: '隱藏帳戶', cmsKey: 'admin.nav.hidden_users', superAdminOnly: true, hint: '不計入統計的帳戶' },
-      { href: '/admin/wallet-beta', label: 'Apple Wallet 測試', cmsKey: 'admin.nav.wallet_beta', superAdminOnly: true, hint: '揀邊啲會員可以加入 Apple Wallet' },
+      { href: '/admin/wallet-beta', label: 'Apple Wallet 測試', cmsKey: 'admin.nav.wallet_beta', superAdminOnly: true, hint: '選擇可使用 Apple Wallet 的會員' },
       { href: '/admin/pilot', label: 'Space Pilot 巡場', cmsKey: 'admin.nav.pilot', hint: '兩間房實時比分、結束比賽、警報' },
       { href: '/admin/versions', label: '版本記錄', cmsKey: 'admin.nav.versions', hint: '各版本新增、更改與移除' },
       { href: '/admin/audit', label: '審計記錄', cmsKey: 'admin.nav.audit', hint: '後台操作記錄', menu: false },
