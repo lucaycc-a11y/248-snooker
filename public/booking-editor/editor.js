@@ -5,7 +5,7 @@ if (!customElements.get('space8-booking-editor')) {
       const lifetime=this.lifetime=new AbortController();
       root.textContent='正在載入預約時間表…';
       try {
-        const res=await fetch('/booking-editor/index.html?v=8.1.38',{signal:lifetime.signal});
+        const res=await fetch('/booking-editor/index.html?v=8.1.39',{signal:lifetime.signal});
         if(!res.ok) throw Error();
         const markup=await res.text();
         if(lifetime.signal.aborted)return;
@@ -119,6 +119,7 @@ function goDate(d){
   if (gap < 0 || gap > 6) S.week = d < addDays(now().date, 7) ? now().date : d;
 }
 function setTab(t){
+  resetLookup();
   Object.assign(S, { tab:t, sel:null, to:null, done:null, error:null, query:'' });
 
 }
@@ -304,11 +305,68 @@ function drawPanel(){
   P.querySelector('.bk-scroll').scrollTop = top;
 }
 
+let lookupTimer, lookupRequest, queryText='', memberOptions=[], selectedMember=null, lookupStatus='', highlighted=-1;
+function resetLookup(){
+  clearTimeout(lookupTimer);
+  lookupRequest?.abort();
+  lookupRequest=null;
+  queryText=''; lookupStatus=''; memberOptions=[]; selectedMember=null; highlighted=-1;
+  S.add.code='';
+}
+signal.addEventListener('abort',resetLookup,{once:true});
+function memberCard(m){
+  return `<strong>${esc(m.displayName||'未設定姓名')}</strong><span>${esc(m.memberCode)}</span>
+    <small>${esc([m.email,m.phone].filter(Boolean).join(' · '))}</small>`;
+}
+function optionsHTML(){
+  if(!memberOptions.length) return `<p class="bk-note" role="status">${esc(lookupStatus||'輸入至少兩個字，或電話末四位。')}</p>`;
+  return memberOptions.map((m,i)=>`<button type="button" class="customer" data-act="member" data-index="${i}" data-k="member${i}">${memberCard(m)}</button>`).join('');
+}
+function memberField(){
+  if(selectedMember) return `<div class="bk-field"><div class="bk-between"><b>已選會員</b><button class="bk-link" type="button" data-act="changeMember">重新選擇</button></div><div class="customer chosen">${memberCard(selectedMember)}</div></div>`;
+  return `<div class="bk-field"><label for="aCode">搜尋會員</label>
+    <input class="bk-in" type="search" id="aCode" data-k="aCode" placeholder="姓名、電話、電郵、會員碼或預約編號" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" aria-controls="matches" value="${esc(queryText)}">
+    <div id="matches" aria-live="polite">${optionsHTML()}</div></div>`;
+}
+function searchMembers(input){
+  resetLookup();
+  queryText=input.value;
+  const query=queryText.normalize('NFKC').trim();
+  const render=()=>{const list=$('#matches');if(list)list.innerHTML=optionsHTML();};
+  if(query.length<2){render();return;}
+  lookupStatus='正在搜尋會員…';render();
+  const request=lookupRequest=new AbortController();
+  lookupTimer=setTimeout(async()=>{
+    try{
+      const response=await fetch(endpoint+'/customers',{method:'POST',cache:'no-store',signal:request.signal,
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
+      if(!response.ok) throw Error();
+      const data=await response.json();
+      if(request.signal.aborted)return;
+      if(!Array.isArray(data.customers))throw Error();
+      memberOptions=data.customers.filter(c=>c.memberCode);
+      lookupStatus='找不到可預約的會員，請核對資料或改用其他關鍵字。';
+    }catch{
+      if(request.signal.aborted)return;
+      lookupStatus='未能搜尋會員，請稍後再試。';
+    }
+    render();
+  },240);
+}
+listen('keydown',e=>{
+  if(e.isComposing || !memberOptions.length || (e.target.id!=='aCode' && e.target.dataset.act!=='member'))return;
+  if(e.key!=='ArrowDown' && e.key!=='ArrowUp')return;
+  e.preventDefault();
+  highlighted=e.target.id==='aCode'?-1:Number(e.target.dataset.index);
+  const next=e.key==='ArrowDown'?highlighted+1:highlighted-1;
+  (next<0?$('#aCode'):$('[data-k="member'+Math.min(next,memberOptions.length-1)+'"]'))?.focus();
+});
+
 function drawAdd(wrap){
   const A = S.add;
   const starts = []; for (let h = OPEN; h < CLOSE; h++) if (isFree(A.room, S.date, h, A.len)) starts.push(h);
   if (A.start != null && !starts.includes(A.start)) A.start = null;
-  const codes = [...new Set(store.map(b => b.code).filter(Boolean))];
+
   wrap(`<h2>新增預約</h2>${errBox()}
     <div class="bk-field"><span>房間</span>${seg('room', [[1, '大房'], [2, '細房']], A.room)}</div>
     <div class="bk-two">
@@ -318,11 +376,11 @@ function drawAdd(wrap){
     <div class="bk-field"><span>時長</span>${seg('len', [1, 2, 3, 4].map(n => [n, n + ' 小時']), A.len)}</div>
     <div class="bk-field"><span>客人</span>${seg('type', [['member', '會員'], ['guest', '訪客，沒有會員碼']], A.type)}</div>
     ${A.type === 'member'
-      ? `<div class="bk-field"><label for="aCode">會員碼</label><input class="bk-in ${A.bad ? 'bad' : ''}" id="aCode" data-k="aCode" list="codes" placeholder="SPACE8-PRE-…" autocomplete="off" value="${esc(A.code)}"><datalist id="codes">${codes.map(c => `<option value="${esc(c)}">`).join('')}</datalist>${A.bad ? '<p class="bk-bad">請輸入有效會員碼。</p>' : ''}</div>`
+      ? memberField()
       : `<div class="bk-field"><label for="aGuest">訪客名稱（可不填）</label><input class="bk-in" id="aGuest" data-k="aGuest" value="${esc(A.guest)}"></div>`}
     <div class="bk-msg"><b>不收款，也不計${CREDIT}</b>需要收費的預約，請客人在網站自行預約。</div>
     ${A.start != null ? webPreview(null, { date:S.date, room:A.room, start:A.start, len:A.len }) : ''}`,
-    `<button type="button" class="bk-btn" data-act="doAdd" data-k="doAdd" ${A.start == null || S.busy ? 'disabled' : ''}>${S.busy ? '新增中…' : A.start == null ? '請先選擇時間' : `新增預約 ${span(A.start, A.len)}`}</button>`);
+    `<button type="button" class="bk-btn" data-act="doAdd" data-k="doAdd" ${A.start == null || (A.type==='member'&&!selectedMember) || S.busy ? 'disabled' : ''}>${S.busy ? '新增中…' : A.start == null ? '請先選擇時間' : A.type==='member'&&!selectedMember?'請先選擇會員': `新增預約 ${span(A.start, A.len)}`}</button>`);
 }
 
 function doneHTML(){
@@ -397,13 +455,14 @@ function doCancel(){
 }
 function doAdd(){
   const A = S.add, code = A.code.trim().toUpperCase();
-  A.bad = A.type === 'member' && !code;
-  if (A.bad){ draw(); $('#aCode').focus(); return; }
+  A.bad = A.type === 'member' && (!selectedMember || !code || selectedMember.memberCode.toUpperCase()!==code);
+  if (A.bad){ resetLookup(); draw(); $('#aCode').focus(); return; }
   const b = { date:S.date, room:A.room, start:A.start, len:A.len,  ...(A.type === 'member' ? { code } : { guest:A.guest.trim() }) };
   run(async () => {
     await save('add',null,{code:'',guest:'',...b,member:A.type==='member'});
-    S.done = { title:'已新增預約', who:who(b), msg:null, preview:webPreview(null, b).replace('會顯示', '現在顯示'),
+    S.done = { title:'已新增預約', who:who({...b,name:selectedMember?.displayName}), msg:null, preview:webPreview(null, b).replace('會顯示', '現在顯示'),
       rows:[['時段', `${dLabel(b.date)} ${ROOMS[b.room].name}<br>${span(b.start, b.len)}`], ['預約紀錄', '已新增'], ['收款', '沒有']] };
+    resetLookup();
     S.add = { room:A.room, start:null, len:1, type:'member', code:'', guest:'', bad:false };
   }, () => A.start = null);
 }
@@ -424,10 +483,17 @@ listen('click', e => {
     S.error = null;
     if (D.seg === 'action' && D.v==='move' && !S.to && edit.open){S.action='move';S.msg=null;dock();draw();$('#cal').scrollIntoView({block:'nearest'});return;}
     if (D.seg === 'action'){ S.action = D.v; S.msg = null; if (D.v === 'cancel') S.reason = S.to && toDiff() ? 'rebook' : 'ask'; }
-    else { S.add[D.seg] = D.seg === 'type' ? D.v : +D.v; S.add.bad = false; }
+    else { if(D.seg==='type' && S.add.type!==D.v)resetLookup(); S.add[D.seg] = D.seg === 'type' ? D.v : +D.v; S.add.bad = false; }
     return draw();
   }
   switch (D.act){
+    case 'member': {
+      const match=memberOptions[Number(D.index)];
+      if(!match || S.tab!=='add' || S.add.type!=='member')return;
+      resetLookup();selectedMember=match;S.add.code=match.memberCode;S.error=null;
+      drawPanel();$('[data-act="changeMember"]').focus({preventScroll:true});return;
+    }
+    case 'changeMember': resetLookup();S.error=null;drawPanel();$('#aCode').focus();return;
     case 'all': showAll=!showAll; return drawPanel();
     case 'choose': dock(); $('#cal').scrollIntoView({block:'nearest'}); return;
     case 'dismiss': return dismiss();
@@ -454,12 +520,13 @@ listen('click', e => {
   }
   draw();
 });
+listen('compositionend',e=>{if(e.target.id==='aCode'&&!S.busy)searchMembers(e.target);});
 listen('input', e => {
   const t = e.target;
   if (S.busy) return; if (t.id === 'find'){ S.query = t.value; $('#list').innerHTML = listHTML(); }
   
   if (t.id === 'msg') S.msg = t.value;
-  if (t.id === 'aCode') S.add.code = t.value;
+  if (t.id === 'aCode' && !e.isComposing) searchMembers(t);
   if (t.id === 'aGuest') S.add.guest = t.value;
 });
 listen('change', e => {
