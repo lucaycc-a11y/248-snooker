@@ -98,7 +98,7 @@ SECTIONS = [
     ]),
     dict(id='admin', title='Admin Dashboard', zh='管理後台', intro='Staff only. Screens use an empty demo account, so figures show zero.', pages=[
         page(i, t, zh, u, [text], ('desk',), badges) for i, t, zh, u, text, badges in [
-            ('a-home', 'Home', '首頁', '/admin', 'Use 按情況搜尋操作 to find a task by keyword. Review bookings, income and the room timeline.', ('beta',)),
+            ('a-home', 'Home', '首頁', '/admin', 'Use the top search for pages, bookings and members. Review bookings, income and the room timeline.', ('beta',)),
             ('a-today', 'Today', '今日', '/admin/today', "Today's bookings and room status; add a booking by hand.", ()),
             ('a-calendar', 'Calendar', '日曆', '/admin/calendar', 'Bookings by date.', ()),
             ('a-bookings', 'Bookings', '預約列表', '/admin/bookings', 'Select a booking card in 更改／取消預約, then 選擇新時段. 顯示測試預約 shows read-only test rows. Green slots keep the price. For amber slots, cancel with Credit and ask the member to rebook. In 新增預約, search by name, phone, email or code. Select and verify a member before confirming.', ('new', 'beta')),
