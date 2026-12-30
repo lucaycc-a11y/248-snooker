@@ -280,13 +280,19 @@ dialog.bk-dlg::backdrop{background:rgba(10,16,13,.5)}
  .bk-stats label{margin-left:0}.bk-stats{gap:5px}
  .bk-ver{margin:4px 0 0}.bk-head h1{display:block}
 }
+#matches{display:grid;gap:6px;min-width:0}
+.customer{display:grid;gap:2px;border-radius:12px;padding:10px 13px;background:var(--bg);border:1px solid var(--line);text-align:left;width:100%;min-width:0;overflow-wrap:anywhere}
+.customer strong{font-size:15px}
+.customer span,.customer small{font-size:13px;color:var(--ink-2)}
+.customer.chosen,button.customer:hover,button.customer:focus-visible{background:var(--green-soft);border-color:var(--green-line);color:var(--green-ink)}
+#matches .bk-note{font-size:13px;color:var(--ink-3)}
 </style>
 
     <main id="booking-edit">
       <div class="bk-head">
         <div>
           <h1 id="title">更改／取消預約</h1>
-          <div class="bk-ver"><span>v8.1.38 (test)</span><button id="sync" class="bk-link">載入中…</button></div>
+          <div class="bk-ver"><span>v8.1.39 (test)</span><button id="sync" class="bk-link">載入中…</button></div>
           <p id="subtitle"></p>
         </div>
         <div class="bk-tabs" role="tablist" aria-label="預約操作">

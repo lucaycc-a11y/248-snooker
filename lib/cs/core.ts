@@ -93,10 +93,11 @@ export async function findCustomers(raw: string): Promise<CsCustomer[]> {
   const s = db()
   const jobs: PromiseLike<{ data: unknown }>[] = [
     s.from('users').select(CUSTOMER_COLUMNS).eq('member_code', q.toUpperCase()).limit(5),
+    s.from('users').select(CUSTOMER_COLUMNS).ilike('member_code', `%${like}%`).limit(10),
     s.from('users').select(CUSTOMER_COLUMNS).ilike('email', `%${like}%`).limit(10),
     s.from('users').select(CUSTOMER_COLUMNS).ilike('display_name', `%${like}%`).limit(10),
   ]
-  if (digits.length >= 6) jobs.push(s.from('users').select(CUSTOMER_COLUMNS).ilike('phone', `%${digits}%`).limit(10))
+  if (digits.length >= 4 && /^[+()\d\s-]+$/.test(q)) jobs.push(s.from('users').select(CUSTOMER_COLUMNS).ilike('phone', `%${digits}%`).limit(10))
   const found = new Map<string, CsCustomer>()
   for (const r of await Promise.all(jobs)) {
     for (const row of (Array.isArray(r.data) ? r.data : []) as Row[]) found.set(String(row.id), toCustomer(row))
@@ -109,7 +110,15 @@ export async function findCustomers(raw: string): Promise<CsCustomer[]> {
       if (c) found.set(uid, c)
     }
   }
-  return [...found.values()].slice(0, 10)
+  const key = q.toLowerCase()
+  const rank = (c: CsCustomer) => {
+    const fields = [c.memberCode, c.email, c.displayName].map(v => v?.toLowerCase() ?? '')
+    const phone = c.phone?.replace(/\D/g, '') ?? ''
+    if (fields.includes(key) || (digits.length >= 8 && phone.endsWith(digits))) return 0
+    if (fields.some(v => v.startsWith(key)) || (digits.length >= 4 && phone.endsWith(digits))) return 1
+    return 2
+  }
+  return [...found.values()].sort((a,b) => rank(a)-rank(b)).slice(0, 10)
 }
 
 export async function addCaseNote(caseId: string, author: string, kind: CsNoteKind, body: string): Promise<void> {
