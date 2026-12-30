@@ -18,14 +18,16 @@ export const GET = withAdminSecurity(async req => {
   const week = new URL(req.url).searchParams.get('week') || today
   if (!validDate(week)) return fail('DATE',400)
   const until = new Date(Date.parse(week)+7*86400000).toISOString().slice(0,10)
-  const [orders, slots, maintenance, periods] = await Promise.all([
+  const [orders, slots, maintenance, periods, tests] = await Promise.all([
     db.from('bookings').select(fields).eq('status','confirmed').eq('is_test',false).gte('date',today).order('date').limit(1000),
     db.from('slots').select('id,date,start_time,duration_hours,table_number,status,locked_until').eq('is_test',false)
       .in('status',['booked','locked']).gte('date',week).lt('date',until),
     db.from('maintenance_log').select('date,start_time,end_time,table_number').gte('date',week).lt('date',until),
     loadPeriods(),
+    db.from('bookings').select('date,start_time,duration_hours,table_number,human_code')
+      .eq('is_test',true).eq('status','confirmed').gte('date',week).lt('date',until).order('start_time'),
   ])
-  if (!orders.data || !slots.data || !maintenance.data || !periods.length || orders.data.length>=1000 || slots.data.length>=1000 || maintenance.data.length>=1000) return fail('LOAD',503)
+  if (!tests.data || !orders.data || !slots.data || !maintenance.data || !periods.length || orders.data.length>=1000 || slots.data.length>=1000 || maintenance.data.length>=1000) return fail('LOAD',503)
   const ids = orders.data.map(b => b.id)
   const earned = new Map<string,number>()
   for (let offset=0; offset<ids.length; offset+=100) {
@@ -33,22 +35,30 @@ export const GET = withAdminSecurity(async req => {
     if (!points.data) return fail('LOAD',503)
     for (const p of points.data) earned.set(p.reference_id,(earned.get(p.reference_id) || 0)+Number(p.points))
   }
+  const names = new Map<string,string>()
+  const members = [...new Set(orders.data.map(b=>b.user_id).filter(Boolean))]
+  for (let offset=0;offset<members.length;offset+=100) {
+    const {data}=await db.from('users').select('id,display_name').in('id',members.slice(offset,offset+100))
+    for (const u of data ?? []) if (u.display_name) names.set(u.id,u.display_name)
+  }
   const booked = new Set(orders.data.map(b => b.slot_id))
   const blocks = slots.data.filter(s => !booked.has(s.id) && (s.status==='booked' || Date.parse(s.locked_until)>Date.now()))
-    .map(s => ({date:s.date,room:s.table_number,start:hour(s.start_time),len:Number(s.duration_hours)}))
+    .map(s => ({date:s.date,room:s.table_number,label:s.status==='locked'?'暫時保留':'已佔用',start:hour(s.start_time),len:Number(s.duration_hours)}))
   for (const m of maintenance.data) {
     const start = m.start_time ? hour(m.start_time) : 0
     const end = (m.end_time && hour(m.end_time)) || 24
-    for(const room of m.table_number ? [m.table_number] : [1,2]) blocks.push({date:m.date,room,start,len:end-start})
+    for(const room of m.table_number ? [m.table_number] : [1,2]) blocks.push({date:m.date,room,start,len:end-start,label:'維修'})
   }
   const rows = orders.data.map(b => ({
     id:b.id,date:b.date,start:hour(b.start_time),len:Number(b.duration_hours),room:b.table_number,
-    code:b.member_code,ref:b.human_code,guest:!b.user_id && b.admin_note?.startsWith('訪客：') ? b.admin_note.slice(3) : '',
+    name:names.get(b.user_id)??null,code:b.member_code,ref:b.human_code,guest:!b.user_id && b.admin_note?.startsWith('訪客：') ? b.admin_note.slice(3) : '',
     manual:!!b.is_free_booking && Number(b.total_price)===0 && !b.credit_discount,
     paid:Number(b.total_price),used:b.credit_discount,earned:earned.get(b.id)||0,revision:b.updated_at,
     total:Number(b.subtotal ?? Number(b.total_price)+b.promo_discount+b.credit_discount+b.points_discount),
   }))
-  return NextResponse.json({rows,blocks,periods},{headers:{'Cache-Control':'private, no-store'}})
+  return NextResponse.json({rows,blocks,periods,tests:tests.data.map(t=>({
+    date:t.date,room:t.table_number,start:hour(t.start_time),len:Number(t.duration_hours),ref:t.human_code
+  }))},{headers:{'Cache-Control':'private, no-store'}})
 })
 
 const reasons = {ask:'客人要求取消預約',venue:'因場地原因取消預約',rebook:'時段收費不同，取消後重新預約'}

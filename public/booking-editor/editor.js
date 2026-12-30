@@ -1,10 +1,57 @@
+if (!customElements.get('space8-booking-editor')) {
+  customElements.define('space8-booking-editor', class extends HTMLElement {
+    async connectedCallback(){
+      const root=this.shadowRoot || this.attachShadow({mode:'open'});
+      const lifetime=this.lifetime=new AbortController();
+      root.textContent='正在載入預約時間表…';
+      try {
+        const res=await fetch('/booking-editor/index.html?v=8.1.38',{signal:lifetime.signal});
+        if(!res.ok) throw Error();
+        const markup=await res.text();
+        if(lifetime.signal.aborted)return;
+        root.innerHTML=markup;
+        mountCalendar(this,root,lifetime.signal);
+      } catch {
+        if(!lifetime.signal.aborted) root.textContent='未能載入時間表，請重新整理。';
+      }
+    }
+    disconnectedCallback(){
+      this.lifetime?.abort();
+      this.shadowRoot?.replaceChildren();
+    }
+  });
+}
+function mountCalendar(host,root,signal){
 'use strict';
 const endpoint='/api/admin/bookings/editor';
 const CREDIT='積分', BOOK_URL='https://space8.com.hk/book';
 const ROOMS={1:{name:'大房',en:'Space Infinity'},2:{name:'細房',en:'Space Eternity'}};
 let store=[], blocks=[], rates=[], OPEN, CLOSE, ready=false, loadedWeek='', generation=0;
 const periodsFor=date=>rates.filter(p=>p.days==='all'||p.days===([0,6].includes(toUTC(date).getUTCDay())?'weekend':'weekday'));
-const $ = s => document.querySelector(s);
+const $ = s => root.querySelector(s);
+const listen=(event,handler)=>root.addEventListener(event,handler,{signal});
+const edit=$('#edit'), panel=$('#panel'), grid=$('.bk-grid');
+let tests=[],showTests=false, showAll=false;
+const narrow=()=>host.clientWidth<=960;
+const phase=b=>({past:'已結束',live:'進行中',next:b.manual?'後台新增':'已確認'})[status(b)];
+function dock(){
+  if(edit.open) edit.close();
+  grid.append(panel);
+}
+function showPanel(){
+  if(!ready || loadedWeek!==S.week) return;
+  $('#edit-title').textContent=S.done?'操作結果':S.tab==='add'?'新增預約':'預約詳情';
+  edit.append(panel);
+  if(!edit.open) edit.showModal();
+  edit.scrollTop=0;
+}
+function dismiss(){
+  dock();
+  if(S.done || S.tab==='add' || !S.to) setTab('change');
+  else Object.assign(S,{to:null,action:'move',msg:null,error:null});
+  draw();
+}
+edit.addEventListener('cancel',e=>{e.preventDefault();if(!S.busy)dismiss();});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const ico = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const hh = h => String(h).padStart(2, '0') + ':00';
@@ -41,8 +88,8 @@ function isFree(room, d, start, len, except){
   return true;
 }
 const diffOf = (b, start, date=S.date) => b.manual ? 0 : price(start, b.len,date) - b.total;     // 差價：後台新增的預約沒有收款，所以是 0
-const who = b => b.code || `訪客${b.guest ? ' ' + b.guest : ''}`;
-const shortWho = b => b.code ? b.code.replace('SPACE8-', '') : who(b);
+const who = b => b.name ? [b.name,b.code].filter(Boolean).join(' · ') : b.code || `訪客${b.guest ? ' ' + b.guest : ''}`;
+const shortWho = b => b.name || (b.code ? b.code.replace('SPACE8-', '') : who(b));
 
 /* ============================================================
    D. 狀態
@@ -100,13 +147,15 @@ function drawCal(){
 
   let g = '';
   periodsFor(S.date).forEach(p => g += `<div class="bk-period" style="grid-row:${p.from - OPEN + 1}/${p.to - OPEN + 1}"><b>${p.name}</b>$${p.rate}<span>連訂<br>$${p.linked}</span></div>`);
-  const col = r => matchMedia('(max-width:820px)').matches ? r + 1 : r + 2;
+  const col = r => narrow() ? r + 1 : r + 2;
   for (let h = OPEN; h < CLOSE; h++){
     g += `<div class="bk-hour" style="grid-row:${h - OPEN + 1}">${S.date === n.date && h === n.h && n.m < 20 || S.date === n.date && h === n.h + 1 && n.m > 40 ? '' : hh(h)}</div>`;
     for (const r of [1, 2]){
       const pos = `style="grid-row:${h - OPEN + 1};grid-column:${col(r)}"`, at = `data-room="${r}" data-h="${h}" data-k="c${r}-${h}"`;
       const label = `${ROOMS[r].name} ${hh(h)}`;
       const past = isPast(S.date, h) ? 'past' : '';
+      const block=blocks.find(x=>x.date===S.date&&x.room===r&&x.start<h+1&&x.start+x.len>h);
+      if(block){ g+=`<div class="bk-cell no blocked" ${pos}>${esc(block.label||'已佔用')}</div>`; continue; }
       if (moving){
         const same = S.date === b.date && r === b.room && h === b.start;
         if (!same && isFree(r, S.date, h, b.len, b.id)){
@@ -128,7 +177,7 @@ function drawCal(){
     let cls = st === 'past' ? 'past' : (b && !me && !S.done ? 'dim' : '');
     if (me) cls = S.action === 'cancel' ? 'kill' : S.to ? 'from' : 'sel';
     if (me && moving && !S.to) cls = 'from';
-    const tag = me && moving ? '原時段' : st === 'live' ? '進行中' : x.manual ? (x.len === 1 ? '後台' : '後台新增') : '';
+    const tag = me && moving ? '原時段' : phase(x);
     g += `<button type="button" class="bk-ev r${x.room} ${x.len === 1 ? 'one' : ''} ${cls}" style="grid-row:${x.start - OPEN + 1}/span ${x.len};grid-column:${col(x.room)}" data-act="pick" data-id="${x.id}" data-k="e${x.id}" ${st === 'past' ? 'disabled title="已完結"' : ''} aria-label="${ROOMS[x.room].name} ${span(x.start, x.len)} ${esc(who(x))}"><b>${span(x.start, x.len)}</b>${cls === 'from' ? '' : `<span>${esc(shortWho(x))}</span>`}${tag ? `<em class="tag">${tag}</em>` : ''}</button>`;
   });
   // 新時段
@@ -139,6 +188,8 @@ function drawCal(){
   if (S.date === n.date && n.h >= OPEN)
     g += `<div class="bk-now" style="top:calc(var(--row) * ${(n.h - OPEN + n.m / 60).toFixed(3)})"><span>${String(n.h).padStart(2, '0')}:${String(n.m).padStart(2, '0')}</span></div>`;
 
+  const dayRows=store.filter(x=>x.date===S.date);
+  const trial=tests.filter(x=>x.date===S.date);
   $('#cal').innerHTML = `
     <div class="bk-bar">
       <button type="button" class="bk-sq" data-act="prev" data-k="prev" aria-label="前一天" ${S.date <= n.date ? 'disabled' : ''}>${ico('prev')}</button>
@@ -148,6 +199,10 @@ function drawCal(){
       ${moving ? '<div class="bk-key"><span><i class="g"></i>收費相同，可直接更改</span><span><i class="a"></i>有差價</span></div>' : ''}
     </div>
     <div class="bk-week">${days}</div>
+    <div class="bk-stats"><strong>${dayRows.length ? '正式預約 '+dayRows.length+' 筆' : '當日沒有正式預約'}</strong>
+      <span>進行中 ${dayRows.filter(x=>status(x)==='live').length} · 即將開始 ${dayRows.filter(x=>status(x)==='next').length}</span>
+      <label><input type="checkbox" id="tests" data-k="tests" ${showTests?'checked':''}> 顯示測試預約（${trial.length}）</label></div>
+    ${showTests? `<div class="bk-tests"><b>測試預約 · 只供查看，不佔用正式時段</b>${trial.length?trial.map(x=>`<div>${ROOMS[x.room].name} · ${span(x.start,x.len)} · ${esc(x.ref||'測試')}</div>`).join(''):'<div>當日沒有測試預約</div>'}</div>`:''}
     <div class="bk-rooms">${room(1)}${room(2)}</div>
     <div class="bk-day" style="grid-template-rows:repeat(${CLOSE-OPEN},var(--row))">${g}</div>`;
 }
@@ -176,7 +231,7 @@ function pickCard(b){
     <button type="button" class="x" data-act="clear" data-k="clear" aria-label="取消選擇">${ico('x')}</button>
     <div class="d">${dLabel(b.date)} ${ROOMS[b.room].name}</div>
     <div class="t">${span(b.start, b.len)}</div>
-    <div class="c">${esc(who(b))}</div>
+    <div class="c">${esc(who(b))}</div><div>${esc(b.ref)} · ${phase(b)}</div>
     <dl><div><dt>已付</dt><dd>${b.manual ? '後台新增，沒有收款' : hk(b.paid)}</dd></div>${b.manual ? '' : `<div><dt>所賺積分</dt><dd>+${b.earned}</dd></div>`}${b.used ? `<div><dt>已用 Credit</dt><dd>−${b.used}</dd></div>` : ''}</dl>
   </div>`;
 }
@@ -203,10 +258,10 @@ function listHTML(){
     .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start || a.room - b.room);
   if (!rows.length) return `<p class="bk-note">${q ? `找不到「${esc(S.query)}」今日或之後的預約。` : '今日或之後沒有預約。'}</p>`;
   let last = '';
-  return `<ul class="bk-list">${rows.map(b => {
+  return `<ul class="bk-list">${rows.slice(0,showAll ? rows.length : 8).map(b => {
     const head = b.date !== last ? `<h4>${b.date === now().date ? '今日 ' : ''}${dLabel(b.date)}</h4>` : ''; last = b.date;
-    return `<li class="r${b.room}">${head}<button type="button" data-act="pick" data-id="${b.id}" data-k="l${b.id}"><i></i><span><b>${span(b.start, b.len)}</b><span>${esc(who(b))}</span></span><em>${ROOMS[b.room].name}</em></button></li>`;
-  }).join('')}</ul>`;
+    return `<li class="r${b.room}">${head}<button type="button" data-act="pick" data-id="${b.id}" data-k="l${b.id}"><i></i><span><b>${span(b.start, b.len)}</b><span>${esc(who(b))}</span></span><em>${ROOMS[b.room].name} · ${phase(b)}</em></button></li>`;
+  }).join('')}</ul>${rows.length>8?`<button class="bk-link" data-act="all">${showAll?'收起':'查看全部 '+rows.length+' 筆'}</button>`:''}`;
 }
 
 function drawPanel(){
@@ -218,7 +273,7 @@ function drawPanel(){
   if (S.tab === 'add') return drawAdd(wrap), P.querySelector('.bk-scroll').scrollTop = top;
 
   if (!b) return wrap(errBox()+`<div><h2>選擇預約</h2><p class="bk-note">按時間表上的預約，或在這裡搜尋。</p></div>
-    <input class="bk-in" id="find" data-k="find" type="search" placeholder="搜尋會員碼、預約編號或訪客名稱" aria-label="搜尋會員碼" value="${esc(S.query)}">
+    <input class="bk-in" id="find" data-k="find" type="search" placeholder="搜尋姓名、會員碼或預約編號" aria-label="搜尋會員碼" value="${esc(S.query)}">
     <div id="list">${listHTML()}</div>`);
 
   const live = status(b) === 'live';
@@ -228,7 +283,7 @@ function drawPanel(){
 
   if (S.action === 'move'){
     if (!S.to) return wrap(pickCard(b) + tabs + errBox() + `<div class="bk-msg"><b>在時間表選擇新時段</b>時長維持 ${b.len} 小時，可以轉日期或轉房。${b.manual ? '' : `<br>綠色時段收費相同，可直接更改，${CREDIT}不變。黃色時段有差價，要先取消再由客人重新預約。`}</div>`,
-      `<button type="button" class="bk-btn" disabled>確認更改</button>`);
+      `<button type="button" class="bk-btn" data-act="choose">選擇新時段</button>`);
     const df = toDiff(), np = price(S.to.start, b.len);
     const where = row('新時段', `${dLabel(S.to.date)} ${ROOMS[S.to.room].name}<br>${span(S.to.start, b.len)}`);
     if (df) return wrap(pickCard(b) + tabs + errBox() + `<dl class="bk-rows">${where}${row('原收費', hk(b.total))}${row('新收費', hk(np))}${row('差價', signed(df).replace(/([+−])/, '$1HK$'), 'big amber')}</dl>
@@ -282,18 +337,20 @@ function doneHTML(){
    G. 操作
    ============================================================ */
 function draw(){
-  const k = document.activeElement?.dataset?.k;
+  const k = root.activeElement?.dataset?.k;
   const add = S.tab === 'add';
   $('#title').textContent = add ? '新增預約' : '更改／取消預約';
-  document.title = $('#title').textContent + '｜SPACE8 後台';
+
   $('#subtitle').textContent = add ? '預約確認後，網站會同步顯示已佔用的時段。' : '選擇預約，再選擇新時段。同價可直接更改，有差價請取消後重新預約。';
-  document.querySelectorAll('[data-tab]:not(.rbtn)').forEach(t => { const on = t.dataset.tab === S.tab; t.classList.toggle('on', on); if (t.role === 'tab') t.setAttribute('aria-selected', on); });
+  root.querySelectorAll('[data-tab]:not(.rbtn)').forEach(t => { const on = t.dataset.tab === S.tab; t.classList.toggle('on', on); if (t.role === 'tab') t.setAttribute('aria-selected', on); });
   if (loadedWeek !== S.week) { void refresh(); return; }
+  if(edit.open && !S.done && !cur() && S.tab!=='add') dock();
   drawCal(); drawPanel();
-  if (k) document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll:true });
+  if(edit.open) $('#edit-title').textContent=S.done?'操作結果':S.tab==='add'?'新增預約':'預約詳情';
+  if (k) root.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll:true });
 }
-const narrow = () => matchMedia('(max-width:820px)').matches;
-const showPanel = () => narrow() && $('#panel').scrollIntoView({ block:'start', behavior:'smooth' });
+
+
 const slotErr = ['這個時段剛剛被預約', '請在時間表選擇另一個時段。'];
 const otherErr = ['未能確認結果', '請重新整理並核對預約，切勿重複提交。'];
 const notifyRow = on => ['站內通知', on ? '已發送' : '<span class="dash">沒有發送</span>'];
@@ -308,7 +365,9 @@ async function run(fn, onErr){
     if(!errors[e.code] || e.code==='STALE') {S.sel=null; S.to=null;}
   }
   S.busy=false;
+  if (signal.aborted) return;
   await refresh();
+  if (S.done && ready) showPanel();
 }
 function doMove(){
   const b = cur(), from = { ...b }, to = { ...S.to }, msg = S.msg ?? moveMsg(b), notify = S.notify && !!b.code;
@@ -355,23 +414,30 @@ async function copy(text, btn){
   const old = btn.textContent; btn.textContent = ok ? '已複製' : '未能複製，請手動選取'; setTimeout(() => btn.isConnected && (btn.textContent = old), 1600);
 }
 
-document.addEventListener('click', e => {
+listen('click', e => {
   const t = e.target.closest('[data-tab],[data-day],[data-seg],[data-act]');
   if (!t || t.disabled || S.busy || !ready) return;
   const D = t.dataset;
-  if (D.tab){ setTab(D.tab); return draw(); }
+  if (D.tab){ setTab(D.tab); draw(); if(D.tab==='add') showPanel(); return; }
   if (D.day){ S.done && (S.done = null, S.sel = null, S.to = null); goDate(D.day); return draw(); }
   if (D.seg){
     S.error = null;
+    if (D.seg === 'action' && D.v==='move' && !S.to && edit.open){S.action='move';S.msg=null;dock();draw();$('#cal').scrollIntoView({block:'nearest'});return;}
     if (D.seg === 'action'){ S.action = D.v; S.msg = null; if (D.v === 'cancel') S.reason = S.to && toDiff() ? 'rebook' : 'ask'; }
     else { S.add[D.seg] = D.seg === 'type' ? D.v : +D.v; S.add.bad = false; }
     return draw();
   }
   switch (D.act){
+    case 'all': showAll=!showAll; return drawPanel();
+    case 'choose': dock(); $('#cal').scrollIntoView({block:'nearest'}); return;
+    case 'dismiss': return dismiss();
     case 'prev': goDate(addDays(S.date, -1)); break;
     case 'next': goDate(addDays(S.date, 1)); break;
     case 'today': goDate(now().date); break;
-    case 'pick': select(D.id); draw(); return S.action === 'cancel' ? showPanel() : narrow() && $('#cal').scrollIntoView({ block:'start', behavior:'smooth' });   // 手機：選了預約後先回到時間表揀新時段
+    case 'pick':
+      select(D.id);
+      if(S.week!==loadedWeek) { refresh().then(()=>{if(S.sel===D.id)showPanel();}); return; }
+      draw(); return showPanel();
     case 'clear': Object.assign(S, { sel:null, to:null, error:null }); break;
     case 'to': S.to = { date:S.date, room:+D.room, start:+D.h }; S.msg = null; S.error = null; draw(); return showPanel();
     case 'add': if (S.tab !== 'add') setTab('add'); S.done = null; S.error = null; Object.assign(S.add, { room:+D.room, start:+D.h }); draw(); return showPanel();
@@ -383,12 +449,12 @@ document.addEventListener('click', e => {
     case 'doAdd': return doAdd();
     case 'copy': return copy($('#msg').value, t);
     case 'copyDone': return copy(S.done.msg, t);
-    case 'finish': Object.assign(S, { done:null, sel:null, to:null, query:'' }); break;
+    case 'finish': dock(); setTab('change'); break;
     default: return;
   }
   draw();
 });
-document.addEventListener('input', e => {
+listen('input', e => {
   const t = e.target;
   if (S.busy) return; if (t.id === 'find'){ S.query = t.value; $('#list').innerHTML = listHTML(); }
   
@@ -396,14 +462,15 @@ document.addEventListener('input', e => {
   if (t.id === 'aCode') S.add.code = t.value;
   if (t.id === 'aGuest') S.add.guest = t.value;
 });
-document.addEventListener('change', e => {
+listen('change', e => {
   const t = e.target;
+  if (t.id === 'tests'){showTests=t.checked;drawCal();return;}
   if (t.id === 'notify') S.notify = t.checked;
   if (t.id === 'reason'){ S.reason = t.value; S.msg = null; draw(); }
   if (t.id === 'aDate' && /^\d{4}-\d{2}-\d{2}$/.test(t.value) && t.value >= now().date){ goDate(t.value); draw(); }
   if (t.id === 'aStart'){ S.add.start = t.value === '' ? null : +t.value; draw(); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').open && S.sel && !S.busy){ Object.assign(S, { sel:null, to:null, error:null }); draw(); } });
+listen('keydown', e => { if (e.key === 'Escape' && !edit.open && !$('#dlg').open && S.sel && !S.busy){ Object.assign(S, { sel:null, to:null, error:null }); draw(); } });
 const errors={
   SLOT_TAKEN:slotErr, STALE:['原預約已更改','請重新選擇預約。'], PRICE_CHANGED:['時段收費已變更','請重新核對差額。'],
   INVALID_SLOT:['時段無效','請選擇尚未開始的完整時段。'], MEMBER:['無法核對會員','請檢查會員碼及帳戶狀態。'],
@@ -411,9 +478,9 @@ const errors={
   MESSAGE:['通知內容不正確','請輸入 1 至 1500 個字。']
 };
 async function save(action,b,fields){
-  if(!ready) throw Error();
+  if(!ready || signal.aborted) throw Error();
   generation++;
-  $('.bk-grid').inert=true;
+  panel.inert=true; $('.bk-grid').inert=true;
   const original=b?{id:b.id,revision:b.revision,oldDate:b.date,oldStart:b.start,oldRoom:b.room,len:b.len,paid:b.paid,used:b.used}:{};
   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...original,...fields})});
   const data=await res.json();
@@ -421,21 +488,21 @@ async function save(action,b,fields){
   return data;
 }
 async function refresh(){
-  if(S.busy || $('#dlg').open) return;
+  if(signal.aborted || S.busy || $('#dlg').open) return;
   const tick=++generation,week=S.week;
-  if(week!==loadedWeek) { ready=false; $('.bk-grid').inert=true; }
+  if(week!==loadedWeek) { ready=false; panel.inert=true; $('.bk-grid').inert=true; }
   $('#sync').textContent='更新中…';
   try{
     const res=await fetch(endpoint+'?week='+encodeURIComponent(week),{cache:'no-store'});
     if(!res.ok) throw Error();
     const data=await res.json();
-    if(generation!==tick || S.busy || $('#dlg').open)return;
+    if(signal.aborted || generation!==tick || S.busy || $('#dlg').open)return;
     const selected=cur();
     const current=selected && data.rows.find(x=>x.id===selected.id);
     if(selected && !S.done && (!current || current.revision!==selected.revision || current.date!==selected.date || current.start!==selected.start || current.room!==selected.room || current.paid!==selected.paid || current.used!==selected.used || current.len!==selected.len)){
       Object.assign(S,{sel:null,to:null,error:errors.STALE});
     }
-    store=data.rows; blocks=data.blocks;
+    tests=data.tests||[]; store=data.rows; blocks=data.blocks;
     rates=data.periods.map(p=>({days:p.days,name:({morning:'上午',afternoon:'下午',evening:'黃金',latenight:'深夜'})[p.id]||'時段',
       from:Number(p.start.slice(0,2)),to:Number(p.end.slice(0,2))||24,rate:Number(p.rate),linked:Number(p.comboRate??p.rate),min:p.comboMinHours??Infinity}));
     OPEN=Math.min(...rates.map(p=>p.from));CLOSE=Math.max(...rates.map(p=>p.to));
@@ -445,15 +512,15 @@ async function refresh(){
     loadedWeek=week;ready=true;
     $('#warning').textContent='';
     $('#sync').textContent='更新於 '+new Date().toLocaleTimeString('zh-HK',{timeZone:'Asia/Hong_Kong',hour12:false})+' ↻';
-    $('.bk-grid').inert=false;
-    const focused=document.activeElement, range=focused.matches('textarea,input[type=search],input:not([type])')?[focused.selectionStart,focused.selectionEnd]:null;
+    panel.inert=false; $('.bk-grid').inert=false;
+    const focused=root.activeElement, range=focused?.matches('textarea,input[type=search],input:not([type])')?[focused.selectionStart,focused.selectionEnd]:null;
     const scroll=$('.bk-scroll')?.scrollTop;
     draw();
-    if(range)document.activeElement.setSelectionRange?.(...range);
+    if(range)root.activeElement?.setSelectionRange?.(...range);
     if(scroll && $('.bk-scroll'))$('.bk-scroll').scrollTop=scroll;
   }catch{
-    if(generation!==tick)return;
-    ready=false;$('.bk-grid').inert=true;
+    if(signal.aborted || generation!==tick)return;
+    ready=false;dock();$('.bk-grid').inert=true;
     if(S.done)drawPanel();
     $('#warning').textContent='未能載入最新預約，操作已暫停。請檢查登入狀態並重新整理。';
     $('#sync').textContent='重新整理';
@@ -461,13 +528,18 @@ async function refresh(){
 }
 $('#sync').onclick=()=>refresh();
 S.date=S.week=now().date;
-matchMedia('(max-width:820px)').addEventListener('change',()=>{if(ready)draw();});
-setInterval(()=>{if(!document.hidden)void refresh();},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
+let small=narrow();
+const resize=new ResizeObserver(()=>{
+  if(small!==narrow()){small=narrow(); if(ready) drawCal();}
+});
+resize.observe(host);
+const page=document.documentElement;
+const theme=()=>{host.dataset.theme=(page.dataset.theme==='dark'||page.classList.contains('dark')||page.dataset.adminTheme==='dark')?'dark':'light';};
+theme();
+const observer=new MutationObserver(theme);
+observer.observe(page,{attributes:true,attributeFilter:['class','data-theme','data-admin-theme']});
+const timer=setInterval(()=>{if(!document.hidden)void refresh();},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();},{signal});
+signal.addEventListener('abort',()=>{resize.disconnect();observer.disconnect();clearInterval(timer);},{once:true});
 void refresh();
-if (window.parent !== window) {
-  const root=window.parent.document.documentElement;
-  const theme=()=>{ document.documentElement.dataset.theme=(root.dataset.theme==='dark'||root.classList.contains('dark')||root.dataset.adminTheme==='dark')?'dark':'light'; };
-  theme();
-  new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['class','data-theme','data-admin-theme']});
 }
