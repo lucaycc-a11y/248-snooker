@@ -112,12 +112,13 @@ it("keeps expiry separate from wrong codes and allows returning", async () => {
 })
 
 it.each(["back", "typing"])("discards late SMS after %s", async action => {
-  const pending = Promise.withResolvers<{ code: string }>()
+  let deliver!: (sms: { code: string }) => void
+  const pending = new Promise<{ code: string }>(resolve => { deliver = resolve })
   vi.stubGlobal("OTPCredential", class {})
-  vi.stubGlobal("navigator", { credentials: { get: () => pending.promise } })
+  vi.stubGlobal("navigator", { credentials: { get: () => pending } })
   await start("91234567")
   if (action === "back") await click("back")
   else await fill("1")
-  await act(async () => { pending.resolve({ code: "234567" }) })
+  await act(async () => { deliver({ code: "234567" }) })
   expect(verifyOtp).not.toHaveBeenCalled()
 })

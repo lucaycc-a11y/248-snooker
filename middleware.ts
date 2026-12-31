@@ -17,6 +17,12 @@ const LOCALIZED_ROOTS = ['book', 'pricing', 'about', 'faq', 'legal', 'terms', 'p
 // Routes that must never be rewritten by intl middleware.
 const BYPASS_PREFIXES = ['/api', '/auth', '/admin', '/member', '/pay', '/login', '/reset-password', '/maintenance', '/coming-soon', '/style-guide-preview']
 
+// Non-localized, single-segment pages outside BYPASS_PREFIXES. Unknown
+// single segments would otherwise stream the [locale] home shell with 200.
+const ROOT_PAGES = new Set([
+  '404-test', 'admin-shell-preview', 'cam', 'extend', 'hero-preview', 'join', 'uat-gate',
+])
+
 // Routes the site gate never blocks: admin (needs to reach the toggle even
 // while gated), the API (the gate's own verify/waitlist endpoints live here,
 // plus webhooks/auth callbacks that must always work), and the gate's own
@@ -396,6 +402,11 @@ export async function middleware(request: NextRequest) {
   // one-time refresh token). Localized public pages don't touch auth, so they go
   // straight to the intl rewrite and never pay the refresh cost.
   if (!isLocalized(request.nextUrl.pathname)) {
+    if (segments.length === 1 && !ROOT_PAGES.has(segments[0]) && !BYPASS_PREFIXES.includes(request.nextUrl.pathname)) {
+      const target = request.nextUrl.clone()
+      target.pathname = '/404-test'
+      return NextResponse.rewrite(target, { status: 404, headers: { 'X-Robots-Tag': 'noindex' } })
+    }
     const response = await updateSession(request)
 
     // Password gate: authenticated users without a password are redirected to

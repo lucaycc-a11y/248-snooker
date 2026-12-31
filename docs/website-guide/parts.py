@@ -105,7 +105,7 @@ BOXES = {
         B(153, 335, 707, 508, 'Document body', '條款內文', 'Title, important notice and numbered clauses.'),
     ],
     '404': [
-        B(284, 126, 566, 253, 'Error code with 8-ball', '8 號球錯誤代碼', 'Tap the 8-ball to try the scoreboard without signing in.'),
+        B(284, 126, 566, 253, 'HTTP 404 with 8-ball', '8 號球錯誤代碼', 'Tap the 8-ball to try the scoreboard without signing in.'),
         B(378, 285, 482, 310, 'Hint pill', '提示膠囊標籤', 'Invites you to tap the ball.'),
         B(300, 322, 560, 363, 'Message', '提示文字', 'Explains the page does not exist.'),
         B(339, 384, 426, 415, 'Primary button', '主要按鈕', 'Book now.'),
@@ -118,7 +118,7 @@ BOXES = {
         B(14, 376, 140, 396, 'Enlarge QR link', '放大 QR 碼連結', 'Show the QR full screen for the door.'),
         B(16, 493, 374, 538, 'Venue address row', '場地地址列', 'Floor and unit; tap for the address and map.'),
         B(2, 563, 389, 783, 'Shortcut tiles', '功能方格', 'Help, Space Pilot, Space Pts, Inbox.'),
-        B(16, 795, 374, 842, 'Guide banner', '指南橫幅', 'Opens the Public Space Pilot user guide.'),
+        B(16, 795, 374, 842, 'Guide banner', '指南橫幅', 'Opens the public Space Pilot user guide.'),
     ],
     'm-history': [
         B(0, 0, 390, 60, 'Top bar', '頂部列', 'Back button and page title.'),
