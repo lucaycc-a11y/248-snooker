@@ -9,7 +9,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // POST /api/auth/send-email-otp  { email }
 // Sends an email OTP via Supabase's native email provider (mirrors send-otp for
-// SMS): max 3 sends per email / 15 min, plus a looser per-IP cap. shouldCreateUser
+// SMS): max 10 sends per email / 3 min, plus a looser per-IP cap. shouldCreateUser
 // is explicit true so a first-time email user gets an account, same as SMS.
 export async function POST(req: Request) {
   try {
@@ -19,8 +19,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'email_invalid' }, { status: 422 })
     }
 
-    const okEmail = await rateLimit('auth_otp_email', email, 3, 15 * 60)
-    const okIp = await rateLimit('auth_otp_ip', `ip:${clientIp(req)}`, 10, 15 * 60)
+    const okEmail = await rateLimit('auth_otp_email', email, 10, 3 * 60)
+    const okIp = await rateLimit('auth_login_email_ip', `ip:${clientIp(req)}`, 15, 3 * 60)
     if (!okEmail || !okIp) {
       return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
     }

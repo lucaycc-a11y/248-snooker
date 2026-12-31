@@ -158,7 +158,7 @@ export function mapSupabaseVerifyError(
   const msg = error.message.toLowerCase()
 
   // Rate limiting during verification
-  if (msg.includes('rate limit') || msg.includes('too many')) {
+  if (error.status === 429 || msg.includes('rate limit') || msg.includes('too many')) {
     return {
       type: 'rate_limited',
       message: t('err_rate_limited'),
@@ -167,8 +167,8 @@ export function mapSupabaseVerifyError(
     }
   }
 
-  // Token expired
-  if (msg.includes('expired') || msg.includes('expir')) {
+  // Supabase also returns "Token has expired or is invalid" for a typo.
+  if (msg.includes('expir') && !msg.includes('invalid')) {
     return {
       type: 'expired',
       message: t('err_otp_expired'),

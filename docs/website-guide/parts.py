@@ -89,7 +89,7 @@ BOXES = {
     'login': [
         B(361, 128, 504, 202, 'Brand header', '品牌標題', 'Logo and page title.'),
         B(324, 219, 536, 311, 'Social sign-in buttons', '第三方登入按鈕', 'Continue with Apple or Google.'),
-        B(324, 321, 536, 355, 'E-mail / phone button', '電郵或手機登入按鈕', 'Sign in with a code or password.'),
+        B(324, 321, 536, 355, 'E-mail / phone button', '電郵或手機登入按鈕', 'Use a password or a six-digit code. On supported devices, select the suggested code to fill it in.'),
         B(355, 363, 505, 406, 'Help and consent text', '輔助及同意文字', 'Password sign-in link and terms.'),
     ],
     'faq': [

@@ -71,10 +71,11 @@ export function OtpInput({
   }
 
   const handleChange = (index: number, raw: string) => {
-    // Mobile browsers may put the entire SMS code into the first field despite
-    // maxLength=1. Distribute it before the single-character path truncates it.
+    // AutoFill may replace the focused slot after the user has started typing.
     if (raw.length > 1) {
-      setCode(index, raw)
+      const digits = raw.replace(/\D/g, "")
+      if (digits.length >= length) setCode(0, digits.slice(-length))
+      else setCode(index, digits)
       return
     }
     setDigit(index, raw.replace(/\D/g, "").slice(-1))
@@ -118,8 +119,8 @@ export function OtpInput({
           }}
           inputMode="numeric"
           pattern="[0-9]*"
-          autoComplete={index === 0 ? "one-time-code" : "off"}
-          maxLength={length}
+          autoComplete="one-time-code"
+          maxLength={length + 1}
           disabled={disabled}
           aria-label={digitLabel(index)}
           aria-describedby={ariaDescribedBy}

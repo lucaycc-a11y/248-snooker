@@ -77,6 +77,7 @@
     "err_otp_expired": "Code expired. Request a new one.",
     "err_otp_wrong": "Incorrect code. {count} attempts left.",
     "err_otp_locked": "Too many incorrect attempts. Start again.",
+    "err_otp_pause": "Too many incorrect attempts. Request a new code when the countdown ends.",
     "email_placeholder": "Email address",
     "email_continue": "Continue with email",
     "otp_subtitle_email": "We sent a 6-digit code to {email}",

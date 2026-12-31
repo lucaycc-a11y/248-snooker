@@ -77,6 +77,7 @@
     "err_otp_expired": "驗證碼已過期，請重新獲取。",
     "err_otp_wrong": "驗證碼不正確，還剩 {count} 次機會。",
     "err_otp_locked": "錯誤次數過多，請重新開始。",
+    "err_otp_pause": "輸入錯誤次數過多，請待倒數結束後重新索取驗證碼。",
     "email_placeholder": "電郵地址",
     "email_continue": "以電郵繼續",
     "otp_subtitle_email": "我們已傳送 6 位數驗證碼至 {email}",

@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ChevronLeft } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -24,7 +24,9 @@ import { QRGuideModal } from "./QRGuideModal"
 const GREEN = "#22c55e"
 const OTP_LENGTH = 6
 const RESEND_COOLDOWN = 30
-const MAX_OTP_ATTEMPTS = 3
+const MAX_OTP_ATTEMPTS = 10
+const MAX_SENDS = 10
+const PAUSE_SECONDS = 180
 const EASE = [0.16, 1, 0.3, 1] as const
 
 type Phase = "methods" | "identify" | "otp" | "profile" | "signup" | "signupPhone" | "signupEmail" | "contact" | "password"
@@ -85,7 +87,8 @@ export function AuthCard({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [attemptsLeft, setAttemptsLeft] = useState(MAX_OTP_ATTEMPTS)
-  const [cooldown, setCooldown] = useState(0)
+  const [sendHistory, setSendHistory] = useState(() => new Map<string, { count: number; until: number }>())
+  const [now, setNow] = useState(0)
   const [otpExpiresAt, setOtpExpiresAt] = useState<string | null>(null)
   const [prefill, setPrefill] = useState<Prefill>({ name: "", email: "", phone: "", phoneVerified: false })
   // True until the mount-time session check resolves — avoids flashing the method
@@ -102,12 +105,28 @@ export function AuthCard({
   const [verifiedPhone, setVerifiedPhone] = useState<string | undefined>(undefined)
   const [missingContact, setMissingContact] = useState<"phone" | "email" | undefined>(undefined)
 
-  // Resend cooldown ticker.
+  // Keep the pause when going back, without blocking a different address.
+  const destination = contact.includes("@") ? contact.trim().toLowerCase() : normalizeHkPhone(contact) ?? ""
+  const until = sendHistory.get(destination)?.until ?? 0
+  const cooldown = Math.max(0, Math.ceil((until - now) / 1000))
+  const cooling = cooldown > 0
   useEffect(() => {
-    if (cooldown <= 0) return
-    const id = setInterval(() => setCooldown((c) => Math.max(0, c - 1)), 1000)
-    return () => clearInterval(id)
-  }, [cooldown])
+    if (!cooling) return
+    const id = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [cooling])
+
+  function pauseSending(seconds: number, count = sendHistory.get(destination)?.count ?? 0) {
+    const time = Date.now()
+    setSendHistory(previous => new Map(previous).set(destination, { count, until: time + seconds * 1000 }))
+    setNow(time)
+  }
+
+  function recordSend() {
+    const count = (sendHistory.get(destination)?.count ?? 0) + 1
+    if (count >= MAX_SENDS) pauseSending(PAUSE_SECONDS, 0)
+    else pauseSending(RESEND_COOLDOWN, count)
+  }
 
   // On mount: if a session already exists (returning from a Google redirect, or a
   // logged-in user reaching the login step), resolve straight to the profile gate
@@ -260,7 +279,7 @@ export function AuthCard({
       }
       setSignupId(typeof j.signupId === "string" ? j.signupId : "")
       setPhone(normalized); setEmail(signupEmail.trim())
-      setOtp([]); setOtpStatus("input"); setAttemptsLeft(MAX_OTP_ATTEMPTS); setCooldown(RESEND_COOLDOWN)
+      setOtp([]); setOtpStatus("input"); setAttemptsLeft(MAX_OTP_ATTEMPTS)
       setOtpChannel("email")
       setPhase("signupEmail")
     } catch { setError(t("err_network")) }
@@ -288,7 +307,7 @@ export function AuthCard({
         setOtpStatus("failure"); setBusy(false); return
       }
       setSignupMessageId(j.messageId); setMessageId(j.messageId)
-      setOtpStatus("input"); setOtp([]); setCooldown(RESEND_COOLDOWN)
+      setOtpStatus("input"); setOtp([])
       setOtpChannel("sms"); setOtpDeliveryChannel(j.channel === "whatsapp" ? "whatsapp" : "sms")
       setPhase("signupPhone")
     } catch { setError(t("err_network")); setOtpStatus("failure") }
@@ -341,8 +360,41 @@ export function AuthCard({
   // Only called after detectContactType returned "phone", so this never yields "".
   const extractPhoneNumber = (input: string): string => normalizeHkPhone(input) ?? ""
 
+  const smsRequest = useRef<AbortController | null>(null)
+  const [smsCode, setSmsCode] = useState("")
+  function stopSmsAutofill() {
+    smsRequest.current?.abort()
+    smsRequest.current = null
+    setSmsCode("")
+  }
+  useEffect(() => () => smsRequest.current?.abort(), [])
+
+  // Listen before requesting delivery, including when the SMS beats the response.
+  async function listenForSms() {
+    if (!("OTPCredential" in window) || !navigator.credentials) return
+    const controller = new AbortController()
+    smsRequest.current = controller
+    const timer = window.setTimeout(() => controller.abort(), 90_000)
+    try {
+      const options: CredentialRequestOptions & { otp: { transport: string[] } } = {
+        otp: { transport: ["sms"] }, signal: controller.signal,
+      }
+      const result = await navigator.credentials.get(options)
+      if (!controller.signal.aborted && result && "code" in result &&
+          typeof result.code === "string" && /^\d{6}$/.test(result.code)) {
+        setSmsCode(result.code)
+      }
+    } catch {
+      // Consent declined, timeout or unsupported WebOTP. Manual entry stays available.
+    } finally {
+      window.clearTimeout(timer)
+    }
+  }
+
   // Unified send function that detects format and routes appropriately
   const sendContactOtp = async () => {
+    if (busy || cooling) return
+    stopSmsAutofill()
     const contactType = detectContactType(contact)
 
     if (contactType === "unknown") {
@@ -364,6 +416,7 @@ export function AuthCard({
         const j = await res.json().catch(() => ({}))
         if (j?.ok !== true) {
           if (j?.error === "rate_limited") {
+            pauseSending(PAUSE_SECONDS)
             setError(t("err_rate_limited"))
           } else {
             setError(j?.detail ? `${t("err_send")} (${j.detail})` : t("err_send"))
@@ -376,7 +429,7 @@ export function AuthCard({
         setOtpChannel("email")
         setOtpExpiresAt(null)
         setAttemptsLeft(MAX_OTP_ATTEMPTS)
-        setCooldown(RESEND_COOLDOWN)
+        recordSend()
         setBusy(false)
         setPhase("otp")
       } catch {
@@ -404,6 +457,7 @@ export function AuthCard({
         const supabase = createClient()
 
 
+        void listenForSms()
         const { error } = await supabase.auth.signInWithOtp({
           phone: normalized,
           options: {
@@ -412,13 +466,14 @@ export function AuthCard({
         })
 
         if (error) {
+          stopSmsAutofill()
           // Use unified error mapper from otp-errors.ts
           const mappedError = mapSupabaseSendError(error, t)
           setError(mappedError.message)
 
           // For rate limiting, set cooldown timer
           if (mappedError.retryAfterSeconds) {
-            setCooldown(mappedError.retryAfterSeconds)
+            pauseSending(mappedError.retryAfterSeconds)
           }
 
           // Special case: code already sent (3004) -> advance to OTP entry
@@ -442,108 +497,14 @@ export function AuthCard({
         setOtpExpiresAt(new Date(Date.now() + 10 * 60 * 1000).toISOString()) // 10 min default
         setOtpDeliveryChannel("sms")
         setAttemptsLeft(MAX_OTP_ATTEMPTS)
-        setCooldown(RESEND_COOLDOWN)
+        recordSend()
         setBusy(false)
         setPhase("otp")
       } catch {
+        stopSmsAutofill()
         setError(t("err_network"))
         setBusy(false)
       }
-    }
-  }
-
-  const sendOtp = async () => {
-    const normalized = normalizeHkPhone(phone)
-    if (!normalized) {
-      setError(t("err_phone"))
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      let recaptchaToken: string
-      try {
-        recaptchaToken = await getRecaptchaToken("send_otp")
-      } catch {
-        setError(t("err_send"))
-        setBusy(false)
-        return
-      }
-
-      // Use Supabase native phone auth instead of custom /api/otp/send
-      const supabase = createClient()
-      const { error } = await supabase.auth.signInWithOtp({
-        phone: normalized,
-        options: {
-          captchaToken: recaptchaToken,
-        },
-      })
-
-      if (error) {
-        // Map Supabase errors to user-friendly messages
-        if (error.message.includes("rate limit") || error.message.includes("too many")) {
-          setError(t("err_rate_limited"))
-        } else if (error.message.includes("invalid phone")) {
-          setError(t("err_phone"))
-        } else {
-          console.error("[auth] signInWithOtp error:", error)
-          setError(t("err_send"))
-        }
-        setBusy(false)
-        return
-      }
-
-      setOtp(Array.from({ length: OTP_LENGTH }, () => ""))
-      setOtpStatus("input")
-      setOtpChannel("sms")
-      setMessageId("") // Supabase doesn't expose message ID
-      setOtpExpiresAt(new Date(Date.now() + 10 * 60 * 1000).toISOString()) // 10 min default
-      setOtpDeliveryChannel("sms")
-      setAttemptsLeft(MAX_OTP_ATTEMPTS)
-      setCooldown(RESEND_COOLDOWN)
-      setBusy(false)
-      setPhase("otp")
-    } catch {
-      setError(t("err_network"))
-      setBusy(false)
-    }
-  }
-
-  const sendEmailOtp = async () => {
-    const trimmed = email.trim()
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError(t("err_email"))
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      const res = await fetch("/api/auth/send-email-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed }),
-      })
-      const j = await res.json().catch(() => ({}))
-      if (j?.ok !== true) {
-        if (j?.error === "rate_limited") {
-          setError(t("err_rate_limited"))
-        } else {
-          setError(j?.detail ? `${t("err_send")} (${j.detail})` : t("err_send"))
-        }
-        setBusy(false)
-        return
-      }
-      setOtp(Array.from({ length: OTP_LENGTH }, () => ""))
-      setOtpStatus("input")
-      setOtpChannel("email")
-      setOtpExpiresAt(null)
-      setAttemptsLeft(MAX_OTP_ATTEMPTS)
-      setCooldown(RESEND_COOLDOWN)
-      setBusy(false)
-      setPhase("otp")
-    } catch {
-      setError(t("err_network"))
-      setBusy(false)
     }
   }
 
@@ -613,73 +574,32 @@ export function AuthCard({
   }
 
   const verifyOtp = async (code: string) => {
+    stopSmsAutofill()
     setBusy(true)
     setOtpStatus("verifying")
     setError(null)
-    const supabase = createClient()
-
-    // Use Supabase native verifyOtp for both email and phone
-    let vErr: { message: string } | null = null
-    if (otpChannel === "email") {
-      const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type: "email" })
-      vErr = error
-    } else {
-      // Phone path: use the already-normalized phone from state
-      // (normalized by extractPhoneNumber when signInWithOtp was called)
-      if (!phone) {
-        setError(t("err_otp_expired"))
-        setOtpStatus("failure")
-        setBusy(false)
-        return
-      }
-
-
-      const { error } = await supabase.auth.verifyOtp({
-        phone,
-        token: code,
-        type: "sms",
-      })
-
-      // Handle Supabase errors with unified error mapper
+    try {
+      const { error } = await createClient().auth.verifyOtp(
+        otpChannel === "email"
+          ? { email: email.trim(), token: code, type: "email" }
+          : { phone, token: code, type: "sms" }
+      )
       if (error) {
-        const mappedError = mapSupabaseVerifyError(error, attemptsLeft - 1, t)
-
-        // Update attempts counter (only for wrong_code, not for network/rate limit)
-        if (mappedError.type === 'wrong_code' || mappedError.type === 'exhausted') {
-          setAttemptsLeft(mappedError.attemptsLeft ?? 0)
+        const mapped = mapSupabaseVerifyError(error, attemptsLeft - 1, t)
+        if (mapped.type === "wrong_code" || mapped.type === "exhausted") {
+          setAttemptsLeft(mapped.attemptsLeft ?? 0)
         }
-
-        setError(mappedError.message)
-
-        // If exhausted or expired, lock the OTP entry
-        if (mappedError.needsResend) {
-          setOtpStatus("locked")
-        } else {
-          setOtpStatus("failure")
-        }
-
+        if (mapped.type === "exhausted") pauseSending(PAUSE_SECONDS)
+        setOtp([])
+        setError(mapped.needsResend ? null : mapped.message)
+        setOtpStatus(mapped.type === "expired" ? "expired" : mapped.needsResend ? "locked" : "failure")
         setBusy(false)
         return
       }
-
-      vErr = error
-    }
-
-    if (vErr) {
-      const mappedError = mapSupabaseVerifyError(vErr, attemptsLeft - 1, t)
-
-      if (mappedError.type === 'wrong_code' || mappedError.type === 'exhausted') {
-        setAttemptsLeft(mappedError.attemptsLeft ?? 0)
-      }
-
-      setError(mappedError.message)
-
-      if (mappedError.needsResend) {
-        setOtpStatus("locked")
-      } else {
-        setOtpStatus("failure")
-      }
-
+    } catch {
+      setOtp([])
+      setError(t("err_network"))
+      setOtpStatus("failure")
       setBusy(false)
       return
     }
@@ -687,6 +607,15 @@ export function AuthCard({
     await new Promise<void>((resolve) => window.setTimeout(resolve, 720))
     await afterSignIn()
   }
+
+  const submitSms = useEffectEvent((code: string) => {
+    if (!smsRequest.current || otp.some(Boolean) || otpStatus !== "input") return
+    setOtp(code.split(""))
+    void verifyOtp(code)
+  })
+  useEffect(() => {
+    if (smsCode && !busy && phase === "otp" && otpChannel === "sms") submitSms(smsCode)
+  }, [smsCode, busy, phase, otpChannel])
 
   // ── Initializing (mount-time session check in flight) ───────────────────────
   // Avoids flashing the method picker to a user who's already signed in.
@@ -810,11 +739,18 @@ export function AuthCard({
   }
   // ── OTP entry ────────────────────────────────────────────────────────────────
   if (phase === "otp") {
+    const backToContact = () => {
+      stopSmsAutofill()
+      setPhase("contact")
+      setError(null)
+      setOtp([])
+      setOtpStatus("input")
+    }
     return (
       <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, ease: EASE }}>
         <button
           type="button"
-          onClick={() => { setPhase("methods"); setError(null); setOtpStatus("input") }}
+          onClick={backToContact} disabled={busy}
           aria-label={t("back")}
           style={{ display: "flex", alignItems: "center", gap: 4, background: "none", border: "none", color: "rgba(255,255,255,0.6)", cursor: "pointer", marginBottom: 16, fontSize: 14 }}
         >
@@ -839,23 +775,27 @@ export function AuthCard({
           <OtpVerification
             length={OTP_LENGTH}
             value={otp}
-            onChange={setOtp}
+            onChange={digits => { stopSmsAutofill(); setOtp(digits) }}
             onComplete={verifyOtp}
             status={otpStatus}
-            error={error}
+            error={otpStatus === "failure" ? error : null}
             onReset={() => { setOtp(Array.from({ length: OTP_LENGTH }, () => "")); setError(null); setOtpStatus("input") }}
             disabled={busy}
             expiresAt={otpExpiresAt}
-            onGoBack={() => { setPhase("contact"); setError(null); setOtpStatus("input") }}
-            onSwitchMethod={() => { setPhase("contact"); setError(null); setOtpStatus("input") }}
           />
-
+        {error && otpStatus !== "failure" && (
+          <p role="alert" className="otp-verification-error">{error}</p>
+        )}
+        <button type="button" disabled={busy} onClick={backToContact} data-cms-key="auth.back"
+          style={{ width: "100%", minHeight: 44, background: "none", border: "none", color: "#fff", cursor: "pointer" }}>
+          <ChevronLeft size={16} style={{ display: "inline", verticalAlign: "middle" }} /> {t("back")}
+        </button>
         <button
           type="button"
-          onClick={otpChannel === "email" ? sendEmailOtp : sendOtp}
+          onClick={sendContactOtp}
           disabled={cooldown > 0 || busy}
           data-cms-key="auth.otp.resend"
-          style={{ marginTop: 20, width: "100%", background: "none", border: "none", color: cooldown > 0 ? "rgba(255,255,255,0.35)" : GREEN, fontSize: 14, cursor: cooldown > 0 ? "default" : "pointer" }}
+          style={{ marginTop: 4, minHeight: 44, width: "100%", background: "none", border: "none", color: cooldown > 0 ? "rgba(255,255,255,0.35)" : GREEN, fontSize: 14, cursor: cooldown > 0 ? "default" : "pointer" }}
         >
           {cooldown > 0 ? t("resend_in", { seconds: cooldown }) : t("resend")}
         </button>
@@ -952,6 +892,7 @@ export function AuthCard({
 
         <input
           value={contact}
+          disabled={busy}
           onChange={(e) => setContact(e.target.value)}
           placeholder={t("contact_placeholder")}
           autoComplete="username"
@@ -979,7 +920,7 @@ export function AuthCard({
         <button
           type="button"
           onClick={sendContactOtp}
-          disabled={busy || contact.trim().length === 0}
+          disabled={busy || cooling || contact.trim().length === 0}
           data-cms-key="auth.contact.continue"
           style={{
             marginTop: 12,
@@ -987,15 +928,15 @@ export function AuthCard({
             height: 50,
             border: "none",
             borderRadius: 9999,
-            background: busy || contact.trim().length === 0 ? "rgba(34,197,94,0.5)" : GREEN,
+            background: busy || cooling || contact.trim().length === 0 ? "rgba(34,197,94,0.5)" : GREEN,
             color: "#000",
             fontWeight: 700,
             fontSize: 16,
-            cursor: busy || contact.trim().length === 0 ? "not-allowed" : "pointer",
+            cursor: busy || cooling || contact.trim().length === 0 ? "not-allowed" : "pointer",
             transition: "background 0.2s ease"
           }}
         >
-          {busy ? t("sending") : t("contact_continue")}
+          {busy ? t("sending") : cooling ? t("resend_in", { seconds: cooldown }) : t("contact_continue")}
         </button>
 
         {error && <p data-cms-key="auth.error" style={{ marginTop: 12, fontSize: 13, color: "#f87171", textAlign: "center" }}>{error}</p>}

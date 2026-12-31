@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '3.10'
-SITE_VERSION = '8.1.39'
-UPDATED = ('30 December 2026', '2026年12月30日')
+GUIDE_VERSION = '3.11'
+SITE_VERSION = '8.1.40'
+UPDATED = ('31 December 2026', '2026年12月31日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.39','8.1.38','8.1.37','8.1.36','8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.40','8.1.39','8.1.38','8.1.37','8.1.36','8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -61,9 +61,9 @@ SECTIONS = [
             'Booking, entry, smoking, refunds, opening hours, pricing and points.',
             '/help-center leads to the same page.'], BOTH),
         page('login', 'Sign in', '登入', '/login', [
-            'Continue with Apple, Google, or e-mail / phone number.',
-            'Accounts without a password are asked to set one. That page and the change-phone page showed an error before; both are fixed.'],
-             ('desk', 'phone'), []),
+            'Use Apple, Google, email or phone. Accept a suggested code or paste all six digits to sign in.',
+            'Use Back to edit your contact. Wait 30 seconds between sends, or three minutes after ten sends or ten mistakes. Provider limits may apply.'],
+             ('desk', 'phone'), ['new']),
         page('legal', 'Legal', '法律文件', '/legal', [
             'Search box and tabs: venue rules, refunds, delivery, privacy, cookies, Space Pilot, site terms, accessibility.',
             '/terms and /privacy open the matching tab.'], BOTH),
@@ -101,7 +101,7 @@ SECTIONS = [
             ('a-home', 'Home', '首頁', '/admin', 'Use the top search for pages, bookings and members. Review bookings, income and the room timeline.', ('beta',)),
             ('a-today', 'Today', '今日', '/admin/today', "Today's bookings and room status; add a booking by hand.", ()),
             ('a-calendar', 'Calendar', '日曆', '/admin/calendar', 'Bookings by date.', ()),
-            ('a-bookings', 'Bookings', '預約列表', '/admin/bookings', 'Select a booking card in 更改／取消預約, then 選擇新時段. 顯示測試預約 shows read-only test rows. Green slots keep the price. For amber slots, cancel with Credit and ask the member to rebook. In 新增預約, search by name, phone, email or code. Select and verify a member before confirming.', ('new', 'beta')),
+            ('a-bookings', 'Bookings', '預約列表', '/admin/bookings', 'In 更改／取消預約, select a booking and 選擇新時段. Green keeps the price. For amber, refund to Credit and rebook. Test rows are read-only. In 新增預約, find and verify the member by name, phone, email or code.', ('beta',)),
             ('a-maintenance', 'Block a table', '封枱', '/admin/maintenance', 'Pause a room or time slot, or schedule maintenance.', ()),
             ('a-members', 'Members', '會員列表', '/admin/members', 'Search and manage members; ask AI about member figures.', ()),
             ('a-follow-ups', 'Follow-ups', '跟進名單', '/admin/follow-ups', 'Members to contact, such as unfinished payments.', ()),

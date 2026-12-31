@@ -72,7 +72,7 @@ export function OtpVerification({
     const hasError = effectiveStatus !== "input"
     const unavailable = effectiveStatus === "expired" || effectiveStatus === "locked"
     const describedBy = hasError ? `${instructionId} ${errorId}` : instructionId
-    const displayError = effectiveStatus === "expired" ? t("err_otp_expired") : effectiveStatus === "locked" ? t("err_otp_locked") : error
+    const displayError = effectiveStatus === "expired" ? t("err_otp_expired") : effectiveStatus === "locked" ? t("err_otp_pause") : error
     const formattedRemaining = remainingSeconds === null ? "" : `${Math.floor(remainingSeconds / 60).toString().padStart(2, "0")}:${(remainingSeconds % 60).toString().padStart(2, "0")}`
 
     // Check if error is hourly limit
@@ -83,7 +83,7 @@ export function OtpVerification({
         <fieldset className="otp-input-fieldset">
           <legend className="sr-only">{t("otp_instruction", { length })}</legend>
           <p id={instructionId} className="sr-only" data-cms-key="auth.otp.instruction">{t("otp_instruction", { length })}</p>
-          <OtpInput length={length} value={value} onChange={onChange} onComplete={onComplete} disabled={disabled || unavailable || remainingSeconds === 0} invalid={hasError} className={hasError ? "otp-input-grid-failure" : undefined} digitLabel={(index) => t("otp_digit", { number: index + 1 })} ariaDescribedBy={describedBy} focusFirst={status === "input"} />
+          <OtpInput length={length} value={value} onChange={onChange} onComplete={onComplete} disabled={disabled || unavailable || remainingSeconds === 0} invalid={hasError} className={hasError ? "otp-input-grid-failure" : undefined} digitLabel={(index) => t("otp_digit", { number: index + 1 })} ariaDescribedBy={describedBy} focusFirst={status === "input" || (status === "failure" && !value.some(Boolean))} />
         </fieldset>
         {hasError && <>
           <p id={errorId} className="otp-verification-error" role="alert" data-cms-key="auth.otp.error">{isHourlyLimit ? t("otp_hourly_limit") : displayError ?? t("err_otp_wrong_generic")}</p>
