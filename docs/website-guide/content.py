@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '3.14'
-SITE_VERSION = '8.1.43'
+GUIDE_VERSION = '3.15'
+SITE_VERSION = '8.1.44'
 UPDATED = ('1 January 2027', '2027年1月1日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.43','8.1.42','8.1.41','8.1.40','8.1.39','8.1.38','8.1.37','8.1.36','8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.44','8.1.43','8.1.42','8.1.41','8.1.40','8.1.39','8.1.38','8.1.37','8.1.36','8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -25,7 +25,7 @@ SECTIONS = [
             'WhatsApp / chat button at the bottom right on every public page.',
             'On phones and tablets the scroll effects are still pictures; the map no longer traps swipes.',
             'The Space Pilot section links to the product page and supports reduced motion.',
-            'Language buttons are open to all visitors; the home page opens in the device language.'], BOTH, ['new']),
+            'Language buttons are open to all visitors; the home page opens in the device language.'], BOTH, []),
         page('venue', 'Venue', '場地', '/venue', [
             'Photo gallery of the two private rooms (SPACE INFINITY and SPACE ETERNITY).',
             'Why SPACE8, transparent pricing, services and house notes.',
@@ -48,18 +48,18 @@ SECTIONS = [
             'The iPad beside each table: live scoring and match records.',
             'Entry button to your own Space Pilot records; links to the user guide.',
             'The scoreboard demo was removed from here; it now lives on the 404 page.',
-            'Phones and tablets show the original wall and iPad animation again; photo booth and recap card are mentioned in words only.'], BOTH, []),
+            'The iPad appears first. Scroll to see each of the four captions, then scroll back to the top to hide them.'], BOTH, ['new']),
         page('blog', 'Blog', '博客・桌球指南', '/blog', [
             '36 billiards guides in Traditional Chinese, Simplified Chinese and English.',
             'Space Pilot guide feature block at the top.',
-            'Search for “8 pool” or “8ball” to find beginner lessons, rules and table comparisons.'], BOTH, ['new']),
+            'Search for “8 pool” or “8ball” to find beginner lessons, rules and table comparisons.'], BOTH, []),
         page('pilot-guide', 'Space Pilot User Guide', 'Space Pilot 使用指南', '/blog/space-pilot-guide', [
             'Check-in, adding friends, scoring, results, focus mode and linked rooms.',
             'Real website screens shown inside an iPhone frame.',
             'Open the guide from the blog or the member area.'], BOTH, []),
         page('faq', 'FAQ', '常見問題', '/faq', [
             'Chinese 8-ball rules, solo practice, scoring, room rates, booking and entry.',
-            'Answers link to the hourly rates and guides in the selected language.'], BOTH, ['new']),
+            'Answers link to the hourly rates and guides in the selected language.'], BOTH, []),
         page('login', 'Sign in', '登入', '/login', [
             'Use Apple, Google, email or phone. Accept a suggested code or paste all six digits to sign in.',
             'Use Back to edit your contact. Wait 30 seconds between sends, or three minutes after ten sends or ten mistakes. Provider limits may apply.'],

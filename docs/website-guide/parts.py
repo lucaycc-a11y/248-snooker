@@ -45,7 +45,7 @@ SECTIONS_BY_PAGE = {
     ],
     'spacepilot': [
         ('main > div >> nth=0', 0, 'Hero', '主視覺區', 'Headline and "My Space Pilot" button.'),
-        ('main > div >> nth=0', 1100, 'iPad showcase', 'iPad 展示', 'The screen beside each table.'),
+        ('main > div >> nth=0', 1100, 'iPad showcase', 'iPad 展示', 'Scroll past the intro to see the four steps in order.'),
         ('main > div >> nth=0', 2500, 'Feature story', '功能介紹', 'Scroll through scoring and records.'),
         ('text=兩間房，一場對戰。', -140, 'Linked rooms', '雙房連線', 'Two rooms share one match.'),
         ('text=查看你的戰績', -140, 'Records entry', '戰績入口', 'Open your own match history.'),

@@ -375,10 +375,14 @@ function Caption({ index, progress }: { index: number; progress: MotionValue<num
   const a = 0.34 + index * 0.17;
   const opacity = useTransform(progress, [a - 0.03, a + 0.01, a + 0.11, a + 0.14], index === 3 ? [0, 1, 1, 1] : [0, 1, 1, 0]);
   const y = useTransform(progress, [a - 0.03, a + 0.01], [18, 0]);
+  // Keep inactive captions out of the paint layer even if a browser lags behind the opacity animation.
+  const visibility = useTransform(progress, (v) =>
+    v > a - 0.03 && (index === 3 || v < a + 0.14) ? "visible" : "hidden",
+  );
   const n = index + 1;
   return (
     <motion.div
-      style={{ position: "absolute", left: 0, right: 0, bottom: 0, textAlign: "center", opacity, y, padding: "0 20px" }}
+      style={{ position: "absolute", left: 0, right: 0, bottom: 0, textAlign: "center", visibility, opacity, y, padding: "0 20px" }}
     >
       <div style={{ fontFamily: HEADING, fontSize: 11, letterSpacing: "0.2em", color: GREEN }}>{`0${n} / 04`}</div>
       <div style={{ marginTop: 10, fontSize: "clamp(22px, 4.4vw, 34px)", fontWeight: 700, letterSpacing: "-0.015em", color: INK }}>
