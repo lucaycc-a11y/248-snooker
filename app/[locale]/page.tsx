@@ -65,26 +65,26 @@ export async function generateMetadata({
 
   const meta: Record<string, { title: string; description: string; keywords: string[]; ogDesc: string; canonical: string; ogLocale: string }> = {
     'zh-HK': {
-      title: 'SPACE8｜香港中八桌球室｜新蒲崗自助無煙獨立球室',
-      description: 'SPACE8 是香港新蒲崗自助無煙智能中式桌球球室，兩間1T獨立球室，每日 06:00 至 24:00 營業。網上預訂、二維碼自助入場。專業設備，智能系統，聚光在桌球本身。鄰近鑽石山和啟德地鐵站，方便停車。',
+      title: "香港中八桌球室｜新蒲崗私人球房・一房一枱｜SPACE8",
+      description: "想喺九龍打中式八球？SPACE8 位於新蒲崗大有街，鄰近鑽石山及啟德站。兩間無煙私人桌球室，每房一張中八枱。每日 06:00 至 24:00，可網上查看時租、預訂球房及用 QR Code 自助入場。",
       keywords: ['中八', '中式八球', '中式桌球', '香港中八', '新蒲崗桌球', '鑽石山桌球', '九龍桌球', '自助桌球', '無煙桌球室'],
-      ogDesc: 'SPACE8 是香港新蒲崗自助無煙智能中式桌球球室，兩間1T獨立球室，每日 06:00 至 24:00 營業。網上預訂、二維碼自助入場。專業設備，智能系統，聚光在桌球本身。鄰近鑽石山和啟德地鐵站，方便停車。',
+      ogDesc: "想喺九龍打中式八球？SPACE8 位於新蒲崗大有街，鄰近鑽石山及啟德站。兩間無煙私人桌球室，每房一張中八枱。每日 06:00 至 24:00，可網上查看時租、預訂球房及用 QR Code 自助入場。",
       canonical: 'https://space8.com.hk',
       ogLocale: 'zh_HK',
     },
     'zh-CN': {
-      title: 'SPACE8｜香港中式八球台球室｜新蒲岗自助无烟独立球室',
-      description: 'SPACE8 是香港新蒲岗自助无烟中式八球独立球室，全预约制，网上预订、QR码自助入场。邻近钻石山及启德港铁站，九龙区中式八球爱好者主场。',
+      title: "香港中式八球台球室｜新蒲岗自助台球包间｜SPACE8",
+      description: "在香港九龙找中八球房？SPACE8 位于新蒲岗大有街，靠近钻石山和启德站。两间无烟台球包间，每间一张中式八球台。每天 06:00 至 24:00 营业，可在线查看时租、预约并扫码入场。",
       keywords: ['中式八球', '中八', '中式台球', '香港中式八球', '新蒲岗台球', '钻石山台球', '九龙台球', '自助台球', '无烟台球室'],
-      ogDesc: '香港中式八球台球室 · 新蒲岗自助无烟独立球室 · 全预约制',
+      ogDesc: "在香港九龙找中八球房？SPACE8 位于新蒲岗大有街，靠近钻石山和启德站。两间无烟台球包间，每间一张中式八球台。每天 06:00 至 24:00 营业，可在线查看时租、预约并扫码入场。",
       canonical: 'https://space8.com.hk/zh-CN',
       ogLocale: 'zh_CN',
     },
     en: {
-      title: 'Private Chinese Eight-Ball Pool in Hong Kong | SPACE8',
-      description: 'Book smoke-free private Chinese eight-ball pool rooms in San Po Kong, Hong Kong. Professional tables, online booking and self-service QR code entry.',
+      title: "Chinese 8-Ball Pool in Hong Kong | Private Rooms at SPACE8",
+      description: "Book a private pool room in San Po Kong, Kowloon, near Diamond Hill and Kai Tak MTR. One Chinese 8-ball table per room. Open daily from 6 am to midnight.",
       keywords: ['Chinese eight-ball', 'Chinese 8-ball pool', 'Chinese eight-ball Hong Kong', 'San Po Kong pool', 'Kowloon pool', 'self service pool', 'smoke-free pool room'],
-      ogDesc: 'Private Chinese eight-ball pool rooms in San Po Kong, Hong Kong. Book online and enter with your QR code.',
+      ogDesc: "Book a private pool room in San Po Kong, Kowloon, near Diamond Hill and Kai Tak MTR. One Chinese 8-ball table per room. Open daily from 6 am to midnight.",
       canonical: 'https://space8.com.hk/en',
       ogLocale: 'en_HK',
     },
@@ -222,7 +222,7 @@ export default async function Home({
         <MembershipNew />
       </ErrorBoundary>
 
-      {/* FAQ — above the footer. Homepage shows a curated 5-item subset with
+      {/* FAQ — above the footer. Homepage shows a curated subset with
           a "了解更多" link to the full /faq page. */}
       <HomeFAQ ids={HOMEPAGE_FAQ_IDS} moreHref="/faq" />
 

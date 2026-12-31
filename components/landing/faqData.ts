@@ -34,13 +34,17 @@ export function getFaqItems(t: (key: string) => string): FaqItem[] {
     { id: "faq-toilet", question: t('faq_toilet_q'), answer: t('faq_toilet_a') },
     { id: "faq-food", question: t('faq_food_q'), answer: t('faq_food_a') },
     { id: "faq-how-to-book", question: t('faq_how_to_book_q'), answer: t('faq_how_to_book_a') },
+    { id: "faq-eight-ball", question: t('faq_eight_ball_q'), answer: t('faq_eight_ball_a') },
+    { id: "faq-pool-rules", question: t('faq_pool_rules_q'), answer: t('faq_pool_rules_a') },
+    { id: "faq-solo", question: t('faq_solo_q'), answer: t('faq_solo_a') },
+    { id: "faq-scoring", question: t('faq_scoring_q'), answer: t('faq_scoring_a') },
     { id: "faq-private-room", question: t('faq_private_room_q'), answer: t('faq_private_room_a') },
     { id: "faq-strangers", question: t('faq_strangers_q'), answer: t('faq_strangers_a') },
     { id: "faq-vs-traditional", question: t('faq_vs_traditional_q'), answer: t('faq_vs_traditional_a') },
   ];
 }
 
-// Homepage shows a curated 5-item subset (see components/landing/FAQ.tsx);
+// Homepage shows a curated subset (see components/landing/HomeFAQ.tsx);
 // the full list above lives on /faq. Kept here so both the subset order and
 // the "learn more" affordance stay in one source of truth.
 // Per 9/24 spec: items 1, 2, 3, 10, 12 (booking, entry, cancel, weather, contact),
@@ -49,6 +53,11 @@ export function getFaqItems(t: (key: string) => string): FaqItem[] {
 export const HOMEPAGE_FAQ_IDS = [
   "faq-sanpokong",
   "faq-private-room",
+  "faq-eight-ball",
+  "faq-pool-rules",
+  "faq-solo",
+  "faq-scoring",
+  "faq-pricing",
   "faq-strangers",
   "faq-location",
   "faq-how-to-book",
@@ -62,7 +71,7 @@ export const HOMEPAGE_FAQ_IDS = [
 
 // JSON-LD FAQPage structured data, derived from the same source. Pass `ids`
 // to emit structured data for only a curated subset (so the homepage's
-// FAQPage schema matches the 5 items it actually renders).
+// FAQPage schema matches the items it actually renders).
 export function getFaqJsonLd(t: (key: string) => string, ids?: readonly string[]) {
   const all = getFaqItems(t);
   const items = ids

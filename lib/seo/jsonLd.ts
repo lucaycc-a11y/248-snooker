@@ -97,6 +97,7 @@ export function buildSportsClubJsonLd(
     logo: LOGO_URL,
     inLanguage: IN_LANGUAGE,
     amenityFeature: [
+      { "@type": "LocationFeatureSpecification", name: locale === "en" ? "Chinese 8-ball pool table" : locale === "zh-CN" ? "中式八球台" : "中式八球枱", value: true },
       { "@type": "LocationFeatureSpecification", name: "Self-service booking", value: true },
       { "@type": "LocationFeatureSpecification", name: "Smoke-free", value: true },
       { "@type": "LocationFeatureSpecification", name: "Private room, one table per room", value: true },

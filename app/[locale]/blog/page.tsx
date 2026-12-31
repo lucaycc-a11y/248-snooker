@@ -19,9 +19,9 @@ export const dynamic = 'force-dynamic'
 
 const START_HERE = ['learn-01-beginner-guide', 'learn-03-chinese-8-ball-rules', 'skills-02-position-play', 'life-01-group-games']
 const POPULAR: Record<string, string[]> = {
-  'zh-HK': ['開球', '走位', '黑 8', '團建', '戰績'],
-  'zh-CN': ['开球', '走位', '黑 8', '团建', '战绩'],
-  en: ['break', 'position', 'black 8', 'team building', 'records'],
+  'zh-HK': ['中八', '開球', '走位', '黑 8', '團建', '戰績'],
+  'zh-CN': ['中八', '开球', '走位', '黑 8', '团建', '战绩'],
+  en: ['8 ball pool', 'break', 'position', 'black 8', 'team building', 'records'],
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

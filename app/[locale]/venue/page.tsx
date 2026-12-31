@@ -20,19 +20,16 @@ const BASE = "https://space8.com.hk";
 
 const META: Record<string, { title: string; description: string }> = {
   "zh-HK": {
-    title: "場地介紹｜SPACE8 香港新蒲崗中八球室",
-    description:
-      "SPACE8 是香港新蒲崗自助無煙智能中式桌球球室，兩間1T獨立球室，每日 06:00 至 24:00 營業。網上預訂、二維碼自助入場。專業設備，智能系統，聚光在桌球本身。鄰近鑽石山和啟德地鐵站，方便停車。",
+    title: "新蒲崗私人桌球室｜中八球枱、設施及交通｜SPACE8",
+    description: "睇清楚兩間獨立球房嘅環境、星牌中式八球枱、球桿同燈光設備。球室位於九龍新蒲崗大有街 32 號泰力工業中心，可由鑽石山站或啟德站前往。",
   },
   "zh-CN": {
-    title: "场地介绍｜SPACE8 香港新蒲岗中式八球室",
-    description:
-      "SPACE8 场地设施及服务介绍：星牌中式八球台、专业级照明、智能 QR 门禁。全预约制，网上预订、QR码自助入场。地址：香港新蒲岗大有街 32 号泰力工业中心。",
+    title: "香港新蒲岗台球包间｜中八球台、设施与交通｜SPACE8",
+    description: "查看两间独立球房的实景、星牌中式八球台、球杆和照明设备。球室位于九龙新蒲岗大有街 32 号泰力工业中心，靠近钻石山站和启德站。",
   },
   en: {
-    title: "Venue｜SPACE8 Chinese Eight-Ball Room in San Po Kong",
-    description:
-      "SPACE8 venue facilities and services: Star Chinese eight-ball table, tournament lighting, smart QR entry. Reservation-based — book online, self check-in via QR code. Laurels Industrial Centre, 32 Tai Yau Street, San Po Kong, Hong Kong.",
+    title: "Private Pool Rooms in San Po Kong, Kowloon | SPACE8",
+    description: "See the Star Chinese 8-ball tables, cues and lighting in our two smoke-free rooms. Find directions to 32 Tai Yau Street from Diamond Hill or Kai Tak MTR.",
   },
 };
 

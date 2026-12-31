@@ -17,7 +17,7 @@ SECTIONS_BY_PAGE = {
         ('main > section >> nth=3', 900, 'How it works', '使用步驟', 'Numbered steps from choosing a time to entering the room.'),
         ('main > section.pricing-section', 0, 'Pricing cards', '收費卡', 'Hourly rates for morning, afternoon and evening.'),
         ('main > section >> nth=5', 0, 'Membership block', '會員制度區', 'Automatic membership and welcome points.'),
-        ('#home-faq', 0, 'FAQ accordion', '常見問題摺疊清單', 'Tap a question to open the answer.'),
+        ('#home-faq', 0, 'FAQ accordion', '常見問題摺疊清單', 'Open a question for the rules, practice tips or booking details.'),
     ],
     'venue': [
         ('main > div > section >> nth=0', 900, 'Photo gallery hero', '相片展示主視覺', 'Moving photo ring with the venue headline.'),
@@ -54,7 +54,7 @@ SECTIONS_BY_PAGE = {
     'blog': [
         ('main > header', 0, 'Page header', '頁首標題區', 'Title, article count and language switch.'),
         ('main > section >> nth=0', -90, 'Featured banner', '專題橫幅', 'Public Space Pilot user guide.'),
-        ('main > div >> text=搜尋指南', -120, 'Search and filters', '搜尋及分類篩選', 'Search box and topic chips.'),
+        ('main > div >> text=搜尋指南', -120, 'Search and filters', '搜尋及分類篩選', 'Search in English or Chinese and filter by topic.'),
         ('text=由這裏開始', -120, 'Start here', '入門推薦', 'First articles for newcomers.'),
         ('text=技巧進階', -120, 'Category grid', '分類文章格', 'Article cards by topic.'),
     ],
@@ -94,7 +94,7 @@ BOXES = {
     ],
     'faq': [
         B(138, 82, 285, 148, 'Section title', '區塊標題', 'Heading and short introduction.'),
-        B(140, 182, 720, 237, 'Accordion row', '摺疊項目', 'One question; tap to open the answer.'),
+        B(140, 182, 720, 237, 'Accordion row', '摺疊項目', 'Tap to open the answer and follow links to relevant guides.'),
         B(695, 195, 723, 223, 'Expand icon', '展開符號', 'The + opens and closes the row.'),
     ],
     'legal': [
