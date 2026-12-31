@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 
 // Website portrait change/delete is rolled out to admins first.
 // To open it to every member, set AVATAR_ADMIN_ONLY to false (and nothing else).
-export const AVATAR_ADMIN_ONLY = true
+export const AVATAR_ADMIN_ONLY = false
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>
 

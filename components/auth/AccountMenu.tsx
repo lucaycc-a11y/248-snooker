@@ -179,11 +179,9 @@ export function AccountMenu({
       <a href="/member" style={menuItemStyle} role="menuitem" data-cms-key="nav.my_account">
         <UserCircle size={17} /> {t("my_account")}
       </a>
-      {isAdmin && (
-        <a href="/member/pilot" style={{ ...menuItemStyle, fontFamily: "'Good Times', sans-serif", letterSpacing: "0.04em" }} role="menuitem" data-cms-key="nav.space_pilot_menu">
-          <Target size={17} /> {t("space_pilot_menu")}
-        </a>
-      )}
+      <a href="/member/pilot" style={{ ...menuItemStyle, fontFamily: "'Good Times', sans-serif", letterSpacing: "0.04em" }} role="menuitem" data-cms-key="nav.space_pilot_menu">
+        <Target size={17} /> {t("space_pilot_menu")}
+      </a>
       <a href="/member/settings" style={menuItemStyle} role="menuitem" data-cms-key="nav.settings">
         <Settings size={17} /> {t("settings")}
       </a>

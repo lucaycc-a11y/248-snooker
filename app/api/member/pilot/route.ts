@@ -6,8 +6,7 @@ export const dynamic = 'force-dynamic'
 
 // ════════════════════════════════════════════════════════════════════════════
 // GET /api/member/pilot — the signed-in member's Space Pilot records and
-// private photos. While Space Pilot is an admin-only beta, `enabled` is false
-// for everyone else and the UI shows a greyed "beta" card.
+// private photos.
 // Photos are private: only the owner's session can sign their storage paths.
 // ════════════════════════════════════════════════════════════════════════════
 

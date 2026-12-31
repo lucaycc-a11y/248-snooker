@@ -108,6 +108,12 @@ describe('sitemap.xml', () => {
     for (const [path] of STATIC_PAGES) {
       expect(urls).toContain(path === '/' ? 'https://space8.com.hk' : `https://space8.com.hk${path}`)
     }
+    for (const prefix of ['', '/zh-CN', '/en']) {
+      for (const path of ['/spacepilot', '/blog', '/blog/space-pilot-guide', '/blog/learn-01-beginner-guide']) {
+        expect(urls).toContain('https://space8.com.hk' + prefix + path)
+      }
+    }
+    expect(urls.some(url => url.includes('/blog/preview/'))).toBe(false)
     expect(urls).toContain('https://space8.com.hk/faq')
     expect(urls.some((u) => /\/(help-center|credits)(\/|$)/.test(u))).toBe(false)
     expect(urls.some((u) => /\/(member|login|admin|auth)(\/|$)/.test(u))).toBe(false)

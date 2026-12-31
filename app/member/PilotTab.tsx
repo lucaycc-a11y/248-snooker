@@ -90,7 +90,7 @@ export default function PilotTab() {
   const [focusPhotoId, setFocusPhotoId] = useState<string | null>(null);
   const [jumpRecordId, setJumpRecordId] = useState<string | null>(null);
 
-  // Photos carry no match id: link each one to the record it was taken during (admin preview).
+  // Photos carry no match id: link each one to the record it was taken during.
   const link = useMemo(() => {
     const records = buildRecords(data?.matches ?? [], rotations);
     return linkPhotos((data?.photos ?? []).filter((p) => p.kind !== "avatar"), records);
@@ -235,7 +235,7 @@ export default function PilotTab() {
     topOpponent: null,
   };
 
-  const filtering = isAdmin && filterActive(filter);
+  const filtering = filterActive(filter);
   const visibleMatches = filtering
     ? data.matches.filter((m) => matchesDay(m.startedAt, filter.day) && matchesQuery([...m.opponents, m.roomName], filter.query))
     : data.matches;
@@ -256,7 +256,7 @@ export default function PilotTab() {
       })
     : gallery;
 
-  const filterBar = isAdmin ? (
+  const filterBar = (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
       <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "rgba(255,255,255,0.65)" }}>
         {t("filter_day")}
@@ -286,15 +286,12 @@ export default function PilotTab() {
         </span>
       ) : null}
     </div>
-  ) : null;
+  );
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20, ...FONT_STYLE }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <h2 style={{ margin: 0, fontSize: 20 }}>{t("title")}</h2>
-        <span style={{ padding: "3px 10px", borderRadius: 999, background: "rgba(93,180,0,0.2)", color: "#9be24a", fontSize: 11, letterSpacing: 1 }}>
-          {t("beta")}
-        </span>
       </div>
 
       <div
@@ -376,8 +373,8 @@ export default function PilotTab() {
 {kind === "multi" ? (
         <PilotRotations
           key={`PilotRotations-${rev}`}
-          filter={isAdmin ? filter : undefined}
-          photosByRecord={isAdmin ? link.byRecord : undefined}
+          filter={filter}
+          photosByRecord={link.byRecord}
           onLoaded={setRotations}
           onOpenPhoto={openPhoto}
         />
@@ -423,7 +420,7 @@ export default function PilotTab() {
                   ) : null}
                 </div>
                 <time style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", whiteSpace: "nowrap" }} dateTime={m.startedAt}>{formatDate(m.startedAt)}</time>
-                {isAdmin && (link.byRecord.get(m.id)?.length ?? 0) > 0 ? (
+                {(link.byRecord.get(m.id)?.length ?? 0) > 0 ? (
                   <div style={{ flex: "1 1 100%" }}>
                     <PilotPhotoStrip photos={link.byRecord.get(m.id) ?? []} onOpen={openPhoto} />
                   </div>
@@ -476,8 +473,7 @@ export default function PilotTab() {
 
       {tab === "media" ? (
       <>
-      {/* Admin-only for now; opening it to members = AVATAR_ADMIN_ONLY in lib/member/avatar-gate.ts and drop this check. */}
-      {isAdmin ? <PilotAvatar /> : null}
+      <PilotAvatar />
       {filterBar}
       <section style={CARD_STYLE} aria-label={t("photos")}>
         <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>{t("photos")}</h3>
@@ -489,7 +485,7 @@ export default function PilotTab() {
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 10 }}>
             {visiblePhotos.map((p) => {
-              const rec = isAdmin ? link.byPhoto.get(p.id) : undefined;
+              const rec = link.byPhoto.get(p.id);
               return (
               <figure
                 key={p.id}

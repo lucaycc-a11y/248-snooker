@@ -10,13 +10,13 @@ import {
   cubicBezier,
   type MotionValue,
 } from "framer-motion";
-import { PILOT_FAQ_IDS } from "@/lib/seo/spacepilot";
+import { PILOT_FAQ_IDS, SPACEPILOT_LAUNCH_AT } from "@/lib/seo/spacepilot";
 import { LaunchContext, useLaunch, type Launch } from "@/components/landing/SpacePilotLaunchContext";
 import { useLocale, useTranslations } from "next-intl";
 import { localePath } from "@/lib/i18n/locale-path";
 import { SnowField } from "@/components/christmas/snow-field";
 
-// Space Pilot intro for the member page (admin-only preview tab).
+// Space Pilot intro for the member page.
 // Scroll story: hero → wall zoom-out with the iPad demo → two linked rooms → feature cards.
 // Visual tokens match MemberDashboard (black base, glass cards, #22C55E accent, Good Times headings).
 
@@ -245,18 +245,6 @@ function Hero({ page = false }: { page?: boolean }) {
       <motion.div style={{ opacity, y, scale, position: "relative", willChange: "transform, opacity" }}>
         <motion.div {...rise(0)} style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
           <Kicker>{t("kicker")}</Kicker>
-          <span
-            style={{
-              fontSize: 10,
-              letterSpacing: "0.14em",
-              padding: "3px 9px",
-              borderRadius: 999,
-              border: `1px solid ${GREEN}`,
-              color: GREEN,
-            }}
-          >
-            BETA
-          </span>
         </motion.div>
         <motion.h1
           {...rise(1)}
@@ -276,7 +264,6 @@ function Hero({ page = false }: { page?: boolean }) {
         <motion.p {...rise(2)} style={{ margin: "28px auto 0", maxWidth: 520, fontSize: "clamp(16px, 2.4vw, 20px)", lineHeight: 1.7, color: SUBTLE }}>
           {t("heroBody")}
         </motion.p>
-        <motion.p {...rise(3)} style={{ margin: "14px auto 0", fontSize: 13, letterSpacing: "0.04em", color: GREEN }}>{t("betaNote")}</motion.p>
         <motion.div {...rise(4)} style={{ marginTop: 56, color: SUBTLE, fontSize: 12, letterSpacing: "0.1em" }}>
           {t("scroll")}
           <motion.div
@@ -795,8 +782,8 @@ export default function PilotIntro({ variant = "member", launch = null, afterHer
     );
   }
   return (
+    <LaunchContext.Provider value={{ launched: true, at: Date.parse(SPACEPILOT_LAUNCH_AT) }}>
     <div style={{ fontFamily: FONT_FAMILY, color: INK, paddingBottom: sectionPad, overflowX: "clip" }}>
-      <div style={{ fontSize: 11, color: SUBTLE, textAlign: "center", paddingTop: 8 }}>{t("adminOnly")}</div>
       <Hero />
       <Stage page bleed />
       <div style={{ paddingTop: sectionPad }}>
@@ -812,5 +799,6 @@ export default function PilotIntro({ variant = "member", launch = null, afterHer
         <Faq />
       </div>
     </div>
+    </LaunchContext.Provider>
   );
 }

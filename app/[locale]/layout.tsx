@@ -5,6 +5,9 @@ import { routing } from '@/i18n/routing'
 import { ChristmasTheme } from '@/components/christmas/christmas-theme'
 import { DeviceLanguage } from '@/components/layout/device-language'
 
+// Unknown one-segment URLs must reach the 404 before the home page starts streaming.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }

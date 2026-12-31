@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '3.11'
-SITE_VERSION = '8.1.40'
-UPDATED = ('31 December 2026', '2026年12月31日')
+GUIDE_VERSION = '3.12'
+SITE_VERSION = '8.1.41'
+UPDATED = ('1 January 2027', '2027年1月1日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.40','8.1.39','8.1.38','8.1.37','8.1.36','8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.41','8.1.40','8.1.39','8.1.38','8.1.37','8.1.36','8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -24,8 +24,8 @@ SECTIONS = [
             'How it works, pricing by time of day, membership, FAQ and how to get here.',
             'WhatsApp / chat button at the bottom right on every public page.',
             'On phones and tablets the scroll effects are still pictures; the map no longer traps swipes.',
-            'Space Pilot section: admins on phones see a light 2D float-up instead of the still picture (beta).',
-            'Language buttons are open to all visitors; the home page opens in the device language.'], BOTH, ['beta']),
+            'The Space Pilot section links to the product page and supports reduced motion.',
+            'Language buttons are open to all visitors; the home page opens in the device language.'], BOTH, ['new']),
         page('venue', 'Venue', '場地', '/venue', [
             'Photo gallery of the two private rooms (SPACE INFINITY and SPACE ETERNITY).',
             'Why SPACE8, transparent pricing, services and house notes.',
@@ -48,36 +48,36 @@ SECTIONS = [
             'The iPad beside each table: live scoring and match records.',
             'Entry button to your own Space Pilot records; links to the user guide.',
             'The scoreboard demo was removed from here; it now lives on the 404 page.',
-            'Phones and tablets show the original wall and iPad animation again; photo booth and recap card are mentioned in words only.'], BOTH, ['beta']),
+            'Phones and tablets show the original wall and iPad animation again; photo booth and recap card are mentioned in words only.'], BOTH, ['new']),
         page('blog', 'Blog', '博客・桌球指南', '/blog', [
             '36 billiards guides in Traditional Chinese, Simplified Chinese and English.',
             'Space Pilot guide feature block at the top.',
-            'Visible to admins only for now.'], BOTH, ['beta'], signed_in=True),
+            'Visitors can search the published articles and filter by topic.'], BOTH, ['new']),
         page('pilot-guide', 'Space Pilot User Guide', 'Space Pilot 使用指南', '/blog/space-pilot-guide', [
             'Check-in, adding friends, scoring, results, focus mode and linked rooms.',
             'Real website screens shown inside an iPhone frame.',
-            'Admin preview while the blog is not public.'], BOTH, ['beta'], signed_in=True),
+            'Open the guide from the blog or the member area.'], BOTH, ['new']),
         page('faq', 'FAQ', '常見問題', '/faq', [
             'Booking, entry, smoking, refunds, opening hours, pricing and points.',
             '/help-center leads to the same page.'], BOTH),
         page('login', 'Sign in', '登入', '/login', [
             'Use Apple, Google, email or phone. Accept a suggested code or paste all six digits to sign in.',
             'Use Back to edit your contact. Wait 30 seconds between sends, or three minutes after ten sends or ten mistakes. Provider limits may apply.'],
-             ('desk', 'phone'), ['new']),
+             ('desk', 'phone'), []),
         page('legal', 'Legal', '法律文件', '/legal', [
             'Search box and tabs: venue rules, refunds, delivery, privacy, cookies, Space Pilot, site terms, accessibility.',
             '/terms and /privacy open the matching tab.'], BOTH),
         page('404', 'Page not found', '404 頁面', '/any-wrong-address', [
             'Shown for any address that does not exist, with Book now and Back home buttons.',
-            'Signed-in admins see the new version: an 8-ball in place of the 0. Visitors still see a plain 404.',
-            'Tap the 8-ball to open the hidden Space Pilot scoreboard demo.'], ('desk', 'phone'), ['beta'], signed_in=True),
+            'All visitors see an 8-ball in place of the 0.',
+            'Tap the 8-ball to open the hidden Space Pilot scoreboard demo.'], ('desk', 'phone'), ['new']),
     ]),
     dict(id='member', title='Member Area', zh='會員專區', intro='Signed-in members, phone view. All names and numbers shown are demo data.', pages=[
         page('m-home', 'Member home', '會員主頁', '/member', [
-            'Admins also see Add to Apple Wallet (beta) under the card, here and after booking. The account menu has a Space Pilot item (admins).',
+            'Admins also see Add to Apple Wallet (beta) under the card, here and after booking. All members can open Space Pilot from the account menu.',
             'Membership card with QR code, Help, Space Pilot, Space Pts, Inbox.',
             'Space Pilot guide shortcut and booking history.',
-            'On phones the address is one line above the shortcuts; tap it for the map.'], ('phone',), []),
+            'On phones the address is one line above the shortcuts; tap it for the map.'], ('phone',), ['new']),
         page('m-history', 'Past bookings', '過去的預訂', '/member/bookings/history', ['Past bookings, with a Book now button when empty.'], ('phone',)),
         page('m-points', 'Space Pts', '積分', '/member/points', [
             'Lifetime points, progress to the next HK$10 and activity list.',
@@ -88,7 +88,7 @@ SECTIONS = [
             'Totals, win rate, streak, top opponent and AI match analysis.',
             'Tabs: overview, matches and photos. Matches has quick buttons for multi-player and two-player records.',
             'Change or delete your portrait; tap a photo to share or download; results show win, loss or draw.',
-            'A portrait uploaded here also shows on the iPad; deleting it brings back the Google picture (admins, beta).'], ('phone',), ['beta']),
+            'Filter by day or opponent. Open a match to see linked photos. Your portrait also appears on the iPad.'], ('phone',), ['new']),
         page('m-settings', 'Settings', '設定', '/member/settings', [
             'Profile, reminder switches and sign out.',
             'Language buttons for everyone.'], ('phone',), []),
@@ -144,7 +144,7 @@ EVERYWHERE = [
 
 CONCLUSION = [
     'The public site covers discover, book, pay and enter without staff: Home, Venue, Booking and Membership carry that journey.',
-    'Space Pilot, the blog, its user guide and language switching are still marked BETA. Opening them to everyone is the next decision.',
+    'Visitors can read the blog and Space Pilot guide or try the scoreboard on the 404 page. Personal results and photos require sign-in.',
     'The admin dashboard now handles bookings, members, support, money and system settings in one place.',
     'This guide is updated with every release: new items get a NEW badge and the version history grows at the back.',
 ]

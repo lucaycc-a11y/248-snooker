@@ -5,7 +5,6 @@ import PilotTab from '../PilotTab'
 import { PilotGuideCta } from '@/components/guides/pilot-guide-cta'
 
 // /member/pilot — Space Pilot score records and private photos.
-// While Space Pilot is an admin-only beta, other members see a greyed "beta" card (PilotTab).
 export default function MemberPilotPage() {
   const t = useTranslations('memberPilot')
   return (

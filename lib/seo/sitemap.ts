@@ -5,6 +5,7 @@ import { imagesForPage } from '@/lib/seo/imageManifest'
 import { SPACEPILOT_PUBLIC } from '@/lib/seo/spacepilot'
 import { DEMO_ON_SPACE_PILOT, demoPublic } from '@/lib/feature/demo-release'
 import { GUIDES_PUBLIC } from '@/lib/guides/config'
+import { PILOT_GUIDE_PATH, PILOT_GUIDE_LOCALES } from '@/lib/guides/pilot-guide'
 import { getGuideIndex } from '@/lib/guides/data'
 
 // Built by hand instead of app/sitemap.ts: Next 14.2's MetadataRoute.Sitemap
@@ -58,6 +59,7 @@ export const STATIC_PAGES: Array<[path: string, freq: ChangeFrequency, priority:
 // so hreflang alternates are safe here (unlike per-locale blog rows).
 function guideEntries(locales: readonly string[]): SitemapEntry[] {
   const list: SitemapEntry[] = staticEntries('/blog', 'weekly', 0.7, locales)
+  list.push(...staticEntries(PILOT_GUIDE_PATH, 'monthly', 0.7, locales.filter(locale => PILOT_GUIDE_LOCALES.includes(locale))))
   for (const g of getGuideIndex()) {
     const path = `/blog/${g.slug}`
     list.push(...locales.map((locale): SitemapEntry => ({

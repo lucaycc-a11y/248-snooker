@@ -44,7 +44,7 @@ SECTIONS_BY_PAGE = {
         ('main > div > section >> nth=4', 0, 'Closing call to action', '結尾行動呼籲', 'Book now or sign in.'),
     ],
     'spacepilot': [
-        ('main > div >> nth=0', 0, 'Hero', '主視覺區', 'Headline, BETA label and "My Space Pilot" button.'),
+        ('main > div >> nth=0', 0, 'Hero', '主視覺區', 'Headline and "My Space Pilot" button.'),
         ('main > div >> nth=0', 1100, 'iPad showcase', 'iPad 展示', 'The screen beside each table.'),
         ('main > div >> nth=0', 2500, 'Feature story', '功能介紹', 'Scroll through scoring and records.'),
         ('text=兩間房，一場對戰。', -140, 'Linked rooms', '雙房連線', 'Two rooms share one match.'),
@@ -53,7 +53,7 @@ SECTIONS_BY_PAGE = {
     ],
     'blog': [
         ('main > header', 0, 'Page header', '頁首標題區', 'Title, article count and language switch.'),
-        ('main > section >> nth=0', -90, 'Featured banner', '專題橫幅', 'Space Pilot user guide.'),
+        ('main > section >> nth=0', -90, 'Featured banner', '專題橫幅', 'Public Space Pilot user guide.'),
         ('main > div >> text=搜尋指南', -120, 'Search and filters', '搜尋及分類篩選', 'Search box and topic chips.'),
         ('text=由這裏開始', -120, 'Start here', '入門推薦', 'First articles for newcomers.'),
         ('text=技巧進階', -120, 'Category grid', '分類文章格', 'Article cards by topic.'),
@@ -105,7 +105,7 @@ BOXES = {
         B(153, 335, 707, 508, 'Document body', '條款內文', 'Title, important notice and numbered clauses.'),
     ],
     '404': [
-        B(284, 126, 566, 253, 'Error code with 8-ball', '8 號球錯誤代碼', 'Logo and 404; tapping the ball pots it and opens the demo.'),
+        B(284, 126, 566, 253, 'Error code with 8-ball', '8 號球錯誤代碼', 'Tap the 8-ball to try the scoreboard without signing in.'),
         B(378, 285, 482, 310, 'Hint pill', '提示膠囊標籤', 'Invites you to tap the ball.'),
         B(300, 322, 560, 363, 'Message', '提示文字', 'Explains the page does not exist.'),
         B(339, 384, 426, 415, 'Primary button', '主要按鈕', 'Book now.'),
@@ -118,7 +118,7 @@ BOXES = {
         B(14, 376, 140, 396, 'Enlarge QR link', '放大 QR 碼連結', 'Show the QR full screen for the door.'),
         B(16, 493, 374, 538, 'Venue address row', '場地地址列', 'Floor and unit; tap for the address and map.'),
         B(2, 563, 389, 783, 'Shortcut tiles', '功能方格', 'Help, Space Pilot, Space Pts, Inbox.'),
-        B(16, 795, 374, 842, 'Guide banner', '指南橫幅', 'Opens the Space Pilot user guide.'),
+        B(16, 795, 374, 842, 'Guide banner', '指南橫幅', 'Opens the Public Space Pilot user guide.'),
     ],
     'm-history': [
         B(0, 0, 390, 60, 'Top bar', '頂部列', 'Back button and page title.'),
@@ -146,7 +146,7 @@ BOXES = {
     ],
     'm-pilot': [
         B(16, 86, 374, 155, 'Guide banner', '指南橫幅', 'Link to the user guide.'),
-        B(14, 172, 335, 197, 'Section title', '區塊標題', 'Score records, marked BETA.'),
+        B(14, 172, 335, 197, 'Section title', '區塊標題', 'Your personal Space Pilot records.'),
         B(16, 222, 374, 271, 'Segmented control', '分段切換', 'Overview, matches and photos.'),
         B(16, 291, 374, 484, 'Stat tiles', '戰績方格', 'Matches, wins, win rate, longest streak.'),
         B(16, 505, 374, 584, 'Top opponent card', '最常對手卡', 'Who you play most.'),

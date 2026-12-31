@@ -176,26 +176,6 @@ export default function MemberDashboard({
     return "overview";
   })();
   const [tab, setTab] = useState<TabId>(initialTab);
-  // Space Pilot intro tab is an admin-only preview: hidden until the API confirms admin.
-  const [isAdmin, setIsAdmin] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const res = await fetch("/api/member/check-admin", { cache: "no-store" });
-        if (!res.ok) return;
-        const json: unknown = await res.json().catch(() => null);
-        if (!cancelled && typeof json === "object" && json !== null && (json as Record<string, unknown>).isAdmin === true) {
-          setIsAdmin(true);
-        }
-      } catch {
-        /* stay hidden */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
   const [fadeVisible, setFadeVisible] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
   const [qrBooking, setQrBooking] = useState<MemberBooking | null>(null);
@@ -462,7 +442,7 @@ export default function MemberDashboard({
             { id: "settings" as TabId, key: "tab_settings", icon: <Settings2 size={15} strokeWidth={2} /> },
             { id: "access" as TabId, key: "tab_access", icon: <QrCodeIcon size={15} strokeWidth={2} /> },
             { id: "pilot" as TabId, key: "tab_pilot", icon: <Trophy size={15} strokeWidth={2} /> },
-            ...(isAdmin ? [{ id: "pilotIntro" as TabId, key: "tab_pilot_intro", icon: <Sparkles size={15} strokeWidth={2} /> }] : []),
+            { id: "pilotIntro" as TabId, key: "tab_pilot_intro", icon: <Sparkles size={15} strokeWidth={2} /> },
             { id: "help" as TabId, key: "tab_help", icon: <HelpCircle size={15} strokeWidth={2} /> },
           ]).map((tabItem) => {
             const active = tab === tabItem.id;
@@ -594,7 +574,7 @@ export default function MemberDashboard({
                 <MemberQrGuide memberCode={user.member_code} qrDataUrl={memberQrDataUrl} />
               )}
               {tab === "pilot" && <PilotTab />}
-              {tab === "pilotIntro" && isAdmin && <PilotIntro />}
+              {tab === "pilotIntro" && <PilotIntro />}
               {tab === "help" && (
                 <HelpCentre locale={locale as "zh-HK" | "zh-CN" | "en"} />
               )}

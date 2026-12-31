@@ -13,26 +13,9 @@ export function BottomLinks() {
   const t = useTranslations('member')
   const tp = useTranslations('memberPilot')
   const [version, setVersion] = useState<string>('')
-  // Space Pilot is an admin-only beta: stays locked until the API says otherwise.
-  const [pilotEnabled, setPilotEnabled] = useState(false)
-
   useEffect(() => {
     loadVersion()
-    void loadPilotAccess()
   }, [])
-
-  const loadPilotAccess = async () => {
-    try {
-      const res = await fetch('/api/member/pilot', { cache: 'no-store' })
-      if (!res.ok) return
-      const json: unknown = await res.json().catch(() => null)
-      if (typeof json === 'object' && json !== null && (json as Record<string, unknown>).enabled === true) {
-        setPilotEnabled(true)
-      }
-    } catch {
-      /* stay locked */
-    }
-  }
 
   const loadVersion = async () => {
     try {
@@ -55,8 +38,6 @@ export function BottomLinks() {
           icon={Trophy}
           title={tp('menu_title')}
           subtitle={tp('menu_subtitle')}
-          disabled={!pilotEnabled}
-          badge={tp('beta')}
         />
         <BottomLink
           href="/member/settings"

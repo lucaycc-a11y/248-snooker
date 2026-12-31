@@ -6,7 +6,6 @@ import { useRef } from "react"
 import { useTranslations } from "next-intl"
 import { Emphasis } from "@/components/ui/Emphasis"
 import { Link } from "@/i18n/navigation"
-import { useIsAdmin } from "@/lib/feature/use-is-admin"
 import { useLiteMotion } from "@/hooks/use-lite-motion"
 
 // Screenshot real dimensions: 4269 × 2400
@@ -22,7 +21,6 @@ type Props = {
 
 export default function SpacePilotScoreboardExperience({ variant = "full", compact = false }: Props) {
   const t = useTranslations("spacePilot")
-  const isAdmin = useIsAdmin() // Space Pilot page is admin-only while in beta
   const sectionRef = useRef<HTMLElement>(null)
   const prefersStill = useReducedMotion()
   const lite = useLiteMotion()
@@ -47,11 +45,11 @@ export default function SpacePilotScoreboardExperience({ variant = "full", compa
   const imageY = useTransform(smoothProgress, [0, 0.42, 1], [120, 22, 0])
   const imageOpacity = useTransform(smoothProgress, [0, 0.12, 1], [0.65, 1, 1])
 
-  // Phone/tablet float-up (admin-only while we confirm it on iPhone Safari).
+  // Phone/tablet float-up.
   // 2D only: no sticky, no perspective, no rotateX. iOS Safari drops the 3D
   // compositing layer of a large image inside a sticky container, which showed
   // as a black block mid-scroll. Progress follows the image itself entering view.
-  const mobileAnim = lite && !prefersStill && isAdmin && activeVariant === "full"
+  const mobileAnim = lite && !prefersStill && activeVariant === "full"
   const mobileRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress: mobileProgress } = useScroll({
     target: mobileRef,
@@ -272,7 +270,6 @@ export default function SpacePilotScoreboardExperience({ variant = "full", compa
 
           </div>
 
-          {isAdmin && (
             <div className="mt-12 flex justify-center md:mt-16">
               <Link
                 href="/spacepilot"
@@ -285,7 +282,6 @@ export default function SpacePilotScoreboardExperience({ variant = "full", compa
                 </svg>
               </Link>
             </div>
-          )}
         </div>
       </div>
     </section>
