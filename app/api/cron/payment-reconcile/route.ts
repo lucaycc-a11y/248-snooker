@@ -8,6 +8,7 @@
 import { NextResponse } from 'next/server'
 import { reconcileStaleAttempts } from '@/lib/payments/reconcile'
 import { isPaymentFreezePublic } from '@/lib/payments/freeze-flag'
+import { safeEqual } from '@/lib/security/safe-equal'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -18,7 +19,7 @@ async function handle(req: Request) {
   const supplied = req.headers.get('x-cron-secret')
   const bearer = req.headers.get('authorization')
   const ok =
-    (secret && supplied === secret) || (vercel && bearer === `Bearer ${vercel}`)
+    (secret && safeEqual(supplied, secret)) || (vercel && safeEqual(bearer, `Bearer ${vercel}`))
   if (!ok) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const items = await reconcileStaleAttempts({

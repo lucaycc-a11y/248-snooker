@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
+import { safeEqual } from '@/lib/security/safe-equal'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest) {
   try {
     const { api_key, device_id } = await req.json();
 
-    if (!DOOR_API_KEY || api_key !== DOOR_API_KEY) {
+    if (!DOOR_API_KEY || !safeEqual(api_key, DOOR_API_KEY)) {
       return NextResponse.json({ success: false, reason: 'invalid_api_key' }, { status: 401 });
     }
 

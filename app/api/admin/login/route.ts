@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getLegacyRouteHandlerClient } from "@/lib/supabase/legacy"
 import { getLegacyServiceSupabase } from "@/lib/supabase/legacy"
 import crypto from "crypto"
+import { rateLimit } from "@/lib/rate-limit"
 
 // Redirect-scheme allowlist — prevents open-redirect attacks.
 const ALLOWED_REDIRECT_SCHEMES = ["space8admin://auth"]
@@ -28,6 +29,18 @@ export async function POST(request: NextRequest) {
 
   const normalizedEmail = (email as string).trim().toLowerCase()
   const clientIp = getClientIp(request)
+
+  // ── Shared (DB-backed) limits ────────────────────────────────────────
+  // The in-memory map below is per serverless instance only. These counters
+  // live in Postgres (check_rate_limit), so they hold across instances.
+  const emailKey = crypto.createHash("sha256").update(normalizedEmail).digest("hex").slice(0, 32)
+  const [ipOk, emailOk] = await Promise.all([
+    rateLimit("admin_login_ip", `ip:${clientIp}`, 20, 900),
+    rateLimit("admin_login_email", `email:${emailKey}`, 10, 900),
+  ])
+  if (!ipOk || !emailOk) {
+    return NextResponse.json({ error: "登入嘗試次數過多，請稍後再試" }, { status: 429 })
+  }
 
   // ── Check lockout ────────────────────────────────────────────────────
   const lockKey = normalizedEmail // lock by email

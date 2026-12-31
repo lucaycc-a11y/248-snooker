@@ -49,6 +49,7 @@ export default function LegalContent({
     { id: "space_pilot", label: "Space Pilot" },
     { id: "website_terms", label: nav.website_terms },
     { id: "accessibility", label: nav.accessibility },
+    { id: "security", label: nav.security },
     { id: "brand_statement", label: nav.brand_statement },
   ]
 

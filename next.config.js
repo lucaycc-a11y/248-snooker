@@ -1,10 +1,13 @@
 const createNextIntlPlugin = require('next-intl/plugin')
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
+const { baselineHeaders, CROSS_ORIGIN_ASSET_PREFIXES } = require('./lib/security/headers')
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Do not advertise the framework (X-Powered-By: Next.js).
+  poweredByHeader: false,
   // react-pdf must stay a runtime dependency (not bundled); the report PDF reads its CJK font from assets/fonts.
   serverExternalPackages: ['passkit-generator', '@react-pdf/renderer'],
   outputFileTracingIncludes: {
@@ -26,13 +29,22 @@ const nextConfig = {
       // Baseline hardening on every response. Keep first: later rules (e.g.
       // /reset-password Referrer-Policy) override these.
       {
+        // See lib/security/headers.js (CSP is Report-Only).
         source: '/:path*',
+        headers: baselineHeaders(),
+      },
+      // E-mail images, wallet passes and OG previews are embedded by other
+      // sites; relax CORP (same-site by default) for those public trees only.
+      ...CROSS_ORIGIN_ASSET_PREFIXES.flatMap((p) => [
+        { source: p, headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }] },
+        { source: `${p}/:path*`, headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }] },
+      ]),
+      { source: '/:file(.*\\.(?:png|jpg|jpeg|webp|svg|ico|gif))', headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }] },
+      {
+        source: '/.well-known/security.txt',
         headers: [
-          { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          // SAMEORIGIN, not DENY: the admin blog editor previews pages in an iframe.
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
+          { key: 'Cache-Control', value: 'public, max-age=86400' },
         ],
       },
       // Staging and preview deployments must never be indexed: uat.* shares
