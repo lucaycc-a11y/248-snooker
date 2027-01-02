@@ -69,7 +69,7 @@ SECTIONS_BY_PAGE = {
 # Parts that appear on most public pages: (locator, name, 中文, what it does, page to shoot, phone?)
 COMMON = [
     ('nav.nav-bar', 'Navigation bar', '導覽列', 'Logo, main menu and Sign in button.', '/venue', False),
-    ('footer.footer-root', 'Footer', '頁尾', 'Contacts, links and legal pages.', '/venue', False),
+    ('footer.footer-root', 'Footer', '頁尾', 'Contacts, legal links and the SPACE8 copyright notice.', '/venue', False),
     ('viewport', 'Phone menu', '手機選單（漢堡選單）', 'Opened by the three-line button at the top right.', '/venue', True),
 ]
 
