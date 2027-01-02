@@ -1,3 +1,4 @@
+import { copyrightNotice } from '@/lib/site/copyright'
 import { SITE_CONTACT } from '@/lib/site/contact'
 
 // Account deletion emails (code / deactivated / restored), in the same black
@@ -26,7 +27,7 @@ function shell(title: string, body: string): string {
           </div>
         </td></tr>
         <tr><td style="padding-top:24px;text-align:center;">
-          <p style="color:#525252;font-size:12px;margin:0;">&copy; ${new Date().getFullYear()} SPACE8 · Hong Kong</p>
+          <p style="color:#525252;font-size:12px;margin:0;">${copyrightNotice()}</p>
         </td></tr>
       </table>
     </td></tr>

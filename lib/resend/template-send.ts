@@ -1,3 +1,4 @@
+import { copyrightYear } from '@/lib/site/copyright'
 import { getResend } from './client'
 import { getLegacyServiceSupabase } from '@/lib/supabase/legacy'
 import { getTableName } from '@/lib/booking/constants'
@@ -360,7 +361,7 @@ async function renderBookingConfirmationHtml(bookingId: string, previous?: Previ
   const whatsappNumber = await getWhatsAppNumber()
 
   // Current year
-  const currentYear = String(new Date().getFullYear())
+  const currentYear = copyrightYear()
 
   // ── Load template and substitute ───────────────────────────────────────────
   let html = renderTemplate(locale, {

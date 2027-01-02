@@ -10,6 +10,7 @@
  * where the bottom bar and the 全部 sheet take over.
  */
 
+import Copyright from '@/components/layout/Copyright'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -124,6 +125,7 @@ export default function AdminSidebar({ activeArea, isSuperAdmin, onNewBooking, o
         <Bug size={16} aria-hidden />
         回報問題
       </button>
+      <small style={{ display: 'block', fontSize: 11, textAlign: 'center', opacity: 0.72, padding: '6px 4px' }}><Copyright /></small>
     </aside>
   )
 }

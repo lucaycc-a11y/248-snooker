@@ -1,3 +1,4 @@
+import { copyrightNotice } from '@/lib/site/copyright'
 import * as React from 'react'
 
 export type AdminInviteEmailProps = {
@@ -73,7 +74,7 @@ export function AdminInviteEmail({ inviteUrl, role }: AdminInviteEmailProps) {
 
           <tr>
             <td style={{ textAlign: 'center', paddingTop: '24px' }}>
-              <span style={{ color: '#525252', fontSize: '12px' }}>Space8 · Hong Kong</span>
+              <span style={{ color: '#525252', fontSize: '12px' }}>{copyrightNotice()}</span>
             </td>
           </tr>
         </tbody>

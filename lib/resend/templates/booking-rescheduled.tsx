@@ -1,3 +1,4 @@
+import { copyrightNotice } from '@/lib/site/copyright'
 import * as React from 'react'
 
 export type BookingRescheduledEmailProps = {
@@ -21,7 +22,6 @@ const LOCALE_TEXT = {
     tableLabel: 'Space8 · 枱號',
     previous: '原時段',
     updated: '新時段',
-    footer: 'Space8 · Hong Kong',
   },
   'zh-CN': {
     title: '预订已改期',
@@ -29,7 +29,6 @@ const LOCALE_TEXT = {
     tableLabel: 'Space8 · 台号',
     previous: '原时段',
     updated: '新时段',
-    footer: 'Space8 · Hong Kong',
   },
   en: {
     title: 'Booking Rescheduled',
@@ -37,7 +36,6 @@ const LOCALE_TEXT = {
     tableLabel: 'Space8 · Table',
     previous: 'Previous',
     updated: 'New',
-    footer: 'Space8 · Hong Kong',
   },
 }
 
@@ -113,7 +111,7 @@ export function BookingRescheduledEmail({
 
           <tr>
             <td style={{ textAlign: 'center', paddingTop: '24px' }}>
-              <span style={{ color: '#525252', fontSize: '12px' }}>{t.footer}</span>
+              <span style={{ color: '#525252', fontSize: '12px' }}>{copyrightNotice()}</span>
             </td>
           </tr>
         </tbody>

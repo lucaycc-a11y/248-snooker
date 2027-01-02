@@ -3,11 +3,11 @@
 badges: 'new'  = changed in the latest release (move it off older pages each time)
         'beta' = not public yet: admins / testers only
 """
-GUIDE_VERSION = '3.15'
-SITE_VERSION = '8.1.44'
-UPDATED = ('1 January 2027', '2027年1月1日')
+GUIDE_VERSION = '3.16'
+SITE_VERSION = '8.1.45'
+UPDATED = ('2 January 2027', '2027年1月2日')
 # Versions listed on the "What's new" page.
-WHATS_NEW = ['8.1.44','8.1.43','8.1.42','8.1.41','8.1.40','8.1.39','8.1.38','8.1.37','8.1.36','8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
+WHATS_NEW = ['8.1.45','8.1.44','8.1.43','8.1.42','8.1.41','8.1.40','8.1.39','8.1.38','8.1.37','8.1.36','8.1.35','8.1.34','8.1.33','8.1.32','8.1.31','8.1.30','8.1.29','8.1.28','8.1.27','8.1.26','8.1.25','8.1.23','8.1.22','8.1.21','8.1.20','8.1.19','8.1.18','8.1.17','8.1.16','8.1.15', '8.1.14', '8.1.13', '8.1.12', '8.1.11', '8.1.10']
 
 
 def page(id, title, zh, url, bullets, shots=(), badges=(), **extra):
@@ -25,7 +25,8 @@ SECTIONS = [
             'WhatsApp / chat button at the bottom right on every public page.',
             'On phones and tablets the scroll effects are still pictures; the map no longer traps swipes.',
             'The Space Pilot section links to the product page and supports reduced motion.',
-            'Language buttons are open to all visitors; the home page opens in the device language.'], BOTH, []),
+            'Language buttons are open to all visitors; the home page opens in the device language.',
+            'The copyright year in the footer follows Hong Kong time.'], BOTH, ['new']),
         page('venue', 'Venue', '場地', '/venue', [
             'Photo gallery of the two private rooms (SPACE INFINITY and SPACE ETERNITY).',
             'Why SPACE8, transparent pricing, services and house notes.',
@@ -48,7 +49,7 @@ SECTIONS = [
             'The iPad beside each table: live scoring and match records.',
             'Entry button to your own Space Pilot records; links to the user guide.',
             'The scoreboard demo was removed from here; it now lives on the 404 page.',
-            'The iPad appears first. Scroll to see each of the four captions, then scroll back to the top to hide them.'], BOTH, ['new']),
+            'The iPad appears first. Scroll to see each of the four captions, then scroll back to the top to hide them.'], BOTH, []),
         page('blog', 'Blog', '博客・桌球指南', '/blog', [
             '36 billiards guides in Traditional Chinese, Simplified Chinese and English.',
             'Space Pilot guide feature block at the top.',
@@ -117,7 +118,7 @@ SECTIONS = [
             ('a-spark-log', 'Spark log', 'Spark 操作紀錄', '/admin/spark/log', 'All changes proposed by Spark and their results.', ()),
             ('a-settings', 'Prices and rules', '價格與規則', '/admin/settings', 'Prices, time bands, tiers and venue rules.', ()),
             ('a-promos', 'Promo codes', '優惠碼', '/admin/promos', 'Codes, coupons and campaigns.', ()),
-            ('a-email', 'E-mail', '電郵發送', '/admin/email', 'Write, preview and send e-mail to members.', ()),
+            ('a-email', 'E-mail', '電郵發送', '/admin/email', 'Write, preview and send e-mail to members. The standard footer uses the Hong Kong year.', ('new',)),
             ('a-blog', 'Blog manager', '網誌', '/admin/blog', 'Drafts, scheduling and publishing.', ()),
             ('a-ai-settings', 'AI settings', 'AI 設定', '/admin/ai-settings', 'Greeting, prompts and tone of the customer chat.', ()),
             ('a-site-gate', 'Site maintenance', '全站維修', '/admin/site-gate', 'Maintenance mode, access and allow list. Super admin only.', ()),
