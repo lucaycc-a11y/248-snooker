@@ -1,3 +1,4 @@
+import { copyrightNotice } from '@/lib/site/copyright'
 /**
  * Shared Space8 email shell — the black logo / card / footer frame used by the
  * booking confirmation, extracted so transactional emails share one layout.
@@ -56,7 +57,6 @@ export function renderEmailLayout(params: {
   bodyHtml: string
   footerHtml?: string
 }): string {
-  const year = new Date().getFullYear()
   return `<!DOCTYPE html>
 <html lang="${HTML_LANG[params.locale]}">
 <head>
@@ -86,7 +86,7 @@ export function renderEmailLayout(params: {
           <tr>
             <td style="padding-top:24px;text-align:center;">
               ${params.footerHtml ? `<p style="color:#525252;font-size:11px;line-height:1.6;margin:0;">${params.footerHtml}</p>` : ''}
-              <p style="color:#525252;font-size:12px;margin:16px 0 0;">&copy; ${year} SPACE8 · Hong Kong</p>
+              <p style="color:#525252;font-size:12px;margin:16px 0 0;">${copyrightNotice()}</p>
             </td>
           </tr>
         </table>

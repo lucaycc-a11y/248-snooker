@@ -1,3 +1,4 @@
+import Copyright from '@/components/layout/Copyright'
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import AdminLoginForm from "./AdminLoginForm"
@@ -82,6 +83,7 @@ export default function AdminLoginPage() {
         >
           <AdminLoginForm />
         </Suspense>
+        <p style={{ textAlign: 'center', fontSize: 12, color: '#aaa', margin: '24px 0 0' }}><Copyright /></p>
       </div>
     </main>
   )

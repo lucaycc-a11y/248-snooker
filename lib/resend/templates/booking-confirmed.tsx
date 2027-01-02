@@ -1,3 +1,4 @@
+import { copyrightNotice } from '@/lib/site/copyright'
 import * as React from 'react'
 
 export type BookingConfirmedEmailProps = {
@@ -35,7 +36,6 @@ const LOCALE_TEXT = {
     backupCodeInstructions: '如QR Code無法掃描，請向職員提供此密碼',
     legalNotice: '此電郵為交易確認及收據，請妥善保存。退款政策請參閱',
     refundPolicyLink: '退款條款',
-    footer: 'Space8 · Hong Kong',
   },
   'zh-CN': {
     title: '预订已确认',
@@ -52,7 +52,6 @@ const LOCALE_TEXT = {
     backupCodeInstructions: '如QR Code无法扫描，请向职员提供此密码',
     legalNotice: '此邮件为交易确认及收据，请妥善保存。退款政策请参阅',
     refundPolicyLink: '退款条款',
-    footer: 'Space8 · Hong Kong',
   },
   en: {
     title: 'Booking Confirmed',
@@ -69,7 +68,6 @@ const LOCALE_TEXT = {
     backupCodeInstructions: 'If QR code fails to scan, provide this code to staff',
     legalNotice: 'This email serves as transaction confirmation and receipt. Please keep it for your records. For refund policy, please see',
     refundPolicyLink: 'Refund Policy',
-    footer: 'Space8 · Hong Kong',
   },
 }
 
@@ -245,7 +243,7 @@ export function BookingConfirmedEmail({
 
           <tr>
             <td style={{ textAlign: 'center', paddingTop: '16px' }}>
-              <span style={{ color: '#525252', fontSize: '12px' }}>{t.footer}</span>
+              <span style={{ color: '#525252', fontSize: '12px' }}>{copyrightNotice()}</span>
             </td>
           </tr>
         </tbody>

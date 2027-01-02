@@ -142,7 +142,7 @@ ${section(`${heading(c.address)}{{venueAddressBlockHtml}}<a href="{{googleMapsUr
 <tr><td style="text-align:center;padding:12px 0 0;">
   <p style="color:#8a8a8a;font-size:13px;margin:0 0 16px;">${c.help} <a href="https://wa.me/{{whatsappNumber}}" style="color:#25d366;font-weight:600;text-decoration:none;">${c.whatsapp}</a></p>
   <p style="color:#5c5c5c;font-size:11px;line-height:1.7;margin:0;">${changed ? '' : `${c.receipt}<br/>`}<a href="https://space8.com.hk/legal?doc=refund_policy" style="color:#5c5c5c;">${c.refund}</a> · <a href="https://space8.com.hk/member" style="color:#5c5c5c;">${c.prefs}</a></p>
-  <p style="color:#5c5c5c;font-size:11px;margin:12px 0 0;">&copy; {{currentYear}} SPACE8 · Hong Kong</p>
+  <p style="color:#5c5c5c;font-size:11px;margin:12px 0 0;">&copy; {{currentYear}} SPACE8. All rights reserved.</p>
 </td></tr>
 </table>
 </td></tr></table>

@@ -1,5 +1,6 @@
 'use client'
 
+import Copyright from '@/components/layout/Copyright'
 import { Link, usePathname } from '@/i18n/navigation'
 import { ENABLED_LOCALES } from '@/i18n/enabled-locales'
 import { rememberLanguage } from '@/lib/i18n/device-language'
@@ -531,7 +532,7 @@ export default function Footer() {
               margin: 0,
             }}
           >
-            &copy; 2026 SPACE8. All rights reserved.
+            <Copyright />
           </p>
           <div
             style={{

@@ -1,3 +1,4 @@
+import { copyrightNotice } from '@/lib/site/copyright'
 import { getResend } from './client'
 import { SITE_CONTACT } from '@/lib/site/contact'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -103,7 +104,7 @@ export function renderIdentityChangeEmail(input: NoticeInput): { subject: string
     <hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:0 0 32px;" />
     ${section('en', input, time)}
   </div>
-  <p style="color:#525252;font-size:12px;text-align:center;margin:32px 0 0;">Space8 · Hong Kong</p>
+  <p style="color:#525252;font-size:12px;text-align:center;margin:32px 0 0;">${copyrightNotice()}</p>
 </div>`
   return { subject, html }
 }

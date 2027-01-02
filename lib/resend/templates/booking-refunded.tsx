@@ -1,3 +1,4 @@
+import { copyrightNotice } from '@/lib/site/copyright'
 import * as React from 'react'
 
 export type BookingRefundedEmailProps = {
@@ -25,7 +26,6 @@ const LOCALE_TEXT = {
     refundAmount: '退款金額',
     refundNotice: '退款將於 5-10 個工作天內存入你的原付款方式。',
     reasonLabel: '原因',
-    footer: 'Space8 · Hong Kong',
   },
   'zh-CN': {
     title: '退款已处理',
@@ -36,7 +36,6 @@ const LOCALE_TEXT = {
     refundAmount: '退款金额',
     refundNotice: '退款将于 5-10 个工作日内存入你的原付款方式。',
     reasonLabel: '原因',
-    footer: 'Space8 · Hong Kong',
   },
   en: {
     title: 'Refund Processed',
@@ -47,7 +46,6 @@ const LOCALE_TEXT = {
     refundAmount: 'Refund Amount',
     refundNotice: 'Your refund will appear in your original payment method within 5-10 business days.',
     reasonLabel: 'Reason',
-    footer: 'Space8 · Hong Kong',
   },
 }
 
@@ -150,7 +148,7 @@ export function BookingRefundedEmail({
 
           <tr>
             <td style={{ textAlign: 'center', paddingTop: '16px' }}>
-              <span style={{ color: '#525252', fontSize: '12px' }}>{t.footer}</span>
+              <span style={{ color: '#525252', fontSize: '12px' }}>{copyrightNotice()}</span>
             </td>
           </tr>
         </tbody>

@@ -1,3 +1,4 @@
+import { copyrightNotice } from '@/lib/site/copyright'
 /**
  * Email composer document model — shared by the editor (browser) and the send route (server).
  *
@@ -264,7 +265,6 @@ function renderBlock(b: EmailBlock, th: EmailTheme): string {
 export function renderDoc(doc: EmailDoc): string {
   const th = doc.theme
   const body = doc.blocks.map((b) => renderBlock(b, th)).join('\n')
-  const year = new Date().getFullYear()
   return `<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
@@ -285,7 +285,7 @@ ${body}
 </td></tr>
 <tr><td align="center" style="padding-top:20px;text-align:center;">
 ${doc.footer ? `<p style="color:${th.muted};font-size:12px;line-height:1.6;margin:0 0 10px;">${textToHtml(doc.footer)}</p>` : ''}
-<p style="color:${th.muted};font-size:12px;margin:0;opacity:.7;">&copy; ${year} SPACE8 · Hong Kong</p>
+<p style="color:${th.muted};font-size:12px;margin:0;opacity:.7;">${copyrightNotice()}</p>
 </td></tr>
 </table>
 </td></tr>
@@ -296,7 +296,7 @@ ${doc.footer ? `<p style="color:${th.muted};font-size:12px;line-height:1.6;margi
 
 /** Replace {{name}} with the recipient's (escaped) display name. */
 export function personalise(html: string, vars: { name: string }): string {
-  return html.replace(/\{\{\s*name\s*\}\}/g, esc(vars.name))
+  return html.replace(/(?:&copy;|©) \d{4} SPACE8(?: · Hong Kong|\. All rights reserved\.)/gi, copyrightNotice()).replace(/\{\{\s*name\s*\}\}/g, esc(vars.name))
 }
 
 /**
